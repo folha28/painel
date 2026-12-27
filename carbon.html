@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0B1F3A">
-<link rel="icon" href="./carbon_icon.png" type="image/png">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" href="./carbon_icon.png?v=3be0c74577" type="image/png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=daddd427a5">
 <title>Painel · Mobile</title>
 <style>
 :root{
@@ -279,7 +279,7 @@ table.perf-tb-m th{background:#F4F7FC;color:var(--navy);font-weight:700}
 
 <div class="hdr">
   <div style="display:flex;align-items:center;gap:9px;min-width:0">
-    <img src="./carbon_icon.png" alt="Painel" style="width:33px;height:33px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.38);flex:none">
+    <img src="./carbon_icon.png?v=3be0c74577" alt="Painel" style="width:33px;height:33px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.38);flex:none">
     <div>
       <div class="kick">Painel · Mobile Vivo</div>
       <div class="ttl">Carteira AI Infra</div>
@@ -618,7 +618,7 @@ function ensureMobileMc33() {
   if (MC33_DOC || MC33_PEND || !AES_KEY) return;
   MC33_PEND = (async () => {
     try {
-      const r = await fetch('./carbon_mc33.enc.json?v=9d63d9a46b', { cache: 'no-store' });
+      const r = await fetch('./carbon_mc33.enc.json?v=2595986c3e', { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       MC33_DOC = await tryDecryptEnvelope(env, AES_KEY);
@@ -638,7 +638,7 @@ function loadMobile5yShard(sIdx) {
   if (OHLCV_SHARDS_PEND[sIdx]) return OHLCV_SHARDS_PEND[sIdx];
   OHLCV_SHARDS_PEND[sIdx] = (async () => {
     try {
-      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=a0e34029b2`, { cache: 'no-store' });
+      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=1ad587ca0e`, { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       const dec = await tryDecryptEnvelope(env, AES_KEY);
@@ -3943,7 +3943,7 @@ function renderLock(errMsg) {
   try {
     // Remover eventuais chaves antigas exportáveis de localStorage
     try { localStorage.removeItem(KEY_NS); } catch (_) {}
-    const r = await fetch('./carbon_feed.enc.json?v=e211d62a26', { cache: 'no-store' });
+    const r = await fetch('./carbon_feed.enc.json?v=50849c5fe7', { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     ENC = await r.json();
     const savedKey = await loadCryptoKey(ENC.sal);
