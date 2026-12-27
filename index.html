@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B1F3A">
+<title>Painel · Mobile</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{--navy:#0B1F3A;--navy2:#16325C;--ink:#1A2A44;--gold:#C8A24B;--gold-dk:#9E7F38;--teal:#2C7A7B;--gray:#5B6677;--rule:#C9D2E0;--pos:#1E7A6B;--neg:#B0413E;--red:#B0413E;--bg:#F4F1EA;--amber:#D08F2C;--azul:#2E6DA4}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.hdr{background:var(--navy);color:#fff;padding:16px 16px 12px;box-shadow:0 1px 0 var(--gold);display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.btn-upd{flex:none;background:var(--gold);color:var(--navy);border:none;border-radius:16px;padding:8px 13px;font:700 13px -apple-system,"Segoe UI",sans-serif;margin-top:2px}
+.btn-upd:disabled{opacity:.7}.btn-upd[hidden]{display:none}
+.aviso{background:#FFF7E6;border:1px solid var(--amber);border-left:4px solid var(--amber);border-radius:4px;padding:9px 11px;margin-top:12px;font-size:12px}
+.kick{font:600 10px/1 -apple-system,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.ttl{font:700 20px/1.2 Georgia,serif;margin-top:4px}
+.upd{font-size:11px;color:#B9C6DC;margin-top:4px}
+.wrap{padding:0 12px 32px;max-width:680px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+.kpi{background:#fff;border:1px solid var(--rule);border-top:3px solid var(--navy);border-radius:4px;padding:10px 11px}
+.kpi.g{border-top-color:var(--gold)}.kpi.t{border-top-color:var(--teal)}.kpi.a{border-top-color:var(--amber)}
+.kpi .k{font:600 9.5px/1 -apple-system,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gray)}
+.kpi .v{font:700 18px/1.15 Georgia,serif;color:var(--navy);margin-top:6px}
+.kpi .d{font-size:11px;color:var(--gray);margin-top:2px}
+.sec h2{font:700 15px/1.2 Georgia,serif;color:var(--navy);margin:18px 0 4px}
+.sec .dica{font-size:11px;color:var(--gray);margin:0 0 8px}
+.card{background:#fff;border:1px solid var(--rule);border-radius:4px;padding:12px}
+.donutbox{position:relative;height:190px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:11.5px}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.leg .vazio{opacity:.45}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule);border-radius:16px;padding:4px 10px;font-size:12.5px;background:#fff}
+.chip b{font-family:Georgia,serif;color:var(--navy);margin-right:5px}
+.pos{color:var(--pos);font-weight:600}.neg{color:var(--neg);font-weight:600}.zero{color:var(--gray)}
+.mut{color:var(--gray)}
+.state{padding:40px 8px;text-align:center;color:var(--gray)}.err{color:var(--neg)}
+.lock{max-width:360px;margin:40px auto;background:#fff;border:1px solid var(--rule);border-radius:6px;padding:20px}
+.lock h2{font:700 17px Georgia,serif;color:var(--navy);margin:0 0 6px}
+.lock p{font-size:12.5px;color:var(--gray);margin:0 0 12px}
+.lock input[type=password]{width:100%;padding:11px;border:1px solid var(--rule);border-radius:4px;font-size:16px}
+.lock label{display:flex;gap:8px;align-items:center;font-size:12.5px;margin:10px 0}
+.lock button,.sair{background:var(--navy);color:#fff;border:none;border-radius:4px;padding:11px 14px;font:600 14px -apple-system,sans-serif;width:100%}
+.sair{background:none;color:var(--gray);width:auto;padding:4px 0;font-size:12px;text-decoration:underline;margin-top:18px}
+.teste{background:#F3EEF8;border:1px solid #7A5C99;border-left:4px solid #7A5C99;border-radius:4px;padding:9px 11px;margin-top:12px;font-size:12px}
+/* réguas e sinais */
+.sdot{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;background:#B8C0CC;vertical-align:middle;margin-right:6px}
+.sdot.s-v{background:var(--pos)}.sdot.s-a{background:var(--amber)}.sdot.s-r{background:var(--red)}.sdot.s-o{background:var(--azul)}.sdot.s-z{background:#B8C0CC}
+.reguas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.reg{border:1px solid var(--rule);border-left:4px solid #B8C0CC;border-radius:4px;padding:5px 7px;background:#fff;min-width:0}
+.reg .k{display:block;font:400 10px/1.2 -apple-system,sans-serif;color:var(--gray)}
+.reg .v{display:block;font:700 12px/1.25 Georgia,serif;color:var(--navy);overflow-wrap:anywhere}
+.reg.s-v{border-left-color:var(--pos)}.reg.s-a{border-left-color:var(--amber);background:#FFFBF2}.reg.s-r{border-left-color:var(--red);background:#FDF4F3}
+.reg.s-o{border-left-color:var(--azul);background:#F2F7FC}.reg.s-z{background:#F5F6F8}.reg.s-z .v{color:var(--gray);font:600 11px/1.25 -apple-system,sans-serif;font-style:italic}
+.reg.on{outline:2px solid var(--navy)}
+#reg-det{font-size:11.5px;color:#3a4658;margin-top:8px;min-height:16px}
+.atencao{margin-top:10px;padding-top:9px;border-top:1px dashed var(--rule);font-size:12px;display:flex;flex-wrap:wrap;gap:5px 14px;align-items:center}
+.atencao .lab{flex-basis:100%;font:700 10px/1 -apple-system,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--navy)}
+.atencao b{font-family:Georgia,serif;color:var(--navy)}
+.motivo{font-size:11.5px;color:#3a4658}
+/* linhas de papel */
+.lista{background:#fff;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.lin{padding:9px 11px;border-bottom:1px solid #EEEAE0;cursor:pointer}
+.lin.tenho{background:#FCFAF4}
+.lin.aberta{background:#F2F5FA}
+.l1{display:flex;align-items:baseline;gap:6px}
+.l1 .tk{font:700 14px Georgia,serif;color:var(--navy)}
+.l1 .nm{flex:1;min-width:0;font-size:11px;color:var(--gray);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.l1 .px{font:600 13px/1 -apple-system,sans-serif;font-variant-numeric:tabular-nums}
+.l1 .dd{min-width:52px;text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums}
+.l1 .sdot{align-self:center}
+.l2{display:flex;align-items:center;gap:10px;margin-top:5px;font-size:11.5px;color:#2b3648;font-variant-numeric:tabular-nums}
+.nv{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.nv .rt{font-size:10px;color:var(--gray)}
+.nv .n.hit{color:var(--navy);font-weight:700}
+.nv.mref .n{font-style:italic}
+.nv.rot{color:#8A93A0;font-style:italic}
+.trk{position:relative;display:inline-block;width:44px;height:5px;border-radius:3px;background:#E3E7ED}
+.trk i{position:absolute;top:-4px;width:4px;height:13px;border-radius:2px;background:var(--navy);margin-left:-2px}
+.trk i.r{background:var(--red)}.trk i.a{background:var(--amber)}.trk i.o{background:var(--azul)}.trk i.z{background:#9AA3B0}
+.pv{margin-left:auto;white-space:nowrap;color:#2b3648}
+.pv b{font-weight:600}.pv.ab b{color:var(--azul);font-weight:700}.pv.ac b{color:var(--gray)}
+.l3{margin-top:4px;font-size:11.5px;color:var(--gray);font-variant-numeric:tabular-nums}
+.l3 b{color:var(--ink);font-weight:600}
+.l4{margin-top:4px}
+.nota{margin-top:3px;font-size:11px;color:var(--gray);font-style:italic}
+/* ---- Fase 3: perfil do diagnóstico, etiqueta calibrado, blocos novos do cartão ---- */
+.perf{display:inline-block;font:700 8px/1 -apple-system,sans-serif;letter-spacing:.04em;text-transform:uppercase;border:1px solid #B9C2CF;border-radius:8px;padding:2px 5px;margin-left:5px;color:#3a4658;background:#fff;vertical-align:middle}
+.perf.p-core{border-color:var(--navy);color:var(--navy)}.perf.p-tatica{border-color:var(--teal);color:var(--teal)}.perf.p-namira{border-color:#C8A24B;color:#7a5b16}.perf.p-cautela{border-color:#8A93A0;color:#5B6677;background:#EEF1F5}
+.pv .cal{font:700 8px/1 -apple-system,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#7a5b16;margin-left:4px}
+.cartao .diag{margin:6px 0 8px;padding:8px 10px;border-left:3px solid #C8A24B;background:#fff;font-size:12px;line-height:1.5}
+.cartao .diag h4{margin:0 0 4px}.cartao .diag ul,.cartao .gat ul,.cartao details.pts ul{margin:4px 0 0 16px;padding:0}.cartao .diag li,.cartao .gat li,.cartao details.pts li{margin:2px 0}
+.cartao .arm{margin:6px 0;padding:8px 10px;background:#FBEEEE;border:1px solid #E3C1C0;border-radius:4px;font-size:12px;line-height:1.5}.cartao .arm.leve{background:#FBF3E4;border-color:#E9D3A6}
+.cartao .calib{margin:6px 0;padding:8px 10px;background:#FBF6E6;border:1px solid #E2CE92;border-radius:4px;font-size:12px;line-height:1.5}
+.cartao .gat{margin-top:8px}.cartao details.pts{margin-top:10px;font-size:11.5px;color:var(--gray)}
+.flag{display:inline-block;font:700 9px/1 -apple-system,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a5b16;background:#F3E6C4;border:1px solid #E2CE92;border-radius:3px;padding:2px 5px;margin-left:4px;white-space:normal}
+.flag.cinza,.flag.velho{background:#EEF1F5;border-color:#D5DBE4;color:#5B6677}
+.det{padding:11px 11px 13px;background:#F7F9FC;border-bottom:1px solid var(--rule);font-size:12.5px}
+/* watchlist por layer */
+.filtros{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.fbtn{border:1px solid var(--rule);background:#fff;color:var(--ink);border-radius:14px;padding:5px 10px;font:600 11.5px -apple-system,sans-serif}
+.fbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.grp{padding:9px 11px;background:#EEF2F7;border-bottom:1px solid var(--rule);border-top:1px solid var(--rule)}
+.grp:first-child{border-top:0}
+.grp .g1{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.grp .g1 b{font:700 14px Georgia,serif;color:var(--navy)}
+.laychip{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none}
+.cls{font:600 10.5px -apple-system,sans-serif;color:var(--navy);background:#fff;border:1px solid var(--rule);border-radius:3px;padding:1px 5px}
+.cls.sem{color:var(--gray);font-weight:400}
+.grp .g2{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-top:5px;font-size:11px;color:var(--gray)}
+.lk{color:var(--gold-dk);font-weight:600;background:none;border:none;padding:0;font-size:11.5px;text-decoration:underline;cursor:pointer}
+.mais{color:var(--navy2);font-weight:600;cursor:pointer}
+/* modelo por layer */
+/* Etapa 24: painel de analista no lugar de compra e caro */
+.l2 .pa{white-space:normal;line-height:1.55;color:#2b3648}.l2 .pa i{color:#B4BBC6;font-style:normal;margin:0 2px}.pq{color:#8A93A0;font-size:10.5px;font-weight:400}
+.cartao .pan{margin:6px 0 8px;border:1px solid var(--rule);border-left:3px solid var(--navy2);border-radius:4px;padding:8px 10px;background:#fff}
+.cartao .pan-t{font-size:12px}.cartao .pan-t b{color:var(--navy)}
+.cartao .pan-l{background:#F4F1EA;padding:6px 9px;margin:6px 0;font-size:12.5px}
+.cartao .pan h4{margin:10px 0 4px}
+.cartao .pl{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:2px 0}
+.cartao .pl .k{color:var(--gray)}.cartao .pl .v{text-align:right;font-variant-numeric:tabular-nums;max-width:58%}
+.cartao .trv{background:#F7E3E1;border:1px solid #E3B7B3;color:#7a2320;border-radius:3px;padding:1px 7px;font-weight:600}
+.cartao details.mdl{margin:8px 0;border:1px solid var(--rule);border-radius:4px;padding:6px 9px;background:#FBFAF6}
+.cartao details.mdl>summary{font-weight:600;color:var(--navy);font-size:12px}.cartao details.mdl[open]>summary{margin-bottom:6px}
+#mod-layers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#mod-layers button{display:block;text-align:left;background:#fff;border:1px solid var(--rule);border-left:5px solid var(--navy);border-radius:4px;padding:9px 11px;color:var(--ink);font:inherit}
+#mod-layers button b{display:block;font:700 14px/1.2 Georgia,serif;color:var(--navy)}
+#mod-layers button span{font-size:11px;color:var(--gray)}
+#mod-layers button .meu{color:var(--gold-dk);font-weight:600}
+#ov{position:fixed;inset:0;z-index:100;background:var(--bg)}
+#ov[hidden]{display:none}
+#ov iframe{width:100%;height:100%;border:0;display:block}
+#ov .espera{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--gray);padding:24px;text-align:center}
+#ov .espera[hidden]{display:none}
+#ov .espera button{background:var(--navy);color:#fff;border:none;border-radius:4px;padding:9px 16px;font:600 13px -apple-system,sans-serif}
+/* cartão do papel */
+.cartao .cab{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cartao .cab .nome{font:700 15px/1.2 Georgia,serif;color:var(--navy)}
+.cartao .cab small{font-size:11px;color:var(--gray)}
+.cartao .resumo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px 12px;margin:9px 0 8px;padding:9px 11px;background:#fff;border:1px solid var(--rule);border-radius:4px}
+.cartao .resumo .k{display:block;font:600 9px/1.15 -apple-system,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--gray);margin-bottom:3px}
+.cartao .resumo .v{font:700 14px/1.1 Georgia,serif;color:var(--navy)}
+.cartao .resumo .v.sec{font-size:13px;font-weight:600}
+.cartao .resumo .larga{grid-column:1/-1}
+.cartao .emb{margin:0 0 4px}.cartao .emb b{color:var(--navy)}
+.cartao .alt{margin:6px 0;padding:6px 10px;background:#F5F8FC;border-left:3px solid var(--navy2);border-radius:3px}
+.cartao h4{font:700 10px/1 -apple-system,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--gray);margin:13px 0 6px}
+.cartao ol.conta{margin:0;padding-left:18px}.cartao ol.conta li{margin:3px 0;line-height:1.5}.cartao ol.conta b{color:var(--navy)}
+.cartao .tor{display:grid;grid-template-columns:minmax(96px,128px) 1fr 92px;gap:5px 8px;align-items:center;font-size:11.5px}
+.cartao .tor .bar{position:relative;height:10px;background:#E6EBF2;border-radius:2px}
+.cartao .tor .bar i{position:absolute;top:0;height:10px;background:var(--navy2);border-radius:2px}
+.cartao .tor .bar u{position:absolute;top:-3px;width:1px;height:16px;background:var(--gold)}
+.cartao .tor .v{color:var(--gray);text-align:right;white-space:nowrap}
+.cartao table.kp{width:100%;border-collapse:collapse;font-size:11.5px}
+.cartao table.kp td{padding:4px 6px;white-space:normal;text-align:left;border-bottom:1px solid #EEEAE0}
+.cartao table.kp td:last-child{text-align:right}
+.cartao .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9AA3B0;margin-right:6px}
+.cartao .pe{margin-top:10px;padding-top:8px;border-top:1px dashed var(--rule);font-size:11px;color:var(--gray)}
+.cartao .abre{display:block;width:100%;margin-top:10px;background:#fff;border:1px solid var(--gold);color:var(--gold-dk);border-radius:4px;padding:9px 10px;font:600 12.5px -apple-system,sans-serif}
+</style>
+</head>
+<body>
+<div class="hdr"><div><div class="kick">Painel · Mobile</div><div class="ttl">Carteira AI Infra</div><div class="upd" id="upd">—</div></div>
+<button class="btn-upd" id="btn-upd" hidden>↻ Atualizar</button></div>
+<div class="wrap" id="root"><div class="state">Carregando…</div></div>
+<div id="ov" hidden><div class="espera" id="ov-esp"></div></div>
+<script>
+const KEY_STORE='cl_cel_chave_v1';
+const LAYER_COR={demand:'#0B1F3A',memory:'#C8A24B',physical:'#4FA0A1',networking:'#3E6E8E',storage:'#D08F2C',compute:'#2C7A7B',software:'#8C8A3E',financing:'#7A5C99',fora:'#8A93A0'};
+const COR_QUANTUM='#B5668F', COR_FORA='#8A93A0', COR_CAIXA='#C9D2E0';
+const ok=n=>typeof n==='number'&&Number.isFinite(n);
+const fU=n=>ok(n)?'US$ '+n.toLocaleString('en-US',{maximumFractionDigits:0}):'—';
+const fB=n=>ok(n)?'R$ '+n.toLocaleString('pt-BR',{maximumFractionDigits:0}):'—';
+const fP=n=>ok(n)?(n>0?'+':'')+n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—';
+const fX=n=>ok(n)?n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+const f1=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const cls=n=>!ok(n)||n===0?'zero':(n>0?'pos':'neg');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const to64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const hora=iso=>iso?new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+const dm=iso=>iso?iso.slice(8,10)+'/'+iso.slice(5,7):'—';
+const dataBr=iso=>iso?iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4):'';
+let feed=null, chart=null, chave=null, vivo=null;   // vivo: últimas cotações buscadas pelo botão {q, em}
+let DD=null;                                        // o que está desenhado agora (feed aberto + preços do celular + sinais)
+let wlModo='sinal', regSel=null; const wlAbertos=new Set(), abertos=new Set();
+// Cotação pública da CNBC: aceita pedido direto do navegador (o Yahoo, usado no notebook, não aceita).
+// Sai daqui só a lista de tickers; quantidades e valores nunca saem do aparelho.
+const CNBC='https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&symbols=';
+const num=s=>{const n=parseFloat(String(s??'').replace(/[,%+]/g,''));return Number.isFinite(n)?n:null;};
+async function cotacoes(tks){
+  const out={};
+  for(let i=0;i<tks.length;i+=40){
+    const r=await fetch(CNBC+encodeURIComponent(tks.slice(i,i+40).join('|')),{cache:'no-store',referrerPolicy:'no-referrer'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    for(const q of (j.FormattedQuoteResult&&j.FormattedQuoteResult.FormattedQuote)||[]){
+      const last=num(q.last), prev=num(q.previous_day_closing);
+      if(q.code===0&&ok(last)&&last>0) out[q.symbol]={last,prev};
+    }
+  }
+  return out;
+}
+function aplicar(d,q,em){
+  const n=JSON.parse(JSON.stringify(d)); let semCot=0;
+  for(const p of n.pos){
+    const c=q[p.tk];
+    const qtd=ok(p.qtd)?p.qtd:(ok(p.val)&&ok(p.price)&&p.price?p.val/p.price:null);
+    const custo=ok(p.custo)?p.custo:(ok(p.val)&&ok(p.gp)?p.val-p.gp:null);
+    if(!c||!ok(qtd)){semCot++;continue;}
+    p.price=c.last; p.dday=ok(c.prev)&&c.prev?(c.last/c.prev-1)*100:null; p.val=qtd*c.last;
+    if(ok(custo)){p.gp=p.val-custo; p.gpp=custo?p.gp/custo*100:null;}
+  }
+  for(const w of n.wl){const c=q[w.tk]; if(!c) continue; w.price=c.last; w.dday=ok(c.prev)&&c.prev?(c.last/c.prev-1)*100:null;}
+  n.mercadoVivo=Object.fromEntries(Object.entries(MQ).map(([k,s])=>[k,q[s]?q[s].last:null]));      // Etapa 27: juro, SOX e VIX para as réguas
+  n.totUS=n.pos.reduce((s,p)=>s+(ok(p.val)?p.val:0),0)+(n.caixa||0);
+  for(const p of n.pos) p.peso=ok(p.val)&&n.totUS?p.val/n.totUS*100:null;
+  const pesoDe=Object.fromEntries(n.pos.map(p=>[p.tk,p.peso]));
+  for(const w of n.wl) if(w.tk in pesoDe) w.tenho=pesoDe[w.tk];
+  n.gpTot=n.pos.reduce((s,p)=>s+(ok(p.gp)?p.gp:0),0);
+  if(q['BRL=']) n.cambio=q['BRL='].last;
+  n.totBRL=ok(n.cambio)?n.totUS*n.cambio:null;
+  n.precosEm=em; n.aoVivo=true; n.semCot=semCot;
+  return n;
+}
+// ---- sinais: as MESMAS regras do notebook (app\sinais.py), refeitas aqui porque o preço pode ter sido buscado no celular.
+// Os limites chegam no feed (`regras`). Mudou uma regra em sinais.py, muda aqui também.
+const ORD=['r','a','o','z','v'];
+const br=(v,d=1)=>v.toFixed(d).replace('.',',');
+const pct=v=>(v>0?'+':'')+br(v)+'%';
+const cor=(v,lim,maiorPior=true)=>v==null?'v':(maiorPior?(v>=lim[1]?'r':(v>=lim[0]?'a':'v')):(v<=lim[1]?'r':(v<=lim[0]?'a':'v')));
+const pior=l=>ORD.find(c=>l.some(s=>s.c===c))||'v';
+const ordena=l=>l.map((s,i)=>[s,i]).sort((a,b)=>(ORD.indexOf(a[0].c)-ORD.indexOf(b[0].c))||(a[1]-b[1])).map(x=>x[0]);
+function diasAte(iso){
+  if(!iso) return null; const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso); if(!m) return null;
+  const h=new Date(); return Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(h.getFullYear(),h.getMonth(),h.getDate()))/864e5);
+}
+function doNivel(preco,baixo,alto,tenho,R,origem){
+  const s=[]; if(preco==null) return s;
+  const auto=origem==='modelo', piso=auto?'pessimista':'piso', teto=auto?'otimista':'teto', lim=R.nivel_perto/100;
+  if(baixo){
+    const d=(preco/baixo-1)*100;
+    if(preco<=baixo) s.push(tenho?{c:'r',t:auto?'▼ abaixo do pessimista':'▼ tocou o piso'}:{c:'o',t:'na faixa de compra'});
+    else if(preco<=baixo*(1+lim)) s.push({c:'a',t:tenho?`▼ a ${br(d)}% do ${piso}`:`a ${br(d)}% da compra`});
+  }
+  if(alto&&tenho){
+    const d=(alto/preco-1)*100;
+    if(preco>=alto) s.push({c:'o',t:auto?'▲ acima do otimista':'▲ tocou o teto'});
+    else if(preco>=alto/(1+lim)) s.push({c:'a',t:`▲ a ${br(d)}% do ${teto}`});
+  }
+  return s;
+}
+function doResultado(dias,tenho,R){
+  if(dias==null) return [];
+  if(dias<0) return [{c:'z',t:'resultado: data vencida'}];
+  const quando=dias===0?'resultado hoje':`resultado em ${dias} dia${dias===1?'':'s'}`;
+  if(!tenho) return dias<=R.resultado_watchlist?[{c:'a',t:quando}]:[];
+  const c=cor(dias,R.resultado,false); return c==='v'?[]:[{c,t:quando}];
+}
+const doDia=(dday,R)=>{const c=dday!=null?cor(Math.abs(dday),R.dia):'v'; return c==='v'?[]:[{c,t:pct(dday)+' hoje'}];};
+// Etapa 16 no notebook: o limite mais específico vale por cima (papel, depois layer, depois o geral)
+const limPeso=(tk,R)=>(R.peso_por_papel||{})[tk]||R.peso;
+const limLayer=(id,R)=>(R.layer_por_id||{})[id]||R.layer;
+function sinais(d){
+  const R=d.regras||{}; if(!R.peso) { for(const x of d.pos.concat(d.wl)){x.sin=[];x.cor='v';} d.atencao=[]; d.sleeve=null; return d; }
+  const q=d.pos.filter(p=>p.quantum&&p.peso!=null), tot=q.length?q.reduce((a,p)=>a+p.peso,0):null;
+  const slv={peso:tot,n:d.pos.filter(p=>p.quantum).length,cor:cor(tot,R.quantum)};
+  const meu={};
+  for(const p of d.pos){
+    p.dmax=p.price!=null&&p.max52?Math.min(0,(p.price/p.max52-1)*100):null; p.res=diasAte(p.resData);
+    if(p.mod) p.mod.pv=p.mod.base&&p.price!=null?p.price/p.mod.base:null;
+    let s;
+    if(p.quantum) s=slv.cor==='v'?[]:[{c:slv.cor,t:`sleeve Quantum ${br(slv.peso)}%`}];
+    else{
+      s=doNivel(p.price,p.baixo,p.alto,true,R,p.nivelOrigem);
+      let c=cor(p.peso,limPeso(p.tk,R)); if(c!=='v') s.push({c,t:`peso ${br(p.peso)}%`});
+      s=s.concat(doResultado(p.res,true,R),doDia(p.dday,R));
+      c=cor(p.dmax,R.queda,false); if(c!=='v') s.push({c,t:`${Math.trunc(p.dmax)}% da máxima`});
+      s=ordena(s);
+    }
+    p.sin=s; p.cor=pior(s); meu[p.tk]=p;
+  }
+  for(const w of d.wl){
+    w.dmax=w.price!=null&&w.max52?Math.min(0,(w.price/w.max52-1)*100):null; w.res=diasAte(w.resData);
+    if(w.mod) w.mod.pv=w.mod.base&&w.price!=null?w.price/w.mod.base:null;
+    const m=meu[w.tk];
+    // Etapa 24 (igual a sinais.py): sem régua de compra e caro. A trava do modelo aparece como aviso de risco ("trava: ...").
+    // Só um nível de compra digitado por ele ainda acende a faixa de compra.
+    const arm=w.mod&&w.mod.arm, nivel=arm?[{c:arm.grave?'r':'a',t:'trava: '+travaTxt(arm)}]:doNivel(w.price,w.baixo,w.alto,false,R,w.nivelOrigem);
+    w.sin=m?m.sin.slice():ordena(nivel.concat(doResultado(w.res,false,R),doDia(w.dday,R)));
+    w.cor=pior(w.sin);
+  }
+  // peso de cada layer contra o limite dele (a soma é refeita aqui porque o preço pode ter mudado no celular)
+  for(const g of (d.layers||[])){
+    const ps=d.pos.filter(p=>p.layerId===g.id&&p.peso!=null).map(p=>p.peso);
+    g.peso=ps.reduce((a,b)=>a+b,0); g.lim=limLayer(g.id,R); g.cor=R.layer?cor(g.peso||null,g.lim):'v';
+  }
+  let at=d.pos.filter(p=>p.cor!=='v'&&!p.quantum).map(p=>({tk:p.tk,c:p.cor,t:p.sin[0].t}));
+  if(slv.cor!=='v') at.push({tk:'Sleeve Quantum',c:slv.cor,t:br(slv.peso)+'% da carteira'});
+  d.atencao=ordena(at); d.sleeve=slv;
+  return d;
+}
+
+// ---- Etapa 27: as réguas do topo se refazem no celular, com a data de hoje e o preço buscado aqui.
+// Antes vinham prontas do notebook e ficavam paradas até o próximo envio (o Fed e o resultado contavam dias de outra data).
+// Juro, SOX e VIX vêm da mesma fonte dos preços; sem eles, valem os do último envio do notebook. PCE e data do Fed vêm da agenda do notebook.
+const MQ={juro:'US10Y',sox:'.SOX',vix:'.VIX'};
+const limTxt=v=>Number.isInteger(+v)?String(v):br(+v);
+const corFaixa=(v,F)=>v==null?'z':((v<F.fora[0]||v>F.fora[1])?'r':((v<F.faixa[0]||v>F.faixa[1])?'a':'v'));
+const diaUTC=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||''); return m?Date.UTC(+m[1],+m[2]-1,+m[3]):null;};
+const dmUTC=t=>{const x=new Date(t); return String(x.getUTCDate()).padStart(2,'0')+'/'+String(x.getUTCMonth()+1).padStart(2,'0');};
+function maisApertado(L,pesoDe,limDe){ return L.map(x=>[x,ORD.indexOf(cor(pesoDe(x),limDe(x))),-pesoDe(x)/limDe(x)[1]]).sort((a,b)=>(a[1]-b[1])||(a[2]-b[2]))[0][0]; }
+function reguasVivas(d){
+  const R=d.regras||{}, B=d.reguasBase; if(!B||!R.juro||!R.velho) return d.reguas||[];
+  const out=[], poe=(id,nome,curto,valor,detalhe,c)=>out.push({id,nome,curto,valor,detalhe,cor:c}), falta=(id,nome,curto,por)=>poe(id,nome,curto,'—',por,'z');
+  const M=B.mercado||{}, V=d.mercadoVivo||{}, h=(()=>{const x=new Date(); return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate());})();
+  const lido=(m,vivo)=>vivo?' · lido no celular em '+hora(d.precosEm):(m&&m.quando?' · lido no notebook em '+dm(m.quando):'');
+  // juro de 10 anos
+  let m=M.juro10||{}, v=ok(V.juro)?V.juro:m.valor;
+  if(!ok(v)) falta('juro','Juro de 10 anos','Juro 10a','sem leitura: clique em Atualizar no notebook');
+  else{
+    const pb=ok(m.ref30)?Math.round((v-m.ref30)*100):null, c=pior([{c:cor(v,R.juro.nivel)},{c:cor(pb,R.juro.pb30)}]);
+    poe('juro','Juro de 10 anos','Juro 10a',br(v,2)+'%'+(pb!=null?` · ${pb>0?'+':''}${pb} pb`:''),
+      `nível: amarelo a partir de ${br(R.juro.nivel[0],2)}%, vermelho a partir de ${br(R.juro.nivel[1],2)}% · variação em 30 dias, em pontos-base: amarelo +${R.juro.pb30[0]}, vermelho +${R.juro.pb30[1]}${lido(m,ok(V.juro))}`,c);
+  }
+  // agenda macro: Fed e PCE
+  const A=B.agenda||{}, at=diaUTC(A.atualizado_em), idade=at!=null?Math.round((h-at)/864e5):null, velha=idade!=null&&idade>R.velho.agenda;
+  const porVelha=velha?`agenda macro de ${dmUTC(at)}, com ${idade} dias`:'';
+  const fed=A.fed||{}, reun=diaUTC(fed.proxima_reuniao);
+  if(reun==null) falta('fed','Fed','Fed','agenda macro sem a data da próxima reunião');
+  else if(velha) poe('fed','Fed','Fed','atualizar',porVelha,'z');
+  else if(reun<h) poe('fed','Fed','Fed','atualizar',`a reunião de ${dmUTC(reun)} já passou: clique em Atualizar no notebook`,'z');
+  else{ const dias=Math.round((reun-h)/864e5); poe('fed','Fed','Fed',dias===0?'hoje':`${dias} dia${dias===1?'':'s'}`,`decisão em ${dmUTC(reun)}`+(fed.taxa?` · taxa ${fed.taxa}`:''),cor(dias,R.fed,false)); }
+  const pce=A.pce||{}, prox=diaUTC(pce.proxima_divulgacao);
+  if(!ok(pce.valor)) falta('pce','PCE núcleo','PCE','agenda macro sem o valor do PCE');
+  else if(velha) poe('pce','PCE núcleo','PCE','atualizar',porVelha,'z');
+  else if(prox!=null&&prox<h) poe('pce','PCE núcleo','PCE','atualizar',`a divulgação de ${dmUTC(prox)} já passou: ${br(pce.valor)}% é o número anterior`,'z');
+  else poe('pce','PCE núcleo','PCE',br(pce.valor)+'%','em 12 meses'+(prox!=null?' · próximo em '+dmUTC(prox):''),cor(pce.valor,R.pce));
+  // semicondutores e VIX
+  m=M.sox||{}; v=ok(V.sox)?V.sox:m.valor;
+  if(!ok(v)||!m.max52) falta('sox','Semicondutores (SOX)','SOX','sem leitura: clique em Atualizar no notebook');
+  else{ const q=Math.min(0,(v/Math.max(m.max52,v)-1)*100); poe('sox','Semicondutores (SOX)','SOX',Math.trunc(q)+'%','queda desde a máxima de 52 semanas'+lido(m,ok(V.sox)),cor(q,R.queda,false)); }
+  m=M.vix||{}; v=ok(V.vix)?V.vix:m.valor;
+  if(!ok(v)) falta('vix','VIX','VIX','sem leitura: clique em Atualizar no notebook');
+  else poe('vix','VIX','VIX',br(v),'medo do mercado'+lido(m,ok(V.vix)),cor(v,R.vix));
+  // carteira, com o preço que estiver na tela
+  const cp=d.pos.filter(p=>ok(p.peso));
+  if(cp.length){
+    const maior=cp.reduce((a,b)=>b.peso>a.peso?b:a), top=maisApertado(cp,p=>p.peso,p=>limPeso(p.tk,R)), lim=limPeso(top.tk,R), proprio=top.tk in (R.peso_por_papel||{});
+    poe('posicao',maior.tk===top.tk?'Maior posição':'Posição mais perto do limite','Posição',`${top.tk} ${br(top.peso)}%`,
+      `limite ${proprio?'próprio do papel':'geral'}: amarelo a partir de ${limTxt(lim[0])}%, vermelho a partir de ${limTxt(lim[1])}%`+(maior.tk===top.tk?'':` · a maior posição é ${maior.tk}, com ${br(maior.peso)}%, mais longe do limite dela`),cor(top.peso,lim));
+  }else falta('posicao','Maior posição','Posição','sem posição com cotação');
+  const gs=(d.layers||[]).filter(g=>g.peso);
+  if(gs.length){
+    const maior=gs.reduce((a,b)=>b.peso>a.peso?b:a), g=maisApertado(gs,x=>x.peso,x=>limLayer(x.id,R)), lim=limLayer(g.id,R);
+    poe('layer',maior.id===g.id?'Maior layer':'Layer mais perto do limite','Layer',`${g.nome} ${br(g.peso)}%`,
+      `limite deste layer: amarelo a partir de ${limTxt(lim[0])}%, vermelho a partir de ${limTxt(lim[1])}%`+(maior.id===g.id?'':` · o maior layer é ${maior.nome}, com ${br(maior.peso)}%, mais longe do limite dele`),cor(g.peso,lim));
+  }else falta('layer','Maior layer','Layer','nenhuma posição dentro do mapa de layers');
+  const cx=ok(d.caixa)&&d.totUS?d.caixa/d.totUS*100:null;
+  if(cx==null) falta('caixa','Caixa','Caixa','sem total da carteira');
+  else poe('caixa','Caixa','Caixa',br(cx)+'%',`% da carteira · faixa de ${R.caixa.faixa[0]}% a ${R.caixa.faixa[1]}% (vermelho abaixo de ${R.caixa.fora[0]}% ou acima de ${R.caixa.fora[1]}%)`,corFaixa(cx,R.caixa));
+  const cd=d.pos.filter(p=>p.res!=null&&!p.quantum), fu=cd.filter(p=>p.res>=0);
+  if(fu.length){ const px=fu.reduce((a,b)=>b.res<a.res?b:a); poe('resultado','Próximo resultado da carteira','Resultado',px.res?`${px.tk} em ${px.res} d`:`${px.tk} hoje`,'dias até a divulgação',cor(px.res,R.resultado,false)); }
+  else if(cd.length) poe('resultado','Próximo resultado da carteira','Resultado','atualizar','todas as datas de resultado gravadas já passaram','z');
+  else falta('resultado','Próximo resultado da carteira','Resultado','nenhuma data de resultado preenchida no notebook');
+  return out;
+}
+async function atualizar(){
+  const b=document.getElementById('btn-upd'); b.disabled=true; b.textContent='Atualizando…';
+  const volta=t=>{b.disabled=false; b.textContent='↻ Atualizar'; if(t) document.getElementById('upd').textContent=t;};
+  let d=null, aviso='';
+  try{ feed=await baixar(); }   // carteira mais nova que o notebook tiver enviado
+  catch(e){ return volta('Sem conexão agora ('+e.message+'). Tente de novo em instantes.'); }
+  try{ d=await abrir(chave,feed); }
+  catch(e){ if(e&&e.cl) { volta(); return semTelaNova(e.cl); } try{ localStorage.removeItem(KEY_STORE); }catch(_){} volta(); return pedirSenha('A senha mudou no notebook. Digite a nova.'); }
+  try{
+    const q=await cotacoes([...new Set([...d.pos.map(p=>p.tk),...d.wl.map(w=>w.tk),'BRL=',...Object.values(MQ)])]);
+    if(!Object.keys(q).length) throw new Error('nenhuma cotação');
+    vivo={q,em:new Date().toISOString()}; d=aplicar(d,q,vivo.em);
+  }catch(e){ aviso='Não consegui buscar os preços agora ('+e.message+'). Mostrando os últimos que já tinha. Tente de novo em instantes.'; d=comVivo(d); }
+  render(d,aviso);
+  if(aviso) return volta();
+  b.disabled=false; b.textContent='✓ Atualizado'; setTimeout(()=>{b.textContent='↻ Atualizar';},3000);
+}
+
+async function baixar(){
+  const r=await fetch('feed.enc.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+}
+async function chaveDaSenha(senha,f){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:un64(f.sal),iterations:f.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['decrypt']);
+}
+async function descompacta(buf){
+  if(typeof DecompressionStream==='undefined') throw {cl:'navegador'};
+  return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+// O feed traz dois blocos trancados com a mesma chave: `dados` (página antiga) e `novo` (esta tela, compactada).
+// Senha errada estoura na primeira linha; feed sem o bloco novo ou navegador sem descompactação estouram com {cl}.
+async function abrir(chave,f){
+  const bloco=f.novo?{iv:f.iv2,dados:f.novo}:{iv:f.iv,dados:f.dados};
+  const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(bloco.iv)},chave,un64(bloco.dados));
+  if(!f.novo) throw {cl:'feed'};
+  return JSON.parse(await descompacta(buf));
+}
+function semTelaNova(por){
+  document.getElementById('btn-upd').hidden=true;
+  document.getElementById('root').innerHTML='<div class="state">'+(por==='navegador'
+    ?'Este navegador não consegue abrir a tela nova do painel. Atualize o navegador do celular e recarregue.'
+    :'O notebook ainda não enviou a tela nova. Abra o painel no notebook, clique em ↻ Atualizar agora e recarregue esta página em alguns minutos.')+'</div>';
+}
+function guardada(f){
+  try{const g=JSON.parse(localStorage.getItem(KEY_STORE)||'null'); return g&&g.sal===f.sal?g.k:null;}catch(e){return null;}
+}
+function pedirSenha(msg){
+  document.getElementById('btn-upd').hidden=true;
+  document.getElementById('root').innerHTML=`<div class="lock"><h2>Painel trancado</h2><p>${msg||'Digite a senha do celular, a mesma definida no notebook.'}</p>
+   <form id="f"><input type="password" id="s" autocomplete="current-password" placeholder="Senha" required>
+   <label><input type="checkbox" id="lembrar" checked> Lembrar neste aparelho</label><button>Abrir</button></form></div>`;
+  document.getElementById('f').addEventListener('submit',async e=>{
+    e.preventDefault(); const s=document.getElementById('s').value, lembrar=document.getElementById('lembrar').checked;
+    let k=null, d=null;
+    try{ k=await chaveDaSenha(s,feed); d=await abrir(k,feed); }
+    catch(er){ if(!(er&&er.cl)) return pedirSenha('Senha não confere. Tente de novo.'); }
+    chave=k;
+    if(lembrar){try{localStorage.setItem(KEY_STORE,JSON.stringify({sal:feed.sal,k:to64(await crypto.subtle.exportKey('raw',k))}));}catch(_){}}
+    if(!d) return semTelaNova(feed.novo?'navegador':'feed');
+    render(comVivo(d));
+  });
+}
+async function carregar(){
+  try{ feed=await baixar(); }catch(e){ if(!DD) document.getElementById('root').innerHTML='<div class="state err">Não consegui baixar os dados ('+esc(e.message)+'). Confira a conexão e recarregue.</div>'; return; }
+  const g=guardada(feed);
+  if(g){ try{ const k=await crypto.subtle.importKey('raw',un64(g),{name:'AES-GCM'},false,['decrypt']); const d=await abrir(k,feed); chave=k; return render(comVivo(d)); }
+         catch(e){ if(e&&e.cl) return semTelaNova(e.cl); } }
+  pedirSenha();
+}
+// ao voltar para a aba: se os preços buscados no celular forem mais novos que os do notebook, continuam valendo
+function comVivo(d){ return vivo&&new Date(vivo.em)>new Date(d.precosEm)?aplicar(d,vivo.q,vivo.em):d; }
+
+// ---- desenho
+// ---- Etapa 24: painel de analista no lugar de compra e caro. A conta vem pronta do notebook; aqui só se desenha
+const fr=(x,d=0)=>!ok(x)?'—':(Math.abs(x*100)<0.5/Math.pow(10,d)?'0%':(x>0?'+':'−')+Math.abs(x*100).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%');
+const frFaixa=v=>!v?'—':(Math.round(v[0]*100)===Math.round(v[1]*100)?fr(v[0]):fr(v[0])+' a '+fr(v[1]));
+const paSeta=x=>!ok(x)?'':(x>0.005?'<span class="pos">▲</span> ':(x<-0.005?'<span class="neg">▼</span> ':''));
+const n1=v=>ok(v)?f1(v):'n/d', pct1=v=>ok(v)?f1(v*100)+'%':'n/d';
+const travaTxt=a=>{let t=String((a&&a.texto)||''); if(t.startsWith('evitar:')) t=t.slice(7).trim(); return t.replace('dívida/queima','dívida ou queima de caixa')||'risco';};
+function paLinhaHTML(x){      // a linha da Watchlist: o que o preço exige · lucro previsto em 90 dias · múltiplo de receita na história
+  const a=x.pa; if(!a) return '<span class="nv rot">fora do painel</span>';
+  const ex=a.dep?'exige <b>'+frFaixa(a.dep)+'</b> a.a.':(a.ex?'exige <b>'+frFaixa(a.ex)+'</b> a.a. <span class="pq">sem consenso</span>':'<span class="pq">sem base para a conta</span>');
+  const rev=ok(a.rev)?'lucro previsto '+paSeta(a.rev)+fr(a.rev,1):'';
+  const hist=ok(a.pos)?`receita ${f1(a.mult)}× · maior que <b>${Math.round(a.pos*100)}%</b> da história`:(ok(a.mult)?`receita ${f1(a.mult)}× <span class="pq">sem história</span>`:'');
+  return `<span class="pa">${[ex,rev,hist].filter(Boolean).join(' <i>·</i> ')}</span>`;
+}
+function painelHTML(p){      // os quatro blocos no cartão do papel
+  if(!p) return '';
+  const e=p.exp||{}, b=e.base, r=p.rev||{}, c=p.ciclo||{}, k=p.risco||{};
+  const mesAno=s=>s?['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+s.slice(5,7)-1]+'/'+s.slice(0,4):'';
+  const li=(a,v)=>`<div class="pl"><span class="k">${a}</span><span class="v">${v}</span></div>`;
+  let x1=b?'':`<div class="mut">${p.modo==='fora'?'Empresa ainda sem receita relevante: a conta não se aplica.':(p.modo==='caixa'?'Sem caixa da operação lido: a conta não se aplica.':'Sem lucro que sirva de base: a conta pelo lucro não se aplica.')}</div>`;
+  if(e.cons) x1+=li('Consenso prevê (lucro até '+mesAno(e.cons.ate)+')',fr(e.cons.g)+' a.a.');
+  else if(ok(e.cons_rec)) x1+=li('Consenso prevê para a receita (ano seguinte)',fr(e.cons_rec)+' a.a.');
+  if(e.depois) x1+=li(b&&b.tipo==='ano1'?'O preço exige, depois do lucro previsto para '+mesAno(b.fim):'Depois disso, o preço exige',`<b>${frFaixa(e.depois)} a.a.</b>`);
+  if(e.exigido) x1+=li((e.cons?'Sem o consenso, o preço exige':'O preço exige')+' · '+({real12:'5 anos, a partir do lucro de hoje',ano0:'5 anos, a partir do lucro previsto do ano corrente',caixa:'5 anos, a partir do caixa da operação de hoje'}[b&&b.tipo]||'5 anos'),`<b>${frFaixa(e.exigido)} a.a.</b>`);
+  if(e.feito) x1+=li('A receita fez ('+esc(e.feito.como)+')',fr(e.feito.g)+' a.a.');
+  x1+=b&&b.tipo==='caixa'?li('Preço ÷ caixa da operação por ação',n1(e.p_caixa)):li('Preço ÷ lucro: 12 meses · ano corrente · ano seguinte',[e.pl12,e.pl0,e.pl1].map(n1).join(' · '));
+  if(b&&b.tipo==='ano1') x1+='<div class="mut" style="font-size:11px">O lucro recente está acima do previsto para o ano seguinte, sinal de ganho fora do comum no período.</div>';
+  const x2=ok(r.r1)||ok(r.r0)?li('Lucro previsto do ano seguinte, em 90 dias',`<b>${paSeta(r.r1)}${fr(r.r1,1)}</b>`)+li('Ano corrente',paSeta(r.r0)+fr(r.r0,1))+
+    li('Analistas · distância entre o mais baixo e o mais alto',(r.n??'n/d')+' · '+(ok(r.disp)?Math.round(r.disp*100)+'% do lucro previsto':'n/d')):'<div class="mut">Sem lucro previsto positivo hoje e 90 dias atrás para comparar.</div>';
+  const x3=li(esc(c.medida||'Múltiplo de receita')+', hoje',n1(c.hoje))+
+    (ok(c.pos)?li('Mediana desde '+esc(c.desde)+' · mínimo · máximo',n1(c.med)+' · '+n1(c.min)+' · '+n1(c.max))+li('Datas da própria história abaixo de hoje',`<b>${Math.round(c.pos*100)}%</b> de ${c.n}`):'<div class="mut">Sem história própria suficiente (papel novo na bolsa ou balanço em outra moeda).</div>')+
+    (ok(c.mb)?li('Margem bruta hoje'+(ok(c.mb_med)?' · mediana':''),pct1(c.mb)+(ok(c.mb_med)?' · '+pct1(c.mb_med):'')):'');
+  const x4=(k.trava?`<div class="pl"><span class="trv">⚠ Trava do modelo: ${esc(k.trava)}</span></div>`:'<div class="mut">Sem trava do modelo.</div>')+
+    (!k.usd?'<div class="mut">Dívida e diluição não lidas: balanço em outra moeda.</div>':
+      li('Dívida',k.fin?'não se compara em financeira':(k.queima?'<span class="neg">a operação queima caixa</span>':(k.caixa_liq?'caixa maior que a dívida':(ok(k.dl_ocf)?'líquida de '+n1(k.dl_ocf)+' vez(es) o caixa da operação de um ano':'caixa da operação não lido'))))+
+      (ok(k.sbc_mc)?li('Diluição: ações pagas a funcionários',pct1(k.sbc_mc)+' do valor de mercado ao ano'):''))+
+    li('Desde a máxima de 52 semanas',fr(k.queda52)+(ok(k.beta)?' · beta '+n1(k.beta):''));
+  return `<div class="pan"><div class="pan-t"><b>Painel de analista</b> <span class="mut">· sem veredito: quatro réguas, que podem discordar</span></div>`+
+    (p.leitura?`<div class="pan-l">${esc(p.leitura)}</div>`:'')+
+    `<h4>1 · Expectativa: o que o preço exige</h4>${x1}<h4>2 · Revisão: para onde vai o consenso</h4>${x2}<h4>3 · Ciclo: contra a própria história</h4>${x3}<h4>4 · Risco</h4>${x4}`+
+    `<div class="mut" style="font-size:11px;margin-top:6px">Apoio de análise, não recomendação. Conta feita no notebook${p.lido_em?', com fontes lidas em '+esc(String(p.lido_em).slice(0,10).split('-').reverse().join('/')):''}.</div></div>`;
+}
+function nivelHTML(x,tipo,R){
+  const px=x.price, lo=x.baixo, hi=x.alto, auto=x.nivelOrigem==='modelo';
+  if(!ok(lo)&&!ok(hi)&&x.nivelRot) return `<span class="nv rot">${esc(x.nivelRot)}</span>`;
+  if(!ok(px)||(!ok(lo)&&!ok(hi))) return '<span class="nv rot">sem nível</span>';
+  const n=v=>ok(v)?(v>=1000?v.toLocaleString('en-US',{maximumFractionDigits:0}):fX(v)):'—', lim=((R&&R.nivel_perto)||5)/100;
+  const rot=auto?['pess.','otim.']:['piso','teto'];      // Etapa 24: a régua só existe na posição
+  let pos=50;
+  if(ok(lo)&&ok(hi)) pos=(px-lo)/(hi-lo)*100; else if(ok(lo)) pos=(px/lo-1)/0.4*100; else pos=100-(hi/px-1)/0.4*100;
+  pos=Math.max(0,Math.min(100,pos));
+  const baixo=ok(lo)&&px<=lo, alto=ok(hi)&&px>=hi, pertoB=ok(lo)&&!baixo&&px<=lo*(1+lim), pertoA=ok(hi)&&!alto&&px>=hi/(1+lim);
+  const arm=tipo==='wl'&&x.arm;      // Etapa 18B: armadilha não acende a faixa de compra
+  const c=arm?'z':(tipo==='pos'?(baixo?'r':(alto?'o':(pertoB||pertoA?'a':''))):(baixo?'o':(pertoB?'a':(alto?'z':''))));
+  if(arm) return `<span class="nv${auto?' mref':''}" style="opacity:.6"><span class="rt">${rot[0]}</span><span class="n">${n(lo)}</span><span class="trk"><i class="z" style="left:${pos}%"></i></span><span class="n">${n(hi)}</span><span class="rt">${rot[1]}</span></span>`;
+  return `<span class="nv${auto?' mref':''}"><span class="rt">${rot[0]}</span><span class="n ${baixo||pertoB?'hit':''}">${n(lo)}</span><span class="trk"><i class="${c}" style="left:${pos}%"></i></span><span class="n ${alto||(pertoA&&tipo==='pos')?'hit':''}">${n(hi)}</span><span class="rt">${rot[1]}</span></span>`;
+}
+function pvHTML(x){
+  const m=x.mod; if(!m||!ok(m.pv)) return '';
+  const onde=ok(m.lo)&&ok(m.hi)?(x.price<=m.lo?(m.arm&&!(ok(x.tenho)||ok(x.peso))?'':'ab'):(x.price>=m.hi?'ac':'')):'';
+  return `<span class="pv ${onde}">preço ÷ valor <b>${f2(m.pv)}</b>${m.calib?'<span class="cal">calibrado</span>':''}</span>`;
+}
+const motivoHTML=x=>(x.sin||[]).length?`<div class="l4 motivo">${x.sin.map(s=>`<span class="sdot s-${s.c}" style="width:7px;height:7px;margin-right:4px"></span>${esc(s.t)}`).join(' &nbsp; ')}</div>`:'';
+function parlaHTML(f){
+  if(!f||!f.tem) return '<div class="mut">Sem relatório da Parla para este papel.</div>';
+  const av=(f.avisos||[]).length?`<span class="flag velho" style="margin:0 6px 0 0">${f.avisos.map(esc).join(' · ')}: conferir</span>`:'';
+  const lista=(f.fatos||[]).length>4||f.melhor||f.pior||(f.gatilhos||[]).length;
+  if(!lista){
+    const fatos=(f.fatos||[]).map(x=>`${esc(x.rotulo)}: ${esc(x.valor)}`).join(' · ');
+    return '<div>'+av+`<b>Fatos do relatório da Parla${f.relatorio_em?' de '+dataBr(f.relatorio_em):''}.</b> `+(fatos||'Sem fatos preenchidos.')+
+      (f.muda?` · O relatório mudaria a leitura se ${esc(f.muda)}.`:'')+'</div>';
+  }
+  return '<div>'+av+`<b>Fatos do relatório da Parla${f.relatorio_em?' de '+dataBr(f.relatorio_em):''}.</b>`+
+    `<table class="kp"><tbody>${(f.fatos||[]).map(x=>`<tr><td class="mut" style="width:40%">${esc(x.rotulo)}</td><td style="text-align:left">${esc(x.valor)}</td></tr>`).join('')}</tbody></table>`+
+    (f.melhor||f.pior?`<div class="gat"><b>O que mudaria a leitura, segundo o relatório.</b>${f.melhor?` Para melhor: ${esc(f.melhor)}.`:''}${f.pior?` Para pior: ${esc(f.pior)}.`:''}</div>`:(f.muda?`<div class="gat">O relatório mudaria a leitura se ${esc(f.muda)}.</div>`:''))+
+    ((f.gatilhos||[]).length?`<div class="gat"><b>Gatilhos da seção de riscos:</b><ul>${f.gatilhos.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></div>`:'')+'</div>';
+}
+const perfCls=p=>({'Core':'p-core','Tática':'p-tatica','Na mira':'p-namira','Cautela':'p-cautela'})[p]||'';
+const pilula=x=>x&&x.perfil?`<span class="perf ${perfCls(x.perfil)}">${esc(x.perfil)}</span>`:'';
+function diagHTML(g){
+  if(!g) return '';
+  const av=(g.avisos||[]).map(a=>`<span class="flag velho" style="margin:0 0 0 5px">${esc(a)}</span>`).join('');
+  return `<div class="diag"><h4>Diagnóstico Tailor-Made${g.atualizado_em?' · '+dataBr(g.atualizado_em):''}<span class="perf ${perfCls(g.perfilCurto)}">${esc(g.perfil)}</span>${av}</h4>`+
+    (g.leitura_modelo?`<div><b>Como ler o modelo neste papel:</b> ${esc(g.leitura_modelo)}</div>`:'')+
+    ((g.gatilhos||[]).length?`<div style="margin-top:4px"><b>Gatilhos a acompanhar:</b><ul>${g.gatilhos.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+
+    (g.peso_regua?`<div class="mut" style="margin-top:4px">Limite de peso deste papel: amarelo a partir de ${g.peso_regua[0]}%, vermelho a partir de ${g.peso_regua[1]}%.</div>`:'')+
+    `<div class="mut" style="margin-top:4px;font-size:11px">Anotação sua${g.atualizado_em?', de '+dataBr(g.atualizado_em):''}. Os números do modelo citados aqui são os daquele dia e mudam a cada Atualizar. Não é recomendação do painel.</div></div>`;
+}
+const ROT_PREM={mult_ref:'múltiplo de referência do ramo',premio:'prêmio de risco',ret:'crescimento do consenso que se mantém',roeN:'retorno normal',pico:'lucro normal como parte do pico',mrg:'margem madura'};
+function calibHTML(m,us){
+  const c=m.calib||{}, pd=c.padrao, n=v=>Array.isArray(v)?v.map(x=>String(x).replace('.',',')).join(' · '):String(v).replace('.',',');
+  const un=k=>k==='mult_ref'?'×':'%';
+  const mud=Object.keys(c.proprio||{}).map(k=>`${ROT_PREM[k]||k}: <b>${n(c.proprio[k])}${un(k)}</b> (no layer: ${n((c.do_layer||{})[k])}${un(k)})`);
+  if(c.conta) mud.push(`conta: <b>${esc(c.conta)}</b> (no layer: ${esc(c.conta_padrao||'')})`);
+  return `<div class="calib"><b>Valor calibrado</b>: faixa de ${us(m.pess)} a ${us(m.otim)}, base <b>${us(m.base)}</b>.`+
+    (pd?`<br><b>Modelo padrão do layer</b>, para comparar: faixa de ${us(pd.pess)} a ${us(pd.otim)}, base <b>${us(pd.base)}</b>.`:'')+
+    (mud.length?`<br><span class="mut">O que este papel tem de próprio: ${mud.join('; ')}.</span>`:'')+
+    '<br><span class="mut">Para voltar ao padrão do layer, use o painel no notebook.</span></div>';
+}
+function plHTML(m,px){
+  const p=m.pl; if(!p||!ok(p.lpa)||!(p.lpa>0)) return '';
+  const pl=ok(px)?px/p.lpa:p.pl, um=v=>f1(v).replace(',0','');
+  return `<div class="emb"><b>P/L futuro de hoje:</b> ${f1(pl)}× <span class="mut">(preço ÷ lucro esperado para o ano que vem)</span>`+
+    (ok(p.ref)?` · <b>referência do ramo:</b> ${um(p.ref)}× com o juro a 4%${ok(p.hoje)?`, ${f1(p.hoje)}× com o juro de hoje`:''}`:'')+'.</div>';
+}
+function armHTML(a,meu){
+  if(!a) return '';
+  return `<div class="arm${a.grave?'':' leve'}"><b>Trava: ${esc(travaTxt(a))}.</b> ${esc((a.motivos||[]).join('; '))}. `+
+    (meu?'Você tem este papel: o aviso fica aqui no cartão e os sinais da posição não mudam.':'Na Watchlist ele aparece como aviso de risco, com a palavra “trava”.')+
+    ' <span class="mut">Condição objetiva, tirada da própria conta do modelo.</span></div>';
+}
+function cartaoHTML(tk){      // a conta vem pronta do notebook (a mesma do cartão da tela principal); aqui só se desenha
+  const d=DD, x=d.pos.find(p=>p.tk===tk)||d.wl.find(w=>w.tk===tk), F=(d.fichas||{})[tk], m=F&&F.modelo, P=F&&F.parla;
+  const px=x&&ok(x.price)?x.price:(m&&ok(m.preco)?m.preco:null), us=v=>ok(v)?'US$ '+fX(v):'—';
+  const res=x&&x.resData?`Próximo resultado: <b>${dataBr(x.resData)}</b>${x.resOrigem?' ('+esc(x.resOrigem)+')':''}`:'Próximo resultado: sem data';
+  const nota=x&&x.note?`<div class="nota" style="margin:0 0 6px">Nota do Mapa: ${esc(x.note)}</div>`:'';
+  const pn=painelHTML(F&&F.painel), meu=!!d.pos.find(p=>p.tk===tk);
+  if(!m) return `<div class="cartao"><div class="cab"><span class="nome">${esc(tk)}</span><small>fora do modelo de valor</small></div>${diagHTML(F&&F.diag)}${nota}${pn}<div class="emb">Este papel não está nos oito layers do modelo: não há conta nem nível automático. ${res}.</div>${parlaHTML(P)}</div>`;
+  const av=(m.avisos||[]).map(a=>`<span class="flag velho" style="margin:0">${esc(a)}</span>`).join(' ');
+  const mg=m.margens||{}, tem=ok(m.base), outroPreco=d.aoVivo&&ok(m.preco)&&ok(px)&&Math.abs(px-m.preco)>0.005;
+  let h=`<div class="cartao"><div class="cab"><span class="nome">${esc(tk)}</span><small>${esc(m.nome||'')} · ${esc(m.sub||'')} · conta: ${esc(m.tipo||'')}</small>${av}</div>${diagHTML(F.diag)}${nota}${pn}${pn?`<div class="emb">${res}.</div>`:''}`;
+  // Etapa 25: a conta do modelo de valor fica sempre recolhida; não dá mais nível nem sinal
+  h+=`<details class="mdl"><summary>Conta do modelo de valor · referência antiga: não gera mais nível nem sinal</summary>`;
+  if(tem){
+    const dif=ok(px)?(px/m.base-1)*100:null;
+    h+=`<div class="resumo"><div><span class="k">Pessimista</span><span class="v sec">${us(m.pess)}</span></div><div><span class="k">Valor base</span><span class="v">${us(m.base)}</span></div>`+
+       `<div><span class="k">Otimista</span><span class="v sec">${us(m.otim)}</span></div>`+
+       `<div class="larga"><span class="k">Preço de hoje</span><span class="v sec">${us(px)}${ok(dif)?` <span class="${dif>0?'neg':'pos'}" style="font:600 11.5px -apple-system,sans-serif">${f1(Math.abs(dif))}% ${dif>0?'acima':'abaixo'} do valor base</span>`:''}</span></div></div>`;
+    h+=`<div class="emb"><b>O preço ${outroPreco?'do notebook (US$ '+fX(m.preco)+')':'de hoje'} embute:</b> ${m.embute_html||esc(m.embute||'—')}. ${res}.</div>`;
+    h+=plHTML(m,px)+armHTML(m.arm,!!d.pos.find(p=>p.tk===tk));
+    if(m.calib) h+=calibHTML(m,us);
+    if(m.lado_html) h+=m.lado_html.replace(/<button[^>]*>.*?<\/button>/,'<span class="mut">Para trocar de conta, use a página do layer.</span>');
+  }else{
+    h+=`<div class="emb"><b>${m.fora?'A conta do modelo não se aplica a este papel':'A conta do modelo não chega a um valor positivo para a ação'}</b>${m.fora&&m.por?': '+esc(m.por):''}${!m.fora&&m.embute?'. A conta parte de: '+(m.embute_html||esc(m.embute)):''}. Por isso não há nível automático; a conta abaixo mostra onde o valor se perde. Preço de hoje: ${us(px)}. ${res}.</div>`+armHTML(m.arm,!!d.pos.find(p=>p.tk===tk));
+  }
+  if(m.conta_html) h+=`<h4>A conta no cenário base${tem?'':' (não chega a um valor positivo)'}</h4><ol class="conta">${m.conta_html}</ol>`;
+  if(tem&&(m.tornado||[]).length){
+    const amp=Math.max(...m.tornado.map(t=>Math.max(Math.abs(t[1]/m.base-1),Math.abs(t[2]/m.base-1))),0.01), e2=v=>Math.max(0,Math.min(100,50+v/amp*50));
+    h+='<h4>O que mais mexe no valor</h4><div class="tor">'+m.tornado.map(([nome,a,z])=>{const x1=Math.min(a,z)/m.base-1,x2=Math.max(a,z)/m.base-1;
+      return `<span>${esc(nome)}</span><span class="bar"><i style="left:${e2(x1)}%;width:${Math.max(e2(x2)-e2(x1),0.6)}%"></i><u style="left:50%"></u></span><span class="v">${fP(x1*100)} a ${fP(x2*100)}</span>`;}).join('')+'</div>';
+  }
+  h+='</details>';
+  h+=`<h4>Saúde da tese · indicadores do trimestre${m.tri?' encerrado em '+dataBr(m.tri):''}</h4><table class="kp"><tbody>${m.kpis_html||'<tr><td class="mut">sem série trimestral</td></tr>'}</tbody></table>`;
+  h+=`<h4>Fatos do relatório</h4>${parlaHTML(P)}`;
+  if((m.kpi_ia||[]).length) h+=`<details class="pts"><summary>Pontos do sublayer a acompanhar (${m.kpi_ia.length}) · ainda sem leitura registrada</summary><ul>${m.kpi_ia.map(k=>`<li>${esc(k)}${/Evento grave/.test(k)?': nenhum registrado':''}</li>`).join('')}</ul></details>`;
+  h+=`<div class="pe">Resultado publicado: <b>${esc(m.fonte_resultado||'—')}</b>${m.ultimo_balanco?', trimestre encerrado em '+dataBr(m.ultimo_balanco):''} · Estimativas: Yahoo${m.tend_fonte?' ('+esc(m.tend_fonte)+', convertida)':''}, lidas em ${dm(m.mercado_em)}${ok(m.juro10)?' · juro de 10 anos: '+f2(m.juro10)+'%':''}${m.proprias?' · com as suas premissas':''} · conta feita no notebook em ${hora(d.geradoEm)}</div>`;
+  h+=`<button class="abre" data-layer="${esc(m.layer)}" data-tk="${esc(tk)}">Abrir a conta do modelo deste layer (${esc(m.layerNome||'')}) ▸</button></div>`;
+  return h;
+}
+function linhaHTML(x,tipo,esc_,R,LG){      // esc_: 'p' posições, 'w' watchlist (um papel pode estar aberto numa e fechado na outra)
+  const id=esc_+':'+x.tk, aberta=abertos.has(id), g=LG[x.layerId];
+  const onde=esc_==='p'?(g?g.nome+(x.sub?' · '+x.sub:''):(x.quantum?'Quantum (Mega Sena)':'Fora do mapa')):(x.name||'');
+  let h=`<div class="lin${esc_==='w'&&ok(x.tenho)?' tenho':''}${aberta?' aberta':''}" data-id="${esc(id)}"><div class="l1"><span class="sdot s-${x.cor||'v'}"></span><span class="tk">${esc(x.tk)}</span>${pilula(x)}`+
+    `<span class="nm">${esc(onde)}${esc_==='w'&&ok(x.tenho)?` <span class="flag">tenho ${f1(x.tenho)}%</span>`:''}</span><span class="px">${fX(x.price)}</span><span class="dd ${cls(x.dday)}">${fP(x.dday)}</span></div>`;
+  // Etapa 25: posição e Watchlist mostram a linha do painel de analista. Piso e teto só aparecem quando ele digitou
+  h+=`<div class="l2">${x.quantum?'<span class="nv rot">sleeve: só o peso somado avisa</span>':paLinhaHTML(x)}</div>`;
+  if(esc_==='p'&&!x.quantum&&(ok(x.baixo)||ok(x.alto))) h+=`<div class="l2">${nivelHTML(x,'pos',R)}</div>`;
+  if(esc_==='p') h+=`<div class="l3">peso <b>${ok(x.peso)?f1(x.peso)+'%':'—'}</b> · ${fU(x.val)} · G/P <span class="${cls(x.gpp)}">${fP(x.gpp)}</span>${ok(x.res)&&x.res>=0&&!x.quantum?` · resultado ${x.res===0?'hoje':'em '+x.res+(x.res===1?' dia':' dias')}`:''}</div>`;
+  h+=motivoHTML(x)+'</div>';
+  if(aberta) h+=`<div class="det">${cartaoHTML(x.tk)}</div>`;
+  return h;
+}
+function watchlistHTML(d,LG){
+  const W=d.wl||[]; if(!W.length) return '';
+  const R=d.regras||{}, idDe=w=>w.layerId||'fora';
+  const grupos=(d.layers||[]).concat(W.some(w=>!w.layerId)?[{id:'fora',nome:'Fora do mapa',classOut:null,classJun:null,peso:null,espera:[],fora:true}]:[]);
+  // padrão: com sinal ou na carteira. Demanda é a primeira camada de observação: mostra sempre todos os papéis dela
+  const visivel=w=>wlModo==='todos'||wlAbertos.has(idDe(w))||(wlModo==='meus'?ok(w.tenho):(idDe(w)==='demand'||(w.cor&&w.cor!=='v')||ok(w.tenho)));
+  let h='<div class="sec"><h2>Watchlist por layer</h2><div class="dica">toque no papel para abrir os quatro blocos · na linha: o crescimento que o preço exige depois do consenso, o lucro previsto em 90 dias e o múltiplo de receita contra a própria história · sem rótulo de compra ou caro</div><div class="filtros">'+
+    [['sinal','Com sinal ou na carteira'],['meus','Só os que tenho'],['todos',`Todos (${W.length})`]].map(([m,l])=>`<button class="fbtn ${wlModo===m?'on':''}" data-wl="${m}">${l}</button>`).join('')+'</div><div class="lista">';
+  const pag=Object.fromEntries(((d.modelo||{}).paginas||[]).map(p=>[p.layer,p]));
+  for(const g of grupos){
+    const linhas=W.filter(w=>idDe(w)===g.id), escond=linhas.length-linhas.filter(visivel).length;
+    const vis=linhas.filter(visivel).map((w,i)=>[w,i]).sort((a,b)=>(ORD.indexOf(a[0].cor||'v')-ORD.indexOf(b[0].cor||'v'))||(a[1]-b[1])).map(x=>x[0]);
+    const seta=g.classOut==null||g.classJun==null?'':(g.classOut>g.classJun?' ▲':g.classOut<g.classJun?' ▼':'');
+    h+=`<div class="grp"><div class="g1"><span class="laychip" style="background:${LAYER_COR[g.id]||'#5B6677'}"></span><b>${esc(g.nome)}</b>`+
+       (g.fora?'':(g.classOut!=null?`<span class="cls">CLASS ${g.classOut}${seta}</span>`:'<span class="cls sem">sem nota CLASS</span>'))+'</div>'+
+       `<div class="g2">${g.fora?'':`<span>você tem <b${g.cor==='r'?' style="color:var(--red)"':(g.cor==='a'?' style="color:var(--amber)"':'')}>${ok(g.peso)?f1(g.peso):'0,0'}%</b> aqui${g.lim?` · limite ${g.lim[1]}%`:''}</span>`}<span>${linhas.length} ${linhas.length===1?'papel':'papéis'}</span>`+
+       (pag[g.id]&&pag[g.id].v?`<button class="lk" data-layer="${g.id}">conta do modelo ▸</button>`:'')+
+       (escond>0?`<span class="mais" data-l="${g.id}">mostrar mais ${escond} ▸</span>`:(wlModo!=='todos'&&wlAbertos.has(g.id)?`<span class="mais" data-l="${g.id}">recolher ▾</span>`:''))+'</div></div>';
+    for(const w of vis) h+=linhaHTML(w,'wl','w',R,LG);
+    if(wlModo!=='meus'||wlAbertos.has(g.id)) for(const e of (g.espera||[]))
+      h+=`<div class="lin" style="cursor:default"><div class="l1"><span class="sdot s-z"></span><span class="tk" style="color:var(--gray)">${esc(e.nome)}</span><span class="nm">${esc(e.sub)} <span class="flag cinza">sem IPO</span></span></div><div class="l3">Ainda fechada. Entra aqui com preço quando fizer IPO.</div></div>`;
+  }
+  return h+'</div></div>';
+}
+function render(d,aviso){
+  d=sinais(d); DD=d;
+  const pos=[...d.pos].sort((a,b)=>(b.val||0)-(a.val||0)), tot=d.totUS, R=d.regras||{};
+  const byD=pos.filter(p=>ok(p.dday)).sort((a,b)=>b.dday-a.dday);
+  const LG=Object.fromEntries((d.layers||[]).map(g=>[g.id,g]));
+  const grupoDe=p=>LG[p.layerId]?p.layerId:(p.quantum?'quantum':'fora');
+  const agg={}; for(const g of (d.layers||[])) agg[g.id]={k:g.nome,cor:LAYER_COR[g.id]||'#5B6677',v:0};
+  agg.quantum={k:'Quantum',cor:COR_QUANTUM,v:0}; agg.fora={k:'Fora do mapa',cor:COR_FORA,v:0}; agg.caixa={k:'Caixa',cor:COR_CAIXA,v:d.caixa>0?d.caixa:0};
+  for(const p of pos) agg[grupoDe(p)].v+=ok(p.val)?p.val:0;
+  for(const g of (d.layers||[])) g.peso=tot?agg[g.id].v/tot*100:null;      // "você tem X% aqui": acompanha o preço buscado no celular
+  const alloc=Object.entries(agg).filter(([id,a])=>a.v>0||id!=='fora').map(([id,a])=>a).sort((a,b)=>b.v-a.v), fatias=alloc.filter(a=>a.v>0);
+  const M=d.modelo||{};
+  let h='';
+  if(d.sintetico) h+='<div class="teste"><b>Dados de teste.</b> Quantidades e custos inventados; preços reais.</div>';
+  if(aviso) h+='<div class="aviso">'+esc(aviso)+'</div>';
+  else if(d.aoVivo&&d.semCot) h+='<div class="aviso">'+d.semCot+' posição(ões) sem cotação nova; ficaram com o preço do notebook.</div>';
+  h+='<div class="kpis">'+
+    `<div class="kpi"><div class="k">Patrimônio US$</div><div class="v">${fU(tot)}</div><div class="d">câmbio ${ok(d.cambio)?f2(d.cambio):'—'}</div></div>`+
+    `<div class="kpi g"><div class="k">Patrimônio R$</div><div class="v">${fB(d.totBRL)}</div><div class="d">${pos.length} posições + caixa</div></div>`+
+    `<div class="kpi t"><div class="k">G/P aberto</div><div class="v ${cls(d.gpTot)}">${d.gpTot>0?'+':''}${fU(d.gpTot)}</div></div>`+
+    `<div class="kpi a"><div class="k">Caixa US$</div><div class="v">${fU(d.caixa)}</div><div class="d">${tot?f1(d.caixa/tot*100)+'% da carteira':''}</div></div></div>`;
+  // Etapa 27: réguas refeitas aqui, com a data de hoje e o preço da tela (antes vinham prontas do notebook e paravam no último envio)
+  const A=d.atencao||[], rg=reguasVivas(d), sel=rg.find(r=>r.id===regSel), rgVivo=!!d.reguasBase;
+  d.reguasTela=rg;
+  h+='<div class="card">'+(rg.length?'<div class="reguas">'+rg.map(r=>`<div class="reg s-${r.cor}${r.id===regSel?' on':''}" data-reg="${esc(r.id)}"><span class="k">${esc(r.curto)}</span><span class="v">${esc(r.valor)}</span></div>`).join('')+'</div>'+
+      `<div id="reg-det">${sel?'<b>'+esc(sel.nome)+':</b> '+esc(sel.valor)+' · '+esc(sel.detalhe):'<span class="mut">'+(rgVivo?'réguas refeitas agora, com a data de hoje'+(d.aoVivo?' e os preços buscados no celular':'')+' · agenda e PCE do notebook, '+hora(d.geradoEm):'réguas calculadas no notebook em '+hora(d.geradoEm))+' · toque numa régua para ver o limite</span>'}</div>`:'')+
+    '<div class="atencao"><span class="lab">Pede atenção na carteira</span>'+
+    (A.length?A.map(x=>`<span><span class="sdot s-${x.c}"></span><b>${esc(x.tk)}</b> <span class="motivo">${esc(x.t)}</span></span>`).join(''):'<span class="motivo">nada cruzou os seus limites</span>')+'</div></div>';
+  h+='<div class="sec"><h2>Alocação por camada</h2><div class="card"><div class="donutbox"><canvas id="dn"></canvas></div><div class="leg">'+
+    alloc.map(a=>`<span class="${a.v>0?'':'vazio'}"><i style="background:${a.cor}"></i>${esc(a.k)} ${tot?(a.v/tot*100).toFixed(0):0}%</span>`).join('')+'</div></div></div>';
+  h+='<div class="sec"><h2>Movimento do dia</h2><div class="card"><div class="chips">'+
+    byD.slice(0,3).map(p=>`<div class="chip"><b>${esc(p.tk)}</b><span class="${cls(p.dday)}">${fP(p.dday)}</span></div>`).join('')+
+    byD.slice(-3).reverse().map(p=>`<div class="chip"><b>${esc(p.tk)}</b><span class="${cls(p.dday)}">${fP(p.dday)}</span></div>`).join('')+'</div></div></div>';
+  h+='<div class="sec"><h2>Posições</h2><div class="dica">toque no papel para abrir os quatro blocos · piso e teto só aparecem se você digitar no notebook</div><div class="lista">'+
+    pos.map(p=>linhaHTML(p,'pos','p',R,LG)).join('')+'</div></div>';
+  h+=watchlistHTML(d,LG);
+  if((M.paginas||[]).length){
+    h+='<div class="sec"><h2>Conta do modelo por layer</h2><div class="dica">referência antiga, para consulta · não gera mais nível nem sinal</div><div id="mod-layers">'+
+      M.paginas.map(p=>`<button data-layer="${esc(p.layer)}" style="border-left-color:${LAYER_COR[p.layer]||'#5B6677'}"${p.v?'':' disabled'}><b>${esc(p.nome)} ▸</b><span>${p.papeis} ${p.papeis===1?'papel':'papéis'} · ${p.proprias?'<span class="meu">suas premissas</span>':'premissas padrão'}</span></button>`).join('')+'</div>'+
+      `<div class="dica" style="margin-top:8px">Fontes do modelo lidas em ${hora(M.lidoEm)} · ${M.papeis??'—'} papéis, ${M.comValor??'—'} com valor${ok(M.juro10)?' · juro de 10 anos '+f2(M.juro10)+'%':''}. Para reler as fontes, use o painel no notebook.</div></div>`;
+  }
+  h+='<button class="sair" id="sair">Esquecer a senha neste aparelho</button>';
+  const root=document.getElementById('root'); root.innerHTML=h;
+  document.getElementById('upd').textContent=d.aoVivo
+    ?'preços buscados no celular às '+hora(d.precosEm)+' · painel e agenda do notebook, '+hora(d.geradoEm)
+    :'preços de '+hora(d.precosEm)+' · enviado do notebook em '+hora(d.geradoEm);
+  const b=document.getElementById('btn-upd'); b.hidden=false; b.onclick=atualizar;
+  document.getElementById('sair').onclick=()=>{try{localStorage.removeItem(KEY_STORE);}catch(_){} location.reload();};
+  if(window.Chart){ if(chart) chart.destroy(); chart=new Chart(document.getElementById('dn'),{type:'doughnut',data:{labels:fatias.map(a=>a.k),
+    datasets:[{data:fatias.map(a=>a.v),backgroundColor:fatias.map(a=>a.cor),borderColor:'#fff',borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',animation:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>` ${x.label}: ${fU(x.parsed)}`}}}}}); }
+}
+// toques: um ouvinte só, na raiz
+document.getElementById('root').addEventListener('click',e=>{
+  if(!DD) return;
+  const t=e.target, pega=s=>t.closest?t.closest(s):null;
+  let el;
+  if((el=pega('[data-layer]'))){ e.stopPropagation(); return clAbreLayer(el.dataset.layer,el.dataset.tk||null); }
+  if((el=pega('[data-wl]'))){ wlModo=el.dataset.wl; wlAbertos.clear(); return redesenha(); }
+  if((el=pega('.mais'))){ const l=el.dataset.l; if(wlAbertos.has(l)) wlAbertos.delete(l); else wlAbertos.add(l); return redesenha(); }
+  if((el=pega('[data-reg]'))){ regSel=regSel===el.dataset.reg?null:el.dataset.reg; return redesenha(); }
+  if(pega('.det')) return;      // toque dentro do cartão não o fecha
+  if((el=pega('.lin[data-id]'))){ const id=el.dataset.id; if(abertos.has(id)) abertos.delete(id); else abertos.add(id); return redesenha(el.dataset.id); }
+});
+function redesenha(id){
+  const y=window.scrollY, antes=id?document.querySelector(`.lin[data-id="${CSS.escape(id)}"]`):null, topo=antes?antes.getBoundingClientRect().top:null;
+  render(DD);
+  const depois=id?document.querySelector(`.lin[data-id="${CSS.escape(id)}"]`):null;      // mantém a linha tocada no mesmo lugar da tela
+  window.scrollTo(0, depois&&topo!=null?window.scrollY+depois.getBoundingClientRect().top-topo:y);
+}
+// ---- Modelo por layer: a página completa do layer, trancada num arquivo próprio e aberta por cima da tela
+const pagCache={};
+const ov=document.getElementById('ov'), ovE=document.getElementById('ov-esp');
+// Um quadro novo a cada abertura: trocar a página de um quadro que já existe cria passos no histórico do navegador,
+// e o botão de voltar do celular deixaria de fechar a página do layer no primeiro toque.
+const tiraQuadro=()=>{ const q=document.getElementById('ov-f'); if(q) q.remove(); };
+function ovMsg(t,botao){ tiraQuadro(); ovE.hidden=false; ovE.innerHTML='<div>'+t+'</div>'+(botao?'<button id="ov-x">← Voltar</button>':''); const x=document.getElementById('ov-x'); if(x) x.onclick=()=>clFechaLayer(); }
+async function clAbreLayer(layer,tk){
+  if(!DD||!chave) return;
+  const pg=((DD.modelo||{}).paginas||[]).find(p=>p.layer===layer);
+  const jaAberto=!ov.hidden;
+  ov.hidden=false; document.body.style.overflow='hidden';
+  if(!jaAberto){ try{ history.pushState({clOv:1},''); }catch(_){} }
+  if(!pg||!pg.v) return ovMsg('O notebook ainda não enviou a página deste layer. Clique em ↻ Atualizar agora no painel do notebook.',true);
+  ovMsg('Abrindo o modelo de '+esc(pg.nome)+'…',false);
+  try{
+    const k=layer+':'+pg.v;
+    if(!pagCache[k]){
+      const r=await fetch('modelo_'+encodeURIComponent(layer)+'.enc.json?v='+encodeURIComponent(pg.v));
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const f=await r.json();
+      pagCache[k]=await descompacta(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(f.iv)},chave,un64(f.dados)));
+    }
+    // preço que está na tela (o do celular, se foi buscado) e juro do notebook: a página faz a conta com eles
+    const precos={}; for(const w of DD.wl) if(ok(w.price)) precos[w.tk]=w.price; for(const p of DD.pos) if(ok(p.price)) precos[p.tk]=p.price;
+    window.__CL_OP={precos, juro10:(DD.modelo||{}).juro10, ancora:tk?'p-'+tk:null};
+    tiraQuadro();
+    const q=document.createElement('iframe'); q.id='ov-f'; q.title='Modelo por layer'; q.srcdoc=pagCache[k];
+    ov.appendChild(q); ovE.hidden=true;
+  }catch(e){ ovMsg('Não consegui abrir a página deste layer ('+esc(e&&e.cl?'navegador antigo':(e&&e.message)||'erro')+'). Confira a conexão e tente de novo.',true); }
+}
+function fecha(){ ov.hidden=true; tiraQuadro(); document.body.style.overflow=''; }
+function clFechaLayer(){ if(history.state&&history.state.clOv){ history.back(); } else fecha(); }
+window.addEventListener('popstate',()=>{ if(!ov.hidden) fecha(); });      // o botão de voltar do celular fecha a página do layer
+window.clAbreLayer=clAbreLayer; window.clFechaLayer=clFechaLayer;
+try{ if(history.state&&history.state.clOv) history.replaceState(null,''); }catch(_){}      // página recarregada com um layer aberto
+
+carregar();
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&ov.hidden) carregar(); });
+</script>
+</body>
+</html>
