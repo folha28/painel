@@ -383,12 +383,8 @@ function unpackDeltaBars(packed, dates) {
   return out;
 }
 let hideVals = localStorage.getItem('cl_carbon_hide_vals') === '1';
-if (!localStorage.getItem('cl_carbon_mc_default_init')) {
-  localStorage.setItem('cl_carbon_model_ver', 'mc');
-  localStorage.setItem('cl_carbon_mc_default_init', '1');
-}
-const _savedMobVer = localStorage.getItem('cl_carbon_model_ver');
-let mobModelVer = (_savedMobVer === 'v2' || _savedMobVer === 'v3' || _savedMobVer === 'mc') ? _savedMobVer : 'mc';
+localStorage.setItem('cl_carbon_model_ver', 'mc');
+const mobModelVer = 'mc';
 let MC33_DOC = null, MC33_PEND = null;
 let mobQuadOpen = true, mobQuadFilter = 'all', mobQuadZone = 'all', mobQuadSelTk = null, mobQuadPts = [];
 const MOB_ICO_SUP = '<svg width="9" height="9" viewBox="0 0 10 10" style="vertical-align:-1px;margin-right:2px;flex:none"><circle cx="5" cy="3.6" r="2.4" fill="currentColor"/><path d="M1.4 8.3H8.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -618,7 +614,7 @@ function ensureMobileMc33() {
   if (MC33_DOC || MC33_PEND || !AES_KEY) return;
   MC33_PEND = (async () => {
     try {
-      const r = await fetch('./carbon_mc33.enc.json?v=2595986c3e', { cache: 'no-store' });
+      const r = await fetch('./carbon_mc33.enc.json?v=7def5247a7', { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       MC33_DOC = await tryDecryptEnvelope(env, AES_KEY);
@@ -638,7 +634,7 @@ function loadMobile5yShard(sIdx) {
   if (OHLCV_SHARDS_PEND[sIdx]) return OHLCV_SHARDS_PEND[sIdx];
   OHLCV_SHARDS_PEND[sIdx] = (async () => {
     try {
-      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=1ad587ca0e`, { cache: 'no-store' });
+      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=bbdca91efd`, { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       const dec = await tryDecryptEnvelope(env, AES_KEY);
@@ -836,8 +832,8 @@ function recomputeAll() {
 
   const cutoff = d.cutoffDate || new Date().toISOString().slice(0, 10);
   const hojeMs = Date.parse(cutoff + 'T16:00:00Z');
-  const isMcMode = mobModelVer === 'mc' && Boolean(window.CarbonMultiCriterio && window.CarbonCandles1W);
-  const eng = window.CarbonEngine.evaluateUniverse({
+  const isMcMode = Boolean(window.CarbonMultiCriterio && window.CarbonCandles1W);
+  const eng = isMcMode ? { items: [] } : window.CarbonEngine.evaluateUniverse({
     layers: d.layers,
     juro10,
     hojeMs,
@@ -845,7 +841,7 @@ function recomputeAll() {
     historyByTicker: d.historyByTicker || {},
     yieldByDate: d.yieldByDate || {},
     params: d.calParams || {},
-    modelVersion: isMcMode ? 'v3' : mobModelVer
+    modelVersion: 'v3'
   });
   const rawByTk = {};
   const orderedTks = [];
@@ -3206,17 +3202,7 @@ function renderApp() {
     <button class="msp-b${mobEspaco==='cl'?' on':''}" data-mspace="cl">◈ Carteira · IA</button>
     <button class="msp-b${mobEspaco==='fire'?' on':''}" data-mspace="fire">🏛 Patrimônio &amp; FIRE</button>
   </div>`;
-  if (mobEspaco === 'cl') {
-    h += `<div class="m-mod-bar">
-      <span class="m-mod-lbl">Modelo</span>
-      <div class="m-mod-sw">
-        <button class="m-mod-b${mobModelVer==='mc'?' on':''}" data-mmodel="mc">Multi-Critério · 1W</button>
-        <button class="m-mod-b${mobModelVer==='v3'?' on':''}" data-mmodel="v3">V3</button>
-        <button class="m-mod-b${mobModelVer==='v2'?' on':''}" data-mmodel="v2">V2</button>
-      </div>
-    </div>`;
-  }
-  if (d.sintetico) h += `<div class="banner test"><b>Modo Teste Sintético.</b> Quantidades fictícias · 97 papéis + CarbonEngine rodando ao vivo no aparelho.</div>`;
+  if (d.sintetico) h += `<div class="banner test"><b>Modo Teste Sintético.</b> Quantidades fictícias · 97 papéis rodando ao vivo no aparelho.</div>`;
 
   if (mobEspaco === 'fire') {
     const fTotal = d.fire;
@@ -3847,25 +3833,6 @@ document.getElementById('root').addEventListener('click', async e => {
     return;
   }
   const msf = e.target.closest('[data-msf]'); if (msf) { sentMobFilter = msf.dataset.msf; return renderApp(); }
-  const mmod = e.target.closest('[data-mmodel]');
-  if (mmod) {
-    const rawM = mmod.dataset.mmodel;
-    const nextM = (rawM === 'v2' || rawM === 'v3' || rawM === 'mc') ? rawM : 'mc';
-    if (nextM !== mobModelVer) {
-      mobModelVer = nextM;
-      localStorage.setItem('cl_carbon_model_ver', mobModelVer);
-      if (mobModelVer !== 'v2' && wlFilter === 'compra') wlFilter = 'oport';
-      if (mobModelVer !== 'mc' && ['gat1w', 'base1w', 'form1w', 'sup1w', 'res1w'].includes(wlFilter)) wlFilter = 'oport';
-      if (mobModelVer === 'mc' && wlFilter === 'antec') wlFilter = 'oport';
-      if (mobModelVer === 'mc' && (mobQuadZone === 'CONTRARIAN' || mobQuadZone === 'QUALIDADE_PRECIFICADA' || mobQuadZone === 'CAUTELA_OU_ARMADILHA')) mobQuadZone = 'all';
-      if (mobModelVer !== 'mc' && (mobQuadZone === 'PRECIFICADA' || mobQuadZone === 'VETO_QUARENTENA')) mobQuadZone = 'all';
-      if (mobModelVer === 'v2' && mobQuadZone === 'ESTICADA') mobQuadZone = 'all';
-      if (mobModelVer === 'mc') ensureMobileMc33();
-      recomputeAll();
-      renderApp();
-    }
-    return;
-  }
   const msp = e.target.closest('[data-mspace]'); if (msp) { mobEspaco = msp.dataset.mspace; return renderApp(); }
   const mfl = e.target.closest('[data-mflens]'); if (mfl) { mobFireLens = mfl.dataset.mflens; return renderApp(); }
   const malm = e.target.closest('[data-malm]'); if (malm) { mobAllocMode = malm.dataset.malm; mobVisOpen = true; return renderApp(); }
@@ -3943,7 +3910,7 @@ function renderLock(errMsg) {
   try {
     // Remover eventuais chaves antigas exportáveis de localStorage
     try { localStorage.removeItem(KEY_NS); } catch (_) {}
-    const r = await fetch('./carbon_feed.enc.json?v=50849c5fe7', { cache: 'no-store' });
+    const r = await fetch('./carbon_feed.enc.json?v=cfe0a31eb7', { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     ENC = await r.json();
     const savedKey = await loadCryptoKey(ENC.sal);
