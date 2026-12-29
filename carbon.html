@@ -281,7 +281,7 @@ table.perf-tb-m th{background:#F4F7FC;color:var(--navy);font-weight:700}
   <div style="display:flex;align-items:center;gap:9px;min-width:0">
     <img src="./carbon_icon.png?v=3be0c74577" alt="Painel" style="width:33px;height:33px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.38);flex:none">
     <div>
-      <div class="kick">Painel · Mobile Vivo</div>
+      <div class="kick">Painel · Motor Catalan</div>
       <div class="ttl">Carteira AI Infra</div>
       <div class="clks" id="clks">—</div>
     </div>
@@ -614,7 +614,7 @@ function ensureMobileMc33() {
   if (MC33_DOC || MC33_PEND || !AES_KEY) return;
   MC33_PEND = (async () => {
     try {
-      const r = await fetch('./carbon_mc33.enc.json?v=387af0dd87', { cache: 'no-store' });
+      const r = await fetch('./carbon_mc33.enc.json?v=cd58aa7949', { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       MC33_DOC = await tryDecryptEnvelope(env, AES_KEY);
@@ -634,7 +634,7 @@ function loadMobile5yShard(sIdx) {
   if (OHLCV_SHARDS_PEND[sIdx]) return OHLCV_SHARDS_PEND[sIdx];
   OHLCV_SHARDS_PEND[sIdx] = (async () => {
     try {
-      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=e1e24415d1`, { cache: 'no-store' });
+      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=7c6e6ae54e`, { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       const dec = await tryDecryptEnvelope(env, AES_KEY);
@@ -1104,7 +1104,7 @@ function recomputeAll() {
         ganhoPotencialPct: comp.ganhoPotencialPct,
         riscoEstruturalPct: comp.riscoEstruturalPct,
         trapMotivo: fEv.portaoSolvencia === 'VETO_SOLVENCIA' ? fEv.motivoSolvencia : null,
-        implied: { metrica: 'DCF Reverso · Multi-Critério', tom: tomImp, resumoCurto: resCurto, fraseCompleta: fraseImp },
+        implied: { metrica: 'DCF Reverso · Catalan', tom: tomImp, resumoCurto: resCurto, fraseCompleta: fraseImp },
         tecnico: tecAdp,
         tecnicoSemanal: tec1w,
         sinaisTaticos: stTat,
@@ -2367,7 +2367,7 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
       h += `<div class="kv"><span class="k">Alerta Estrutural</span><span class="v ${isHard2cM?'neg-c':''}" style="${isHard2cM?'':'color:#9A3412'}">${esc(st.detalhe2c || st.sinal2cProtecaoSaida || '')}</span></div>`;
     }
 
-    h += `<div style="margin-top:7px;font-weight:700;color:var(--navy)">2. Régua &amp; Multi-Critério (${ok(c.scoreQualidade)?f1(c.scoreQualidade):'—'}/100)</div>`;
+    h += `<div style="margin-top:7px;font-weight:700;color:var(--navy)">2. Régua &amp; Score Catalan (${ok(c.scoreQualidade)?f1(c.scoreQualidade):'—'}/100)</div>`;
     h += `<div class="kv"><span class="k">Régua [Piso · Justo · Teto]</span><span class="v">${isVetoSolv ? `<span class="neg-c">Vetado Solv.</span> (${fU(c.valorPiso,0)}·${fU(c.valorJusto,0)}·${fU(c.valorTeto,0)})` : `<b>${fU(c.valorPiso,1)} · ${fU(c.valorJusto,1)} · ${fU(c.valorTeto,1)}</b>`}</span></div>`;
     h += `<div class="kv"><span class="k">P/Justo · DCF Reverso (10a)</span><span class="v">${ok(c.pvJusto)?fX(c.pvJusto)+' ('+pvDescMob(c.pvJusto)+')':'—'} · ${ok(c.dcfReversoPct)?fP(c.dcfReversoPct,1)+' a.a.':'Lastro patrim.'}</span></div>`;
     h += `<div class="kv"><span class="k">Assimetria (Ganho÷Risco)</span><span class="v">${isVetoSolv || c.quarentenaSec ? '<span class="neg-c">Bloqueada (Veto/SEC)</span>' : (ok(c.pSobreTeto) && c.pSobreTeto > 1.0 ? `<span class="mut-c">Acima do Teto (${fX(c.pSobreTeto)})</span>` : `<b class="${(c.assimetria90d||0)>=2?'pos-c':''}">${fmtAssimMobMc(c, false)}</b>${ok(c.ganhoPotencialPct)&&ok(c.riscoEstruturalPct)?` (+${f1(c.ganhoPotencialPct)}% / −${f1(c.riscoEstruturalPct)}%)`:''}`)}</span></div>`;
@@ -3426,7 +3426,7 @@ function renderApp() {
         ['CAUTELA_OU_ARMADILHA', `Veto (${mqCnt.CAUTELA_OU_ARMADILHA})`]
       ];
   const mqTitle = isMobMc
-    ? `Matrix · ${MOB_MC_DIM_LBL[mobMcAxes.x]} × ${MOB_MC_DIM_LBL[mobMcAxes.y]}`
+    ? `Matrix Catalan · ${MOB_MC_DIM_LBL[mobMcAxes.x]} × ${MOB_MC_DIM_LBL[mobMcAxes.y]}`
     : (isMobV2 ? 'Matrix · V2 (3 Zonas · Assimetria)' : 'Matrix · V3 (Desc. vs VJ × Médias)');
   const mqLegHtml = isMobMc
     ? `<span><i style="background:#0E7C61"></i>Em Alta</span><span><i style="background:#2563EB"></i>Lat. Pós-Queda</span><span><i style="background:#D97706"></i>Lat. Pós-Alta</span><span><i style="background:#DC2626"></i>Em Queda</span><span style="color:#0D9488">${MOB_ICO_SUP}<span style="color:var(--gray)">Suporte</span></span><span style="color:#334155">${MOB_ICO_RES}<span style="color:var(--gray)">Resist.</span></span><span><b style="color:#B91C1C">✕</b>Bloq.</span><span><b style="color:#7C3AED">◆</b>Em Desenv. · Alto Risco</span><span><i style="background:#fff;border:1.5px solid #C8A24B"></i>Carteira</span>`
@@ -3965,7 +3965,7 @@ function renderLock(errMsg) {
   try {
     // Remover eventuais chaves antigas exportáveis de localStorage
     try { localStorage.removeItem(KEY_NS); } catch (_) {}
-    const r = await fetch('./carbon_feed.enc.json?v=4484259b57', { cache: 'no-store' });
+    const r = await fetch('./carbon_feed.enc.json?v=eca43c6d14', { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     ENC = await r.json();
     const savedKey = await loadCryptoKey(ENC.sal);
