@@ -669,10 +669,170 @@ const MOB_GLOSSARIO = [
     curto: 'Documentos oficiais do regulador americano: 10-Q e 10-K são balanços trimestral e anual; 8-K (EUA) e 6-K (estrangeiras) trazem fatos relevantes; NT 10-Q aponta atraso contábil; Form 4 mostra compras/vendas de executivos.',
     uso: 'Cada protocolo recebe tradução direta em português, selo de criticidade e atalho SEC ↗ para abrir o original.',
     busca: 'formularios sec 10-q 10-k 8-k 6-k nt form 4 edgar fatos comunicados'
+  },
+  {
+    id: 'sigla_dcf',
+    cat: 'Siglas & Acrônimos',
+    termo: 'DCF — Fluxo de Caixa Descontado (Discounted Cash Flow)',
+    curto: 'Método de avaliação que traz para o valor de hoje todo o dinheiro que a empresa deve gerar nos próximos anos, descontado pelo risco e pelos juros.',
+    uso: 'Base da Régua [Piso · Justo · Teto] e do DCF Reverso (que mostra qual crescimento anual o preço atual da ação já está exigindo).',
+    busca: 'dcf discounted cash flow fluxo caixa descontado sigla acronimo valuation'
+  },
+  {
+    id: 'sigla_pce',
+    cat: 'Siglas & Acrônimos',
+    termo: 'PCE — Inflação de Consumo dos EUA (Personal Consumption Expenditures)',
+    curto: 'Índice oficial de inflação acompanhado pelo banco central americano (Fed). O PCE núcleo retira alimentos e energia para medir a tendência persistente dos preços.',
+    uso: 'PCE núcleo acima de ~3% mantém juros altos por mais tempo nos EUA; em queda rumo a 2% alivia a pressão sobre ações de tecnologia e crescimento.',
+    busca: 'pce personal consumption expenditures inflacao eua bea nucleo core sigla'
+  },
+  {
+    id: 'sigla_fed',
+    cat: 'Siglas & Acrônimos',
+    termo: 'FED e FOMC — Banco Central dos EUA e Comitê de Juros',
+    curto: 'O Federal Reserve (Fed) é o banco central americano; o FOMC é o comitê que se reúne cerca de 8 vezes por ano para definir a taxa básica de juros do dólar.',
+    uso: 'Fique atento nos dias próximos à reunião na régua do topo, quando a volatilidade intradia costuma subir.',
+    busca: 'fed fomc federal reserve banco central juros eua reuniao sigla'
+  },
+  {
+    id: 'sigla_us10y',
+    cat: 'Siglas & Acrônimos',
+    termo: 'US10Y — Juro de 10 Anos do Tesouro dos EUA',
+    curto: 'Taxa anual paga pelos títulos públicos americanos de 10 anos, usada no mundo inteiro como referência de retorno "livre de risco".',
+    uso: 'Funciona como gravidade para a bolsa: acima de 4,75%–5,00% encarece dívidas e exige mais desconto para comprar ações.',
+    busca: 'us10y tnx treasury 10 anos juro longo titulo americano sigla'
+  },
+  {
+    id: 'sigla_vix',
+    cat: 'Siglas & Acrônimos',
+    termo: 'VIX — Índice de Volatilidade ("Termômetro de Medo")',
+    curto: 'Mede a volatilidade esperada pelo mercado para o S&P 500 nos próximos 30 dias a partir do preço de seguros (opções).',
+    uso: 'Abaixo de 18 indica ambiente calmo; entre 20 e 28 pede cautela; picos acima de 30 costumam marcar momentos de estresse agudo.',
+    busca: 'vix volatility index medo volatilidade sp500 opcoes sigla'
+  },
+  {
+    id: 'sigla_sox',
+    cat: 'Siglas & Acrônimos',
+    termo: 'SOX — Índice de Semicondutores da Filadélfia',
+    curto: 'Principal índice global que reúne fabricantes, projetistas e fornecedores de máquinas de chips e memória.',
+    uso: 'Na régua do topo, mostra quanto o setor de chips recuou desde a máxima de 52 semanas para situar o ciclo da cadeia.',
+    busca: 'sox phlx semiconductor index semicondutores chips filadelfia sigla'
+  },
+  {
+    id: 'sigla_etf',
+    cat: 'Siglas & Acrônimos',
+    termo: 'ETF (e os 8 Tickers: SPY, RSP, QQQ, SMH, IGV, GRID, HYG, EEM)',
+    curto: 'Fundo negociado em bolsa como uma ação que replica uma cesta temática. SPY = S&P 500; RSP = S&P 500 pesos iguais; QQQ = Nasdaq 100; SMH = Chips; IGV = Software; GRID = Rede Elétrica; HYG = Crédito corporativo; EEM = Emergentes.',
+    uso: 'Mostram se a corrente institucional está entrando ou saindo de cada setor antes de olhar uma empresa isolada.',
+    busca: 'etf exchange traded fund spy rsp qqq smh igv grid hyg eem fundo indice sigla'
+  },
+  {
+    id: 'sigla_roic_roe',
+    cat: 'Siglas & Acrônimos',
+    termo: 'ROIC e ROE — Retorno sobre Capital Investido e sobre Patrimônio',
+    curto: 'ROIC mede quanto lucro operacional líquido o negócio gera sobre todo o dinheiro investido nele (próprio + dívida). ROE mede o lucro sobre o patrimônio líquido dos acionistas.',
+    uso: 'Empresas com ROIC consistentemente acima de 15%–20% multiplicam capital com alta eficiência e defendem margens melhores.',
+    busca: 'roic roe return on invested capital equity retorno patrimonio sigla'
+  },
+  {
+    id: 'sigla_ebitda',
+    cat: 'Siglas & Acrônimos',
+    termo: 'EBIT, EBITDA e D&A — Lucro Operacional e Depreciação',
+    curto: 'EBIT é o lucro da operação antes de juros e impostos. D&A é a depreciação física e amortização contábil. EBITDA (EBIT + D&A) aproxima a geração bruta operacional antes dos investimentos.',
+    uso: 'Muito usado no múltiplo Dívida Líquida / EBITDA para medir quantos anos de geração bruta levariam para quitar a dívida.',
+    busca: 'ebit ebitda da depreciacao amortizacao lucro operacional alavancagem sigla'
+  },
+  {
+    id: 'sigla_fcf_ocf',
+    cat: 'Siglas & Acrônimos',
+    termo: 'OCF, Capex e FCF — Fluxo Operacional, Investimento e Caixa Livre',
+    curto: 'OCF é o caixa gerado pelas vendas e operações; Capex é o dinheiro gasto construindo fábricas, servidores e data centers; FCF (OCF − Capex) é o caixa livre que sobra.',
+    uso: 'Em fases de expansão pesada de IA, compare sempre o OCF com o Capex para ver se o crescimento se paga ou queima caixa.',
+    busca: 'ocf fcf capex free cash flow operating capital expenditure caixa livre investimento sigla'
+  },
+  {
+    id: 'sigla_sbc',
+    cat: 'Siglas & Acrônimos',
+    termo: 'SBC — Remuneração Baseada em Ações (Stock-Based Compensation)',
+    curto: 'Pagamento de executivos e engenheiros com emissão de novas ações em vez de dinheiro em espécie.',
+    uso: 'Embora a contabilidade padrão some o SBC de volta no caixa, ele dilui sua fatia na empresa — por isso o motor desconta 100% do SBC no Caixa Livre Real.',
+    busca: 'sbc stock based compensation remuneracao acoes diluicao sigla'
+  },
+  {
+    id: 'sigla_ev_pl',
+    cat: 'Siglas & Acrônimos',
+    termo: 'EV, P/L (P/E) e P/Justo — Múltiplos de Preço e Valor da Firma',
+    curto: 'EV (Enterprise Value) é o preço total da empresa somando dívida e descontando o caixa. P/L divide o preço pelo lucro anual por ação. P/Justo divide a cotação pelo Valor Justo da Régua.',
+    uso: 'P/Justo abaixo de 1,00× indica desconto fundamental (ex.: 0,78× = 22% de desconto); acima de 1,00× indica prêmio.',
+    busca: 'ev enterprise value pl pe p/l p/justo pvj multiplo preco lucro sigla'
+  },
+  {
+    id: 'sigla_wacc_nopat',
+    cat: 'Siglas & Acrônimos',
+    termo: 'WACC e NOPAT — Custo de Capital e Lucro Operacional pós-Imposto',
+    curto: 'WACC é a taxa mínima anual de retorno exigida para compensar o risco de financiar a empresa; NOPAT é o lucro operacional já descontado de impostos.',
+    uso: 'Uma empresa cria riqueza real quando seu retorno (ROIC) supera com folga seu custo de capital (WACC).',
+    busca: 'wacc nopat custo medio ponderado capital lucro operacional imposto sigla'
+  },
+  {
+    id: 'sigla_affo_reit',
+    cat: 'Siglas & Acrônimos',
+    termo: 'REIT e AFFO — Empresas Imobiliárias de Data Center e Caixa Ajustado',
+    curto: 'REIT é o formato jurídico de empresas imobiliárias nos EUA (como donas de data centers). AFFO mede a geração real de caixa recorrente dos aluguéis após manutenção dos imóveis.',
+    uso: 'Em REITs, o lucro contábil tradicional parece baixo por causa da depreciação dos prédios; avalie sempre pelo AFFO.',
+    busca: 'reit affo ffo real estate data center aluguel caixa recorrente sigla'
+  },
+  {
+    id: 'sigla_atr',
+    cat: 'Siglas & Acrônimos',
+    termo: 'ATR — Amplitude Média de Oscilação (Average True Range)',
+    curto: 'Mede quantos dólares uma ação costuma oscilar por dia ou por semana, incluindo saltos de abertura.',
+    uso: 'Define a folga automática da Trilha ATR no gráfico para não acionar alertas por causa de oscilações normais da ação.',
+    busca: 'atr average true range amplitude oscilacao volatilidade trilha sigla'
+  },
+  {
+    id: 'sigla_adr',
+    cat: 'Siglas & Acrônimos',
+    termo: 'ADR — Recibo de Ações Estrangeiras nos EUA',
+    curto: 'Certificado negociado em dólar nas bolsas americanas que representa ações de empresas sediadas fora dos EUA (como TSMC, ASML ou ARM).',
+    uso: 'Permite investir em líderes globais da cadeia usando a mesma conta americana; costumam reportar via formulários 20-F e 6-K.',
+    busca: 'adr american depositary receipt estrangeira bolsa eua 20-f 6-k sigla'
+  },
+  {
+    id: 'sigla_sec_xbrl',
+    cat: 'Siglas & Acrônimos',
+    termo: 'SEC, EDGAR e XBRL — Regulador e Base Contábil Oficial dos EUA',
+    curto: 'SEC é o xerife do mercado americano (equivalente à CVM); EDGAR é o sistema público onde os documentos são protocolados; XBRL é a linguagem digital auditável das tabelas contábeis.',
+    uso: 'Todas as métricas fundamentais do motor vêm direto dos arquivos oficiais na SEC, evitando erros de portais genéricos.',
+    busca: 'sec edgar xbrl comissao valores mobiliarios eua balanco oficial sigla'
+  },
+  {
+    id: 'sigla_tempo',
+    cat: 'Siglas & Acrônimos',
+    termo: 'TTM, NTM, YoY, YTD, p.p. e pb — Siglas de Período e Variação',
+    curto: 'TTM = últimos 12 meses fechados; NTM = projeção para os próximos 12 meses; YoY = comparação ano contra ano; YTD = acumulado no ano; p.p. = pontos percentuais; pb = pontos-base (100 pb = 1,00%).',
+    uso: 'Ajudam a distinguir o que já foi entregue no balanço (TTM) do que o consenso espera para frente (NTM).',
+    busca: 'ttm ntm yoy ytd mtd pp pb bps basis points pontos base percentuais 12m sigla'
+  },
+  {
+    id: 'sigla_ccc_dio',
+    cat: 'Siglas & Acrônimos',
+    termo: 'DIO e CCC — Dias de Estoque e Ciclo de Conversão de Caixa',
+    curto: 'DIO mede quantos dias os produtos ficam em estoque antes da venda; CCC mede quantos dias o dinheiro fica empatado entre pagar fornecedores e receber dos clientes.',
+    uso: 'Em hardware e chips, um DIO saltando rápido demais costuma avisar sobra de estoque antes da queda de receita.',
+    busca: 'dio ccc days inventory outstanding cash conversion cycle estoque giro caixa sigla'
+  },
+  {
+    id: 'sigla_ptax_gp',
+    cat: 'Siglas & Acrônimos',
+    termo: 'G/P e PTAX — Ganho/Perda e Câmbio Oficial de Imposto',
+    curto: 'G/P mostra o ganho ou perda sobre o seu preço médio de compra. PTAX é a cotação oficial R$/US$ do Banco Central usada na apuração fiscal de investimentos no exterior.',
+    uso: 'Usados nas linhas da carteira para acompanhar retorno acumulado e conversão cambial.',
+    busca: 'gp g/p ganho perda lucro prejuizo ptax cambio banco central sigla'
   }
 ];
 const MOB_GLOSS_BY_ID = Object.fromEntries(MOB_GLOSSARIO.map(t => [t.id, t]));
-const MOB_GLOSS_CATS = ['Todos', 'Gráfico de Candles', 'Valuation & Régua', 'Qualidade & Balanço', 'Tendência & Risco', 'Painel & Macro', 'SEC & Governança'];
+const MOB_GLOSS_CATS = ['Todos', 'Siglas & Acrônimos', 'Gráfico de Candles', 'Valuation & Régua', 'Qualidade & Balanço', 'Tendência & Risco', 'Painel & Macro', 'SEC & Governança'];
 let mobGlossOpen = false, mobGlossQuery = '', mobGlossCat = 'Todos', mobGlossFocusId = null;
 let mobInfoAnchor = null, mobInfoPinned = false, mobInfoTmr = null;
 let mobSheetKey = null, mobDetTabActive = 'rx';
@@ -1145,7 +1305,7 @@ function ensureMobileMc33() {
   if (MC33_DOC || MC33_PEND || !AES_KEY) return;
   MC33_PEND = (async () => {
     try {
-      const r = await fetch('./carbon_mc33.enc.json?v=43f55aaac9', { cache: 'no-store' });
+      const r = await fetch('./carbon_mc33.enc.json?v=f46ff7ed0d', { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       MC33_DOC = await tryDecryptEnvelope(env, AES_KEY);
@@ -1165,7 +1325,7 @@ function loadMobile5yShard(sIdx) {
   if (OHLCV_SHARDS_PEND[sIdx]) return OHLCV_SHARDS_PEND[sIdx];
   OHLCV_SHARDS_PEND[sIdx] = (async () => {
     try {
-      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=be0e99fec7`, { cache: 'no-store' });
+      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=75c9466536`, { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       const dec = await tryDecryptEnvelope(env, AES_KEY);
@@ -5557,7 +5717,7 @@ function renderLock(errMsg) {
   try {
     // Remover eventuais chaves antigas exportáveis de localStorage
     try { localStorage.removeItem(KEY_NS); } catch (_) {}
-    const r = await fetch('./carbon_feed.enc.json?v=338f71fc97', { cache: 'no-store' });
+    const r = await fetch('./carbon_feed.enc.json?v=03f1c5ad36', { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     ENC = await r.json();
     const savedKey = await loadCryptoKey(ENC.sal);
