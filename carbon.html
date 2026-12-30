@@ -397,7 +397,7 @@ table.perf-tb-m th{background:#F4F7FC;color:var(--navy);font-weight:700}
 <div id="mob-ai-modal" class="mai-modal-bg" hidden></div>
 <script src="./carbon_engine.js?v=160de63fc3"></script>
 <script src="./carbon_technical.js?v=a0d6bb7758"></script>
-<script src="./carbon_multicriterio.js?v=a0a572e172"></script>
+<script src="./carbon_multicriterio.js?v=58022a39bd"></script>
 <script src="./carbon_candles_1w.js?v=c12b637072"></script>
 <script src="./chart.umd.js?v=b7929ad4d5"></script>
 <script>
@@ -1325,7 +1325,7 @@ function ensureMobileMc33() {
   if (MC33_DOC || MC33_PEND || !AES_KEY) return;
   MC33_PEND = (async () => {
     try {
-      const r = await fetch('./carbon_mc33.enc.json?v=8c72da45ed', { cache: 'no-store' });
+      const r = await fetch('./carbon_mc33.enc.json?v=c42de88e6b', { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       MC33_DOC = await tryDecryptEnvelope(env, AES_KEY);
@@ -1346,7 +1346,7 @@ function loadMobile5yShard(sIdx) {
   if (OHLCV_SHARDS_PEND[sIdx]) return OHLCV_SHARDS_PEND[sIdx];
   OHLCV_SHARDS_PEND[sIdx] = (async () => {
     try {
-      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=20118e8cde`, { cache: 'no-store' });
+      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=7dcbbe4e56`, { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       const dec = await tryDecryptEnvelope(env, AES_KEY);
@@ -1929,15 +1929,25 @@ function recomputeAll() {
       const refDPos = (OHLCV_5Y_BY_TK[p.tk] && Array.isArray(OHLCV_5Y_BY_TK[p.tk].d) && OHLCV_5Y_BY_TK[p.tk].d.length)
         ? OHLCV_5Y_BY_TK[p.tk].d
         : (tc.d || []);
+      const nyNowPos = window.CarbonMultiCriterio.getNySessionStateMC
+        ? window.CarbonMultiCriterio.getNySessionStateMC(window.__NY_NOW_MS_OVERRIDE)
+        : { nyDateIso: todayIso, pregaoAberto: false, antesFechamentoHoje: false };
       const qDtPos = (cq && ok(cq.last) && cq.last > 0)
-        ? resolveQuoteDt(cq, refDPos, todayIso)
-        : (p.ancoraProtecao.lastBarDt || (mpPos.tec1w && mpPos.tec1w.ultimaData) || todayIso);
+        ? resolveQuoteDt(cq, refDPos, nyNowPos.nyDateIso)
+        : (p.ancoraProtecao.lastBarDt || (mpPos.tec1w && mpPos.tec1w.ultimaData) || nyNowPos.nyDateIso);
+      const evalDtMob = (qDtPos && qDtPos > nyNowPos.nyDateIso) ? qDtPos : nyNowPos.nyDateIso;
+      const sameClockDay = evalDtMob === nyNowPos.nyDateIso;
       p.protecaoPosicao = window.CarbonMultiCriterio.evaluateLiveAnchoredTriggerMC(
         p.ancoraProtecao,
         p.price,
         mpPos.fEv,
         mpPos.tec1w,
-        { evalDateIso: qDtPos, pregaoAberto: false }
+        {
+          quoteDateIso: qDtPos,
+          evalDateIso: evalDtMob,
+          pregaoAberto: sameClockDay ? nyNowPos.pregaoAberto : false,
+          antesFechamentoHoje: sameClockDay ? nyNowPos.antesFechamentoHoje : false,
+        }
       );
     } else {
       p.protecaoPosicao = null;
@@ -6416,7 +6426,7 @@ function renderLock(errMsg) {
   try {
     // Remover eventuais chaves antigas exportáveis de localStorage
     try { localStorage.removeItem(KEY_NS); } catch (_) {}
-    const r = await fetch('./carbon_feed.enc.json?v=b5dbf3314f', { cache: 'no-store' });
+    const r = await fetch('./carbon_feed.enc.json?v=aaf9dc787c', { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     ENC = await r.json();
     const savedKey = await loadCryptoKey(ENC.sal);

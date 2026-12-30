@@ -3242,25 +3242,105 @@ function isoWeekKeyMC(isoDate) {
 
 function isoDayOfWeekMC(isoDate) {
   const s = String(isoDate || '').slice(0, 10);
-  if (s.length < 10) return 0;
+  if (s.length < 10) return -1;
   const dt = new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)));
-  return Number.isNaN(dt.getTime()) ? 0 : dt.getUTCDay();
+  return Number.isNaN(dt.getTime()) ? -1 : dt.getUTCDay();
 }
 
-function isWeeklyBarConfirmedClosedMC(barDtIso, barWeekKey, evalDateIso, pregaoAberto) {
+function addDaysIsoMC(isoDate, deltaDays) {
+  const s = String(isoDate || '').slice(0, 10);
+  if (s.length < 10) return '';
+  const dt = new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10) + (deltaDays || 0)));
+  if (Number.isNaN(dt.getTime())) return '';
+  const y = dt.getUTCFullYear();
+  const m = dt.getUTCMonth() + 1;
+  const d = dt.getUTCDate();
+  return y + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d);
+}
+
+function goodFridayIsoMC(year) {
+  const y = Number(year);
+  if (!Number.isInteger(y) || y < 1900 || y > 2199) return '';
+  const a = y % 19;
+  const b = Math.floor(y / 100);
+  const c = y % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  const easterIso = y + '-' + (month < 10 ? '0' + month : month) + '-' + (day < 10 ? '0' + day : day);
+  return addDaysIsoMC(easterIso, -2);
+}
+
+function isNyseFridayHolidayMC(isoDate) {
+  const s = String(isoDate || '').slice(0, 10);
+  if (s.length < 10 || isoDayOfWeekMC(s) !== 5) return false;
+  const y = +s.slice(0, 4);
+  const m = +s.slice(5, 7);
+  const d = +s.slice(8, 10);
+  if (m === 1 && d === 1) return true; // Ano-Novo na sexta (NYSE Rule 7.2 não fecha 31/12 quando 01/01 cai no sábado)
+  if (y >= 2022 && m === 6 && (d === 19 || d === 18)) return true; // Juneteenth na sexta ou sábado observado na sexta
+  if (m === 7 && (d === 4 || d === 3)) return true; // Independence Day na sexta ou sábado observado na sexta
+  if (m === 12 && (d === 25 || d === 24)) return true; // Natal na sexta ou sábado observado na sexta
+  return s === goodFridayIsoMC(y); // Sexta-Feira Santa (Good Friday)
+}
+
+function getNySessionStateMC(nowInput) {
+  const d = (nowInput instanceof Date)
+    ? nowInput
+    : (typeof nowInput === 'number' && Number.isFinite(nowInput) ? new Date(nowInput) : new Date());
+  const utcMs = Number.isNaN(d.getTime()) ? Date.now() : d.getTime();
+  const base = new Date(utcMs);
+  const y = base.getUTCFullYear();
+  const mar1Dow = new Date(Date.UTC(y, 2, 1)).getUTCDay();
+  const secondSunMar = 1 + ((7 - mar1Dow) % 7) + 7;
+  const dstStartMs = Date.UTC(y, 2, secondSunMar, 7, 0, 0);
+  const nov1Dow = new Date(Date.UTC(y, 10, 1)).getUTCDay();
+  const firstSunNov = 1 + ((7 - nov1Dow) % 7);
+  const dstEndMs = Date.UTC(y, 10, firstSunNov, 6, 0, 0);
+  const offsetHours = (utcMs >= dstStartMs && utcMs < dstEndMs) ? -4 : -5;
+  const ny = new Date(utcMs + offsetHours * 3600000);
+  const yyyy = ny.getUTCFullYear();
+  const mm = ny.getUTCMonth() + 1;
+  const dd = ny.getUTCDate();
+  const nyDateIso = yyyy + '-' + (mm < 10 ? '0' + mm : mm) + '-' + (dd < 10 ? '0' + dd : dd);
+  const dow = ny.getUTCDay();
+  const mins = ny.getUTCHours() * 60 + ny.getUTCMinutes();
+  const isWeekday = dow >= 1 && dow <= 5;
+  return {
+    nyDateIso,
+    pregaoAberto: Boolean(isWeekday && mins >= (9 * 60 + 30) && mins < (16 * 60 + 5)),
+    antesFechamentoHoje: Boolean(isWeekday && mins < (16 * 60 + 5)),
+  };
+}
+
+function isWeeklyBarConfirmedClosedMC(barDtIso, barWeekKey, evalDateIso, pregaoAberto, opts) {
   const bDt = String(barDtIso || '').slice(0, 10);
   if (bDt.length < 10) return false;
+  const o = opts || {};
+  if (Boolean(o.hasNewerWeekBar)) return true;
   const eDt = String(evalDateIso || bDt).slice(0, 10);
-  const bKey = barWeekKey || isoWeekKeyMC(bDt);
-  const eKey = isoWeekKeyMC(eDt);
-  if (eKey && bKey && eKey > bKey) return true;
   const bDow = isoDayOfWeekMC(bDt);
-  if (bDow === 5 || bDow === 6 || bDow === 0) {
-    if (Boolean(pregaoAberto) && bDt === eDt && bDow === 5) return false;
+  if (bDow < 0) return false;
+  const sessionStillOpenOnBarDay = (bDt === eDt) && (Boolean(pregaoAberto) || Boolean(o.antesFechamentoHoje));
+  if (bDow === 5) {
+    if (eDt < bDt || sessionStillOpenOnBarDay) return false;
     return true;
   }
-  const eDow = isoDayOfWeekMC(eDt);
-  if (eDt > bDt && (eDow === 5 || eDow === 6 || eDow === 0)) return true;
+  if (bDow === 4) {
+    const friIso = addDaysIsoMC(bDt, 1);
+    if (!isNyseFridayHolidayMC(friIso)) return false;
+    if (eDt < bDt || sessionStillOpenOnBarDay) return false;
+    return true;
+  }
+  if (bDow === 6 || bDow === 0) return eDt >= bDt;
   return false;
 }
 
@@ -3276,22 +3356,26 @@ function evaluateLiveAnchoredTriggerMC(anchorState, livePrice, fEv, tecNow, opts
   if (!isNum(pxRaw) || pxRaw <= 0) return st;
   const px = pxRaw >= 1 ? round(pxRaw, 2) : round(pxRaw, 4);
 
-  const evalDt = String(o.evalDateIso || t.ultimaData || st.lastBarDt || st.t0 || '').slice(0, 10);
+  const quoteDt = String(o.quoteDateIso || o.evalDateIso || t.ultimaData || st.lastBarDt || st.t0 || '').slice(0, 10);
+  const clockDt = String(o.evalDateIso || quoteDt).slice(0, 10);
   const pregaoAberto = Boolean(o.pregaoAberto);
-  const evalWeekClosed = isWeeklyBarConfirmedClosedMC(evalDt, isoWeekKeyMC(evalDt), evalDt, pregaoAberto);
+  const antesFechamentoHoje = Boolean(o.antesFechamentoHoje || pregaoAberto);
+  const evalWeekClosed = isWeeklyBarConfirmedClosedMC(quoteDt, isoWeekKeyMC(quoteDt), clockDt, pregaoAberto, {
+    antesFechamentoHoje,
+  });
   const vJusto = isNum(f.valorJusto) ? f.valorJusto : st.valorJustoRef;
   const vPiso = isNum(f.valorPiso) ? f.valorPiso : st.valorPisoRef;
 
-  // Se uma nova semana fechou após o último fechamento semanal persistido (ex.: atualização mobile na sexta após o pregão)
-  if (evalDt && (!st.t0 || evalDt >= st.t0) && evalWeekClosed && (!st.lastClosedWeekDt || evalDt > st.lastClosedWeekDt)) {
+  // Se uma nova semana realmente fechou na data da cotação/barra após o último fechamento semanal persistido
+  if (quoteDt && (!st.t0 || quoteDt >= st.t0) && evalWeekClosed && (!st.lastClosedWeekDt || quoteDt > st.lastClosedWeekDt)) {
     st.hasClosedWeekSinceT0 = true;
-    st.lastClosedWeekDt = evalDt;
+    st.lastClosedWeekDt = quoteDt;
     st.lastClosedWeekClose = round(px, 2);
     if (px < st.nivelUsd - 1e-9) {
-      if (!st.dataRompimentoSemanal) st.dataRompimentoSemanal = evalDt;
+      if (!st.dataRompimentoSemanal) st.dataRompimentoSemanal = quoteDt;
     } else {
       st.dataRompimentoSemanal = null;
-      if (evalDt > (st.t0 || '')) {
+      if (quoteDt > (st.t0 || '')) {
         const fgNow = computeFronteiraEGatilhosMC(Object.assign({}, f, { preco: px }), t, {});
         const ancNow = t.ancorasInstitucionais || {};
         const chW = (!ancNow.perdeuChandelierSemanal && isNum(ancNow.chandelierSemanal) && ancNow.chandelierSemanal < px)
@@ -3305,7 +3389,7 @@ function evaluateLiveAnchoredTriggerMC(anchorState, livePrice, fEv, tecNow, opts
           if (cand > st.nivelUsd + 1e-9) {
             st.nivelUsd = round(cand, 2);
             st.origem = candOrig;
-            st.dataAncora = evalDt;
+            st.dataAncora = quoteDt;
           }
         } else if (isNum(vJusto) && vJusto > 0 && px > vJusto) {
           st.tipo = 'STOP_MOVEL';
@@ -3314,7 +3398,7 @@ function evaluateLiveAnchoredTriggerMC(anchorState, livePrice, fEv, tecNow, opts
           if (isNum(supW) && supW > cand + 1e-9) { cand = supW; candOrig = 'Suporte Institucional 1W'; }
           st.nivelUsd = round(cand, 2);
           st.origem = candOrig;
-          st.dataAncora = evalDt;
+          st.dataAncora = quoteDt;
         } else {
           const candsConf = [t.suporteInstitucional, t.proximoSuporteAbaixo].filter(s =>
             s &&
@@ -3330,7 +3414,7 @@ function evaluateLiveAnchoredTriggerMC(anchorState, livePrice, fEv, tecNow, opts
             st.nivelUsd = round(best.precoMedio, 2);
             const nms = Array.isArray(best.nomes) && best.nomes.length ? ` (${best.nomes.slice(0, 2).join(' + ')})` : '';
             st.origem = 'Suporte Confluente 1W' + nms;
-            st.dataAncora = evalDt;
+            st.dataAncora = quoteDt;
           }
         }
       }
@@ -3342,7 +3426,7 @@ function evaluateLiveAnchoredTriggerMC(anchorState, livePrice, fEv, tecNow, opts
     ? ancNow.atr10w
     : ((isNum(st.atr10wRef) && st.atr10wRef > 0) ? st.atr10wRef : px * 0.05);
   st.atr10wRef = round(atr10w, 2);
-  if (evalDt) st.lastBarDt = evalDt;
+  if (quoteDt) st.lastBarDt = quoteDt;
 
   if (px >= st.nivelUsd - 1e-9) {
     st.estadoGatilho = 'INTACTO';
@@ -3354,10 +3438,10 @@ function evaluateLiveAnchoredTriggerMC(anchorState, livePrice, fEv, tecNow, opts
   }
 
   const quedaExtremaAtr = (st.nivelUsd - px) >= (1.5 * atr10w - 1e-9);
-  const pisoArmado = isNum(vPiso) && vPiso > 0 && (!isNum(st.px0) || st.px0 >= 0.97 * vPiso);
+  const pisoArmado = isNum(vPiso) && vPiso > 0 && (!isNum(st.px0) || st.px0 >= vPiso - 1e-9) && st.nivelUsd >= vPiso - 1e-9;
   const quedaExtremaPiso = Boolean(pisoArmado && px < (0.97 * vPiso - 1e-9));
   const confirmouSemanal = Boolean(
-    (evalWeekClosed && (!st.t0 || evalDt >= st.t0)) ||
+    (evalWeekClosed && quoteDt && (!st.t0 || quoteDt >= st.t0)) ||
     (st.hasClosedWeekSinceT0 && isNum(st.lastClosedWeekClose) && st.lastClosedWeekClose < st.nivelUsd - 1e-9)
   );
   const rawDistAbaixo = round(((px / st.nivelUsd) - 1) * 100, 1);
@@ -3370,7 +3454,7 @@ function evaluateLiveAnchoredTriggerMC(anchorState, livePrice, fEv, tecNow, opts
     st.motivoRompimento = confirmouSemanal
       ? 'FECHAMENTO_1W'
       : (quedaExtremaPiso ? 'QUEDA_EXTREMA_PISO' : 'QUEDA_EXTREMA_ATR');
-    st.dataRompimento = st.dataRompimentoSemanal || (confirmouSemanal ? (st.lastClosedWeekDt || evalDt) : evalDt);
+    st.dataRompimento = st.dataRompimentoSemanal || (confirmouSemanal ? (st.lastClosedWeekDt || quoteDt) : quoteDt);
   } else {
     st.estadoGatilho = 'TESTANDO';
     st.distPct = distAbaixoPct;
@@ -3387,7 +3471,8 @@ function computeAnchoredPositionProtectionMC(fEv, dailyBars, benchDailyBars, Can
   const C1W = Candles1W || (root && root.CarbonCandles1W);
   if (!C1W || typeof C1W.normalizeBars !== 'function') return null;
 
-  const bars = C1W.normalizeBars(dailyBars || []);
+  const rawBars = C1W.normalizeBars(dailyBars || []);
+  const bars = rawBars.map(b => b.slice());
   const benchBars = C1W.normalizeBars(benchDailyBars || []);
   const pxNow = (isNum(o.livePrice) && o.livePrice > 0)
     ? o.livePrice
@@ -3407,8 +3492,38 @@ function computeAnchoredPositionProtectionMC(fEv, dailyBars, benchDailyBars, Can
     };
   }
 
-  const evalDt = String(o.evalDateIso || (bars.length ? bars[bars.length - 1][0] : '') || '').slice(0, 10);
+  let quoteDt = String(o.quoteDateIso || '').slice(0, 10);
+  if (isNum(o.livePrice) && o.livePrice > 0) {
+    const lpx = o.livePrice;
+    if (!bars.length) {
+      const synthDt = quoteDt || String(o.t0 || o.evalDateIso || '').slice(0, 10);
+      if (synthDt.length === 10) {
+        bars.push([synthDt, lpx, lpx, lpx, lpx, 0]);
+        quoteDt = synthDt;
+      }
+    } else {
+      const lastB = bars[bars.length - 1];
+      const priceDiffers = Math.abs(lastB[4] - lpx) >= 1e-6;
+      const fallbackCand = priceDiffers
+        ? String((o.t0 && String(o.t0).slice(0, 10) >= lastB[0] ? o.t0 : o.evalDateIso) || lastB[0]).slice(0, 10)
+        : lastB[0];
+      const candDt = quoteDt || fallbackCand;
+      const candDow = isoDayOfWeekMC(candDt);
+      const effDt = (candDow === 6 || candDow === 0) ? lastB[0] : candDt;
+      if (effDt === lastB[0] && priceDiffers) {
+        bars[bars.length - 1] = [lastB[0], lastB[1], Math.max(lastB[2], lpx), Math.min(lastB[3], lpx), lpx, lastB[5]];
+      } else if (effDt > lastB[0] && priceDiffers) {
+        const prevC = lastB[4];
+        bars.push([effDt, prevC, Math.max(prevC, lpx), Math.min(prevC, lpx), lpx, 0]);
+      }
+      if (!quoteDt) quoteDt = bars[bars.length - 1][0];
+    }
+  }
+  if (!quoteDt && bars.length) quoteDt = bars[bars.length - 1][0];
+
+  const evalDt = String(o.evalDateIso || quoteDt || '').slice(0, 10);
   const pregaoAberto = Boolean(o.pregaoAberto);
+  const antesFechamentoHoje = Boolean(o.antesFechamentoHoje || pregaoAberto);
   const t0 = String(o.t0 || (bars.length ? bars[0][0] : evalDt)).slice(0, 10);
   const benchEtf = o.benchEtf || C1W.resolveBenchEtf(f.layer, f.tk, f.arquetipo);
   const ultResIso = String(o.ultResultadoIso || '');
@@ -3467,7 +3582,23 @@ function computeAnchoredPositionProtectionMC(fEv, dailyBars, benchDailyBars, Can
     }
   } else {
     tipo = 'REVISAO_TESE';
-    const sup0 = (fg0 && isNum(fg0.suporte1WUsd) && fg0.suporte1WUsd <= px0) ? fg0.suporte1WUsd : null;
+    const maxSup0 = px0 * 0.995;
+    const anc0 = (tec0 && tec0.ancorasInstitucionais) || {};
+    const atr0 = (isNum(anc0.atr10w) && anc0.atr10w > 0) ? anc0.atr10w : (px0 * 0.08);
+    const minReasonableSup0 = Math.max(0.05, Math.min(px0 * 0.82, px0 - 2.0 * atr0));
+    let sup0 = (fg0 && isNum(fg0.suporte1WUsd) && fg0.suporte1WUsd <= maxSup0 && fg0.suporte1WUsd >= minReasonableSup0)
+      ? fg0.suporte1WUsd
+      : null;
+    if (sup0 == null && tec0) {
+      const med0 = tec0.medias || {};
+      const altCands = [
+        tec0.suporteInstitucional && tec0.suporteInstitucional.precoMedio,
+        tec0.proximoSuporteAbaixo && tec0.proximoSuporteAbaixo.precoMedio,
+        anc0.valLow, anc0.pocPrice, anc0.avwapBalanco,
+        med0.sma50, med0.sma200, med0.sma10w, med0.sma30w,
+      ].filter(v => isNum(v) && v > 0 && v <= maxSup0 && v >= minReasonableSup0);
+      if (altCands.length) sup0 = round(Math.max.apply(null, altCands), 2);
+    }
     if (isNum(vPiso) && vPiso > 0 && px0 >= vPiso) {
       if (isNum(sup0) && sup0 >= vPiso) {
         nivel = sup0; origem = 'Suporte Institucional 1W';
@@ -3487,7 +3618,9 @@ function computeAnchoredPositionProtectionMC(fEv, dailyBars, benchDailyBars, Can
   let lastClosedWIdx = -1;
   if (wBars.length) {
     const wLast = wBars[wBars.length - 1];
-    const lastClosed = isWeeklyBarConfirmedClosedMC(wLast.dt, wLast.key, evalDt, pregaoAberto);
+    const lastClosed = isWeeklyBarConfirmedClosedMC(wLast.dt, wLast.key, evalDt, pregaoAberto, {
+      antesFechamentoHoje,
+    });
     lastClosedWIdx = lastClosed ? (wBars.length - 1) : (wBars.length - 2);
   }
 
@@ -3499,6 +3632,10 @@ function computeAnchoredPositionProtectionMC(fEv, dailyBars, benchDailyBars, Can
   for (let wIdx = 0; wIdx <= lastClosedWIdx; wIdx++) {
     const w = wBars[wIdx];
     if (!w || w.dt < dtBirth) continue;
+    if (w.dt < t0) {
+      if (w.c < nivel - 1e-9 && !dataRompimentoSemanal) dataRompimentoSemanal = w.dt;
+      continue;
+    }
     hasClosedWeekSinceT0 = true;
     lastClosedWeekDt = w.dt;
     lastClosedWeekClose = round(w.c, 2);
@@ -3582,9 +3719,12 @@ function computeAnchoredPositionProtectionMC(fEv, dailyBars, benchDailyBars, Can
     }
   }
 
-  const tecNow = o.tecAtual || (bars.length >= 15
+  const priceInjected = bars.length !== rawBars.length || (
+    bars.length > 0 && Math.abs(bars[bars.length - 1][4] - rawBars[rawBars.length - 1][4]) >= 1e-6
+  );
+  const tecNow = (!priceInjected && o.tecAtual) ? o.tecAtual : (bars.length >= 15
     ? C1W.computeTacticalCandleProfile(bars, benchBars, { benchEtf, ultResultadoIso: ultResIso })
-    : null);
+    : (o.tecAtual || null));
   const ancNow = (tecNow && tecNow.ancorasInstitucionais) || {};
 
   const baseState = {
@@ -3603,13 +3743,15 @@ function computeAnchoredPositionProtectionMC(fEv, dailyBars, benchDailyBars, Can
     hasClosedWeekSinceT0,
     lastClosedWeekDt,
     lastClosedWeekClose,
-    lastBarDt: bars.length ? bars[bars.length - 1][0] : evalDt,
+    lastBarDt: quoteDt || (bars.length ? bars[bars.length - 1][0] : evalDt),
     dataRompimentoSemanal,
   };
 
   return evaluateLiveAnchoredTriggerMC(baseState, pxNow, f, tecNow, {
+    quoteDateIso: quoteDt || baseState.lastBarDt,
     evalDateIso: evalDt,
     pregaoAberto,
+    antesFechamentoHoje,
   });
 }
 
@@ -3627,6 +3769,8 @@ const api = {
   computeFronteiraEGatilhosMC,
   computeMatrixPointMC,
   evaluatePositionActionMC,
+  isNyseFridayHolidayMC,
+  getNySessionStateMC,
   isWeeklyBarConfirmedClosedMC,
   evaluateLiveAnchoredTriggerMC,
   computeAnchoredPositionProtectionMC,
