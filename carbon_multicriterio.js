@@ -2809,19 +2809,29 @@ function evaluatePositionActionMC(fEv, tec1W, tatico, opts) {
     };
   }
 
-  // 3.5. Gatilho ancorado anti-poste móvel rompido (fechamento semanal < âncora ou queda extrema sem revisão posterior)
+  // 3.5. Gatilho ancorado anti-poste móvel rompido: separa Stop Móvel / Piso da Tese (ROMPEU) vs. Suporte Tático acima do Piso P (PERDEU_SUPORTE)
   if (prPos && prPos.estadoGatilho === 'ROMPEU' && isNum(prPos.nivelUsd)) {
     const isStopBreak = prPos.tipo === 'STOP_MOVEL';
+    const refBrkUsd = (!isStopBreak && isNum(prPos.pisoTeseRompidoUsd)) ? prPos.pisoTeseRompidoUsd : prPos.nivelUsd;
     const dtAncTxt = prPos.dataAncora ? ` (ancorado em ${prPos.dataAncora})` : '';
     const extTxt = prPos.motivoRompimento && String(prPos.motivoRompimento).startsWith('QUEDA_EXTREMA')
       ? ' por queda extrema intrasemanal'
       : ' em fechamento semanal confirmado';
     return {
       acao: isStopBreak ? 'PROTEGER LUCRO' : 'REVISAR TESE',
-      pisoRevisao: prPos.nivelUsd,
+      pisoRevisao: refBrkUsd,
       motivo: isStopBreak
-        ? `Perdeu o stop móvel ancorado de US$ ${prPos.nivelUsd.toFixed(2)}${dtAncTxt}${extTxt} — avaliar proteção de lucro ou revisão formal da posição.`
-        : `Rompeu o piso ancorado de revisão de US$ ${prPos.nivelUsd.toFixed(2)}${dtAncTxt}${extTxt} — revisar fundamentos da tese antes de manter ou aumentar.`,
+        ? `Perdeu o stop móvel ancorado de US$ ${refBrkUsd.toFixed(2)}${dtAncTxt}${extTxt} — avaliar proteção de lucro ou revisão formal da posição.`
+        : `Rompeu o Piso Fundamental da tese de US$ ${refBrkUsd.toFixed(2)}${extTxt} — revisar premissas estruturais da tese e documentos na SEC antes de manter ou aumentar.`,
+    };
+  }
+  if (prPos && prPos.estadoGatilho === 'PERDEU_SUPORTE' && isNum(prPos.nivelUsd)) {
+    const dtAncTxt = prPos.dataAncora ? ` (ancorado em ${prPos.dataAncora})` : '';
+    const pTeseTxt = isNum(f.valorPiso) ? ` (Piso da tese intacto em US$ ${f.valorPiso.toFixed(2)})` : '';
+    return {
+      acao: 'AGUARDAR SUPORTE',
+      pisoRevisao: isNum(prPos.proxSuporteUsd) ? prPos.proxSuporteUsd : f.valorPiso,
+      motivo: `Perdeu o suporte tático de US$ ${prPos.nivelUsd.toFixed(2)}${dtAncTxt}${pTeseTxt} — evitar aumentar exposição até estabilizar novo suporte semanal ou formar candle comprador de reação.`,
     };
   }
 
@@ -3366,17 +3376,49 @@ function evaluateLiveAnchoredTriggerMC(anchorState, livePrice, fEv, tecNow, opts
   const vJusto = isNum(f.valorJusto) ? f.valorJusto : st.valorJustoRef;
   const vPiso = isNum(f.valorPiso) ? f.valorPiso : st.valorPisoRef;
 
+  const fgLive = computeFronteiraEGatilhosMC(Object.assign({}, f, { preco: px }), t, {});
+  const supLiveBelow = (isNum(fgLive.suporte1WUsd) && fgLive.suporte1WUsd > 0 && fgLive.suporte1WUsd <= px)
+    ? round(fgLive.suporte1WUsd, 2)
+    : null;
+  st.proxSuporteUsd = supLiveBelow;
+  if (isNum(vPiso) && vPiso > 0) st.valorPisoRef = round(vPiso, 2);
+
   // Se uma nova semana realmente fechou na data da cotação/barra após o último fechamento semanal persistido
   if (quoteDt && (!st.t0 || quoteDt >= st.t0) && evalWeekClosed && (!st.lastClosedWeekDt || quoteDt > st.lastClosedWeekDt)) {
     st.hasClosedWeekSinceT0 = true;
     st.lastClosedWeekDt = quoteDt;
     st.lastClosedWeekClose = round(px, 2);
     if (px < st.nivelUsd - 1e-9) {
-      if (!st.dataRompimentoSemanal) st.dataRompimentoSemanal = quoteDt;
+      const podeAutoCurar = (
+        st.tipo !== 'STOP_MOVEL' &&
+        st.dataRompimentoSemanal &&
+        quoteDt > st.dataRompimentoSemanal &&
+        isNum(vPiso) && vPiso > 0 && px >= vPiso - 1e-9
+      );
+      let autoCurou = false;
+      if (podeAutoCurar) {
+        const c1wNow = t.candles1W || {};
+        const estabilizou1W = (
+          ((t.faseNum === 1 || t.faseNum === 2) && !c1wNow.temVendedor) ||
+          Boolean(c1wNow.temComprador && (fgLive.fronteira1W === 'SUPORTE' || t.emTesteDePiso))
+        );
+        const candNovo = (isNum(supLiveBelow) && supLiveBelow <= px * 0.995)
+          ? Math.max(supLiveBelow, vPiso)
+          : (vPiso <= px * 0.995 ? vPiso : null);
+        if (estabilizou1W && isNum(candNovo) && candNovo > 0) {
+          st.nivelUsd = round(candNovo, 2);
+          st.origem = Math.abs(st.nivelUsd - vPiso) <= 0.05 ? 'Piso Fundamental' : 'Suporte Estabilizado 1W';
+          st.dataAncora = quoteDt;
+          st.dataAutoEstabilizacao = quoteDt;
+          st.dataRompimentoSemanal = null;
+          autoCurou = true;
+        }
+      }
+      if (!autoCurou && !st.dataRompimentoSemanal) st.dataRompimentoSemanal = quoteDt;
     } else {
       st.dataRompimentoSemanal = null;
       if (quoteDt > (st.t0 || '')) {
-        const fgNow = computeFronteiraEGatilhosMC(Object.assign({}, f, { preco: px }), t, {});
+        const fgNow = fgLive;
         const ancNow = t.ancorasInstitucionais || {};
         const chW = (!ancNow.perdeuChandelierSemanal && isNum(ancNow.chandelierSemanal) && ancNow.chandelierSemanal < px)
           ? ancNow.chandelierSemanal
@@ -3427,19 +3469,23 @@ function evaluateLiveAnchoredTriggerMC(anchorState, livePrice, fEv, tecNow, opts
     : ((isNum(st.atr10wRef) && st.atr10wRef > 0) ? st.atr10wRef : px * 0.05);
   st.atr10wRef = round(atr10w, 2);
   if (quoteDt) st.lastBarDt = quoteDt;
+  const isPisoAnchor = st.tipo !== 'STOP_MOVEL' && (
+    (isNum(vPiso) && vPiso > 0 && Math.abs(st.nivelUsd - vPiso) <= 0.05) ||
+    String(st.origem || '').includes('Piso Fundamental')
+  );
 
   if (px >= st.nivelUsd - 1e-9) {
     st.estadoGatilho = 'INTACTO';
+    st.rompeuPisoTese = false;
+    st.pisoTeseRompidoUsd = null;
     st.distPct = round(((st.nivelUsd / px) - 1) * 100, 1);
-    st.subRotulo = st.tipo === 'STOP_MOVEL' ? 'stop móvel' : 'piso revisão';
+    st.subRotulo = st.tipo === 'STOP_MOVEL' ? 'stop móvel' : (isPisoAnchor ? 'piso da tese' : 'sup. tático');
     st.motivoRompimento = null;
     st.dataRompimento = null;
     return st;
   }
 
   const quedaExtremaAtr = (st.nivelUsd - px) >= (1.5 * atr10w - 1e-9);
-  const pisoArmado = isNum(vPiso) && vPiso > 0 && (!isNum(st.px0) || st.px0 >= vPiso - 1e-9) && st.nivelUsd >= vPiso - 1e-9;
-  const quedaExtremaPiso = Boolean(pisoArmado && px < (0.97 * vPiso - 1e-9));
   const confirmouSemanal = Boolean(
     (evalWeekClosed && quoteDt && (!st.t0 || quoteDt >= st.t0)) ||
     (st.hasClosedWeekSinceT0 && isNum(st.lastClosedWeekClose) && st.lastClosedWeekClose < st.nivelUsd - 1e-9)
@@ -3447,16 +3493,79 @@ function evaluateLiveAnchoredTriggerMC(anchorState, livePrice, fEv, tecNow, opts
   const rawDistAbaixo = round(((px / st.nivelUsd) - 1) * 100, 1);
   const distAbaixoPct = isNum(rawDistAbaixo) ? Math.min(-0.1, rawDistAbaixo) : -0.1;
 
-  if (confirmouSemanal || quedaExtremaAtr || quedaExtremaPiso) {
+  if (st.tipo === 'STOP_MOVEL') {
+    st.rompeuPisoTese = false;
+    st.pisoTeseRompidoUsd = null;
+    if (confirmouSemanal || quedaExtremaAtr) {
+      st.estadoGatilho = 'ROMPEU';
+      st.distPct = distAbaixoPct;
+      st.subRotulo = 'proteger lucro';
+      st.motivoRompimento = confirmouSemanal ? 'FECHAMENTO_1W' : 'QUEDA_EXTREMA_ATR';
+      st.dataRompimento = st.dataRompimentoSemanal || (confirmouSemanal ? (st.lastClosedWeekDt || quoteDt) : quoteDt);
+    } else {
+      st.estadoGatilho = 'TESTANDO';
+      st.distPct = distAbaixoPct;
+      st.subRotulo = 'aguarda sexta';
+      st.motivoRompimento = null;
+      st.dataRompimento = null;
+    }
+    return st;
+  }
+
+  // Abaixo do Valor Justo: separa rompimento do Piso Fundamental da Tese (ROMPEU -> Revisar Tese) vs. perda de Suporte Tático acima do Piso (PERDEU_SUPORTE -> Aguardar Suporte)
+  const nasceuAcimaDoPiso = isNum(vPiso) && vPiso > 0 && (!isNum(st.px0) || st.px0 >= vPiso - 1e-9);
+  if (nasceuAcimaDoPiso) {
+    const abaixoDoPisoAgora = px < vPiso - 1e-9;
+    const fechouSemanaAbaixoDoPiso = abaixoDoPisoAgora && Boolean(
+      (evalWeekClosed && quoteDt && (!st.t0 || quoteDt >= st.t0)) ||
+      (st.hasClosedWeekSinceT0 && isNum(st.lastClosedWeekClose) && st.lastClosedWeekClose < vPiso - 1e-9)
+    );
+    const quedaExtremaPiso = px < (0.97 * vPiso - 1e-9);
+    const quedaExtremaAtrPiso = abaixoDoPisoAgora && ((vPiso - px) >= (1.5 * atr10w - 1e-9));
+    if (abaixoDoPisoAgora && (fechouSemanaAbaixoDoPiso || quedaExtremaPiso || quedaExtremaAtrPiso)) {
+      const rawDistPiso = round(((px / vPiso) - 1) * 100, 1);
+      st.estadoGatilho = 'ROMPEU';
+      st.rompeuPisoTese = true;
+      st.pisoTeseRompidoUsd = round(vPiso, 2);
+      st.distPct = isNum(rawDistPiso) ? Math.min(-0.1, rawDistPiso) : -0.1;
+      st.subRotulo = 'revisar tese';
+      st.motivoRompimento = fechouSemanaAbaixoDoPiso
+        ? 'FECHAMENTO_1W_PISO'
+        : (quedaExtremaPiso ? 'QUEDA_EXTREMA_PISO' : 'QUEDA_EXTREMA_ATR');
+      st.dataRompimento = st.dataRompimentoSemanal || (fechouSemanaAbaixoDoPiso ? (st.lastClosedWeekDt || quoteDt) : quoteDt);
+      return st;
+    }
+    st.rompeuPisoTese = false;
+    st.pisoTeseRompidoUsd = null;
+    if (confirmouSemanal || quedaExtremaAtr) {
+      st.estadoGatilho = 'PERDEU_SUPORTE';
+      st.distPct = distAbaixoPct;
+      st.subRotulo = 'aguardar suporte';
+      st.motivoRompimento = confirmouSemanal ? 'FECHAMENTO_1W_SUPORTE' : 'QUEDA_EXTREMA_SUPORTE';
+      st.dataRompimento = st.dataRompimentoSemanal || (confirmouSemanal ? (st.lastClosedWeekDt || quoteDt) : quoteDt);
+    } else {
+      st.estadoGatilho = 'TESTANDO';
+      st.distPct = distAbaixoPct;
+      st.subRotulo = 'aguarda sexta';
+      st.motivoRompimento = null;
+      st.dataRompimento = null;
+    }
+    return st;
+  }
+
+  // Posição já nascida/revisada abaixo do Piso P: sua âncora sub-P é o piso emergencial da tese revisada
+  if (confirmouSemanal || quedaExtremaAtr) {
     st.estadoGatilho = 'ROMPEU';
+    st.rompeuPisoTese = true;
+    st.pisoTeseRompidoUsd = st.nivelUsd;
     st.distPct = distAbaixoPct;
-    st.subRotulo = st.tipo === 'STOP_MOVEL' ? 'proteger lucro' : 'revisar agora';
-    st.motivoRompimento = confirmouSemanal
-      ? 'FECHAMENTO_1W'
-      : (quedaExtremaPiso ? 'QUEDA_EXTREMA_PISO' : 'QUEDA_EXTREMA_ATR');
+    st.subRotulo = 'revisar tese';
+    st.motivoRompimento = confirmouSemanal ? 'FECHAMENTO_1W' : 'QUEDA_EXTREMA_ATR';
     st.dataRompimento = st.dataRompimentoSemanal || (confirmouSemanal ? (st.lastClosedWeekDt || quoteDt) : quoteDt);
   } else {
     st.estadoGatilho = 'TESTANDO';
+    st.rompeuPisoTese = false;
+    st.pisoTeseRompidoUsd = null;
     st.distPct = distAbaixoPct;
     st.subRotulo = 'aguarda sexta';
     st.motivoRompimento = null;
@@ -3628,6 +3737,7 @@ function computeAnchoredPositionProtectionMC(fEv, dailyBars, benchDailyBars, Can
   let lastClosedWeekDt = null;
   let lastClosedWeekClose = null;
   let dataRompimentoSemanal = null;
+  let dataAutoEstabilizacao = null;
 
   for (let wIdx = 0; wIdx <= lastClosedWIdx; wIdx++) {
     const w = wBars[wIdx];
@@ -3653,14 +3763,38 @@ function computeAnchoredPositionProtectionMC(fEv, dailyBars, benchDailyBars, Can
       ultResultadoIso: (ultResIso && ultResIso <= w.dt) ? ultResIso : '',
     });
     const closeW = isNum(tecW.close) ? tecW.close : w.c;
+    const fgW = computeFronteiraEGatilhosMC(Object.assign({}, f, { preco: closeW }), tecW, {});
 
     if (closeW < nivel - 1e-9) {
+      const podeAutoCurarW = (
+        tipo !== 'STOP_MOVEL' &&
+        dataRompimentoSemanal &&
+        w.dt > dataRompimentoSemanal &&
+        isNum(vPiso) && vPiso > 0 && closeW >= vPiso - 1e-9
+      );
+      if (podeAutoCurarW) {
+        const c1wW = tecW.candles1W || {};
+        const estabilizouW = (
+          ((tecW.faseNum === 1 || tecW.faseNum === 2) && !c1wW.temVendedor) ||
+          Boolean(c1wW.temComprador && (fgW.fronteira1W === 'SUPORTE' || tecW.emTesteDePiso))
+        );
+        const supBelowW = (isNum(fgW.suporte1WUsd) && fgW.suporte1WUsd > 0 && fgW.suporte1WUsd <= closeW * 0.995)
+          ? Math.max(fgW.suporte1WUsd, vPiso)
+          : (vPiso <= closeW * 0.995 ? vPiso : null);
+        if (estabilizouW && isNum(supBelowW) && supBelowW > 0) {
+          nivel = round(supBelowW, 2);
+          origem = Math.abs(nivel - vPiso) <= 0.05 ? 'Piso Fundamental' : 'Suporte Estabilizado 1W';
+          dataAncora = w.dt;
+          dataAutoEstabilizacao = w.dt;
+          dataRompimentoSemanal = null;
+          continue;
+        }
+      }
       if (!dataRompimentoSemanal) dataRompimentoSemanal = w.dt;
       continue;
     }
 
     dataRompimentoSemanal = null;
-    const fgW = computeFronteiraEGatilhosMC(Object.assign({}, f, { preco: closeW }), tecW, {});
     const ancW = tecW.ancorasInstitucionais || {};
     const chW = (!ancW.perdeuChandelierSemanal && isNum(ancW.chandelierSemanal) && ancW.chandelierSemanal < closeW)
       ? ancW.chandelierSemanal
@@ -3704,12 +3838,17 @@ function computeAnchoredPositionProtectionMC(fEv, dailyBars, benchDailyBars, Can
     }
   }
 
-  // 3. Catraca monotônica contra âncora privada persistida (mesmo t0 e mesmo trimestre)
+  // 3. Catraca monotônica contra âncora privada persistida (preservando auto-reancoragem pós-estabilização semanal)
   if (salvaCompat) {
     if (ancoraSalva.tipo === 'STOP_MOVEL' && tipo !== 'STOP_MOVEL') {
       tipo = 'STOP_MOVEL';
     }
-    if (ancoraSalva.nivelUsd > nivel + 1e-9) {
+    const autoCurouMaisRecente = Boolean(
+      tipo !== 'STOP_MOVEL' &&
+      dataAutoEstabilizacao &&
+      (!ancoraSalva.dataAncora || dataAutoEstabilizacao > ancoraSalva.dataAncora)
+    );
+    if (!autoCurouMaisRecente && ancoraSalva.nivelUsd > nivel + 1e-9) {
       nivel = round(ancoraSalva.nivelUsd, 2);
       if (ancoraSalva.origem) origem = ancoraSalva.origem;
       if (ancoraSalva.dataAncora) dataAncora = ancoraSalva.dataAncora;
@@ -3745,6 +3884,7 @@ function computeAnchoredPositionProtectionMC(fEv, dailyBars, benchDailyBars, Can
     lastClosedWeekClose,
     lastBarDt: quoteDt || (bars.length ? bars[bars.length - 1][0] : evalDt),
     dataRompimentoSemanal,
+    dataAutoEstabilizacao,
   };
 
   return evaluateLiveAnchoredTriggerMC(baseState, pxNow, f, tecNow, {

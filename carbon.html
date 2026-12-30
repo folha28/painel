@@ -397,7 +397,7 @@ table.perf-tb-m th{background:#F4F7FC;color:var(--navy);font-weight:700}
 <div id="mob-ai-modal" class="mai-modal-bg" hidden></div>
 <script src="./carbon_engine.js?v=160de63fc3"></script>
 <script src="./carbon_technical.js?v=a0d6bb7758"></script>
-<script src="./carbon_multicriterio.js?v=58022a39bd"></script>
+<script src="./carbon_multicriterio.js?v=147ba56602"></script>
 <script src="./carbon_candles_1w.js?v=c12b637072"></script>
 <script src="./chart.umd.js?v=b7929ad4d5"></script>
 <script>
@@ -605,10 +605,10 @@ const MOB_GLOSSARIO = [
   {
     id: 'stop_revisao',
     cat: 'Tendência & Risco',
-    termo: 'Stop / Revisão',
-    curto: 'Nível objetivo em dólar para disciplina de risco das posições em carteira, ancorado na compra ativa, no balanço trimestral ou na última revisão de tese. Opera como Stop móvel (catraca que sobe com a alta e nunca recua) ou Piso de revisão (chão fixo que não foge para baixo quando a cotação cai).',
-    uso: 'Oscilações abaixo da âncora entre segunda e quinta exibem alerta âmbar ("Testando · aguarda sexta"), salvo queda extrema. Confirmado o fechamento semanal abaixo do nível, trava em "ROMPEU" até que a revisão de tese seja registrada.',
-    busca: 'stop revisao tese protecao nivel dolar perda suporte rompeu aguarda sexta ancora'
+    termo: 'Stop / Revisão (3 Níveis)',
+    curto: 'Separa gestão tática de tese estrutural: (1) Acima do Valor Justo atua como Stop móvel (catraca semanal de lucro); (2) Entre Piso e Justo monitora o Suporte tático (se perder, pede "Aguardar Suporte" sem aumentar exposição até estabilizar, reancorando sozinho na reação); (3) O Piso Fundamental P é o chão da tese.',
+    uso: 'Oscilações intradia entre segunda e quinta mostram "Testando · aguarda sexta". Só dispara "Revisar Tese" em vermelho se perder o Piso Fundamental P em fechamento semanal ou surgir alerta crítico na SEC.',
+    busca: 'stop revisao tese protecao nivel dolar perda suporte tatico aguardar rompeu aguarda sexta ancora'
   },
   {
     id: 'teto_peso',
@@ -1325,7 +1325,7 @@ function ensureMobileMc33() {
   if (MC33_DOC || MC33_PEND || !AES_KEY) return;
   MC33_PEND = (async () => {
     try {
-      const r = await fetch('./carbon_mc33.enc.json?v=86bd135371', { cache: 'no-store' });
+      const r = await fetch('./carbon_mc33.enc.json?v=37ab43b045', { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       MC33_DOC = await tryDecryptEnvelope(env, AES_KEY);
@@ -1346,7 +1346,7 @@ function loadMobile5yShard(sIdx) {
   if (OHLCV_SHARDS_PEND[sIdx]) return OHLCV_SHARDS_PEND[sIdx];
   OHLCV_SHARDS_PEND[sIdx] = (async () => {
     try {
-      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=db630e6813`, { cache: 'no-store' });
+      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=879e44366d`, { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       const dec = await tryDecryptEnvelope(env, AES_KEY);
@@ -1446,7 +1446,8 @@ const SINAL_LBL_MAP_MOB = {
   'ESTOURO DE PESO': 'Reduzir Excesso',
   'REVISAR · RED FLAG': 'Revisar · Alerta Contábil',
   'REVISAR TESE': 'Revisar Tese',
-  'PROTEGER LUCRO': 'Proteger Lucro'
+  'PROTEGER LUCRO': 'Proteger Lucro',
+  'AGUARDAR SUPORTE': 'Aguardar Suporte'
 };
 function labelSinalMob(v) {
   if (!v) return '—';
@@ -1475,7 +1476,7 @@ function vrdBadge(v) {
   if (lbl === 'Reagindo no Suporte') return `<span class="vrd gat">${esc(lbl)}</span>`;
   if (lbl === 'Manter · Em Alta') return `<span class="vrd hold2">${esc(lbl)}</span>`;
   if (lbl === 'Sem Desconto' || lbl === 'Manter · Lateral') return `<span class="vrd prec">${esc(lbl)}</span>`;
-  if (lbl === 'Descontada · Em Queda') return `<span class="vrd form">${esc(lbl)}</span>`;
+  if (lbl === 'Descontada · Em Queda' || lbl === 'Aguardar Suporte') return `<span class="vrd form">${esc(lbl)}</span>`;
   if (lbl === 'Avaliar Redução · Queda' || lbl === 'Proteger Lucro' || v === 'REDUZIR · FASE 3→4') return `<span class="vrd tc">${esc(lbl)}</span>`;
   if (lbl === 'Descontada · Em Alta' || lbl === 'Pode Aumentar' || lbl === 'Setor em Alta' || v === 'COMPRA · EST. 2' || v === 'COMPRA ASSIMÉTRICA' || v === 'ACUMULAR') return `<span class="vrd buy">${esc(lbl)}</span>`;
   if (lbl === 'Descontada · Lateral' || lbl === 'Segurar · Em Queda' || lbl === 'Setor Lateral' || v === 'ANTECÂMARA' || v === 'AGUARDAR PISO' || v === 'PAUSA SEC' || v === 'TESE REVISADA') return `<span class="vrd wait">${esc(lbl)}</span>`;
@@ -3886,14 +3887,20 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
       const prDistM = ok(prM.distPct) ? prM.distPct : (ok(px) && px > 0 ? ((prM.nivelUsd / px) - 1) * 100 : null);
       const origM = String(prM.origem || '');
       const sameAtrM = ok(lv.protVal) && Math.abs(lv.protVal - prM.nivelUsd) <= 0.05;
+      const vPisoM = ok(prM.valorPisoRef) ? prM.valorPisoRef : c.valorPiso;
+      const isPisoM = !isStopM && ((ok(vPisoM) && Math.abs(prM.nivelUsd - vPisoM) <= 0.05) || origM.includes('Piso Fundamental'));
       let origLblM = isStopM
         ? (origM.includes('Chandelier') ? 'stop móvel · ATR' : (origM.includes('Suporte') ? 'stop móvel · suporte' : 'stop móvel · −8%'))
-        : (origM.includes('Piso') ? 'piso revisão · piso' : 'piso revisão · suporte');
+        : (isPisoM ? 'piso da tese · piso' : 'sup. tático · suporte');
       if (posProtM && prM.dataAncora) origLblM += ` · anc. ${fmtData(prM.dataAncora)}`;
       if (posProtM && prEstM === 'ROMPEU') {
-        const subBrkM = isStopM ? 'proteger lucro' : 'revisar agora';
+        const refBrkM = (!isStopM && ok(prM.pisoTeseRompidoUsd)) ? prM.pisoTeseRompidoUsd : prM.nivelUsd;
+        const subBrkM = isStopM ? 'proteger lucro' : 'revisar tese';
         const colBrkM = isStopM ? '#9A3412' : '#8E211E';
-        mobStopRowsHtml = `<div class="kv"><span class="k">Stop / Revisão${infoMobBtn('stop_revisao')}</span><span class="v" style="color:${colBrkM}"><b>ROMPEU ${fU(prM.nivelUsd, 2)}</b> (${ok(prDistM) ? fP(prDistM, 1) + ' · ' : ''}${subBrkM})</span></div>`;
+        mobStopRowsHtml = `<div class="kv"><span class="k">Stop / Revisão${infoMobBtn('stop_revisao')}</span><span class="v" style="color:${colBrkM}"><b>${isStopM ? 'ROMPEU ' : 'ROMPEU PISO '}${fU(refBrkM, 2)}</b> (${ok(prDistM) ? fP(prDistM, 1) + ' · ' : ''}${subBrkM})</span></div>`;
+      } else if (posProtM && prEstM === 'PERDEU_SUPORTE') {
+        const proxM = ok(prM.proxSuporteUsd) ? prM.proxSuporteUsd : lv.supVal;
+        mobStopRowsHtml = `<div class="kv"><span class="k">Stop / Revisão${infoMobBtn('stop_revisao')}</span><span class="v" style="color:#875308"><b>Perdeu Sup. ${fU(prM.nivelUsd, 2)}</b> (${ok(proxM) ? 'próx. ' + fU(proxM, 2) : 'aguardar suporte'}${ok(vPisoM) ? ' · P ' + fU(vPisoM, 0) : ''})</span></div>`;
       } else if (posProtM && prEstM === 'TESTANDO') {
         mobStopRowsHtml = `<div class="kv"><span class="k">Stop / Revisão${infoMobBtn('stop_revisao')}</span><span class="v" style="color:#92400E"><b>Testando ${fU(prM.nivelUsd, 2)}</b> (${ok(prDistM) ? fP(prDistM, 1) + ' · ' : ''}aguarda sexta)</span></div>`;
       } else {
@@ -5828,20 +5835,30 @@ function renderApp() {
   const mobStopHTML = p => {
     const c = p.carbon || {};
     const pr = p.protecaoPosicao || c.protecaoCarteira;
-    if (!pr || !ok(pr.nivelUsd)) return ok(p.pisoRevisao) ? `Piso revisão <b>${fmtShortMobU(p.pisoRevisao)}</b>` : '';
+    if (!pr || !ok(pr.nivelUsd)) return ok(p.pisoRevisao) ? `Sup. tático <b>${fmtShortMobU(p.pisoRevisao)}</b>` : '';
     const isStop = pr.tipo === 'STOP_MOVEL';
     const est = pr.estadoGatilho || 'INTACTO';
+    const vPiso = ok(pr.valorPisoRef) ? pr.valorPisoRef : c.valorPiso;
+    const isPiso = !isStop && ((ok(vPiso) && Math.abs(pr.nivelUsd - vPiso) <= 0.05) || String(pr.origem || '').includes('Piso Fundamental'));
     if (est === 'ROMPEU') {
-      const subR = isStop ? 'proteger lucro' : 'revisar agora';
+      const refBrk = (!isStop && ok(pr.pisoTeseRompidoUsd)) ? pr.pisoTeseRompidoUsd : pr.nivelUsd;
+      const subR = isStop ? 'proteger lucro' : 'revisar tese';
       const stBg = isStop
         ? 'background:#FDEBD8;color:#9A3412;border:1px solid #E8A87C'
         : 'background:#FCE8E7;color:#8E211E;border:1px solid #E7AEAC';
-      return `<span style="display:inline-block;${stBg};border-radius:3px;padding:1px 5px;font-weight:700">ROMPEU ${fmtShortMobU(pr.nivelUsd)}${ok(pr.distPct)?` (${fP(pr.distPct,1)} · ${subR})`:` · ${subR}`}</span>`;
+      return `<span style="display:inline-block;${stBg};border-radius:3px;padding:1px 5px;font-weight:700">${isStop ? 'ROMPEU ' : 'ROMPEU PISO '}${fmtShortMobU(refBrk)}${ok(pr.distPct)?` (${fP(pr.distPct,1)} · ${subR})`:` · ${subR}`}</span>`;
+    }
+    if (est === 'PERDEU_SUPORTE') {
+      const proxU = ok(pr.proxSuporteUsd) ? pr.proxSuporteUsd : c.suporte1WUsd;
+      const pts = [];
+      if (ok(proxU) && (!ok(vPiso) || Math.abs(proxU - vPiso) > 0.5)) pts.push('próx. ' + fmtShortMobU(proxU));
+      if (ok(vPiso)) pts.push('P ' + fmtShortMobU(vPiso));
+      return `<span style="display:inline-block;background:#FFF8EB;color:#875308;border:1px solid #EBC783;border-radius:3px;padding:1px 5px;font-weight:700">Perdeu Sup. ${fmtShortMobU(pr.nivelUsd)}${pts.length ? ' (' + pts.join(' · ') + ')' : ''}</span>`;
     }
     if (est === 'TESTANDO') {
       return `<span style="display:inline-block;background:#FFF3DC;color:#875308;border:1px solid #EBC783;border-radius:3px;padding:1px 5px;font-weight:700">Testando ${fmtShortMobU(pr.nivelUsd)}${ok(pr.distPct)?` (${fP(pr.distPct,1)} · aguarda sexta)`:' · aguarda sexta'}</span>`;
     }
-    const lbl = isStop ? 'Stop móvel' : 'Piso revisão';
+    const lbl = isStop ? 'Stop móvel' : (isPiso ? 'Piso da tese' : 'Sup. tático');
     const col = isStop ? 'var(--navy)' : '#1D528A';
     return `${lbl} <b style="color:${col}">${fmtShortMobU(pr.nivelUsd)}</b>${ok(pr.distPct)?` (${fP(pr.distPct,1)})`:''}`;
   };
@@ -6435,7 +6452,7 @@ function renderLock(errMsg) {
   try {
     // Remover eventuais chaves antigas exportáveis de localStorage
     try { localStorage.removeItem(KEY_NS); } catch (_) {}
-    const r = await fetch('./carbon_feed.enc.json?v=0a29253853', { cache: 'no-store' });
+    const r = await fetch('./carbon_feed.enc.json?v=766320d9a3', { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     ENC = await r.json();
     const savedKey = await loadCryptoKey(ENC.sal);
