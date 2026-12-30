@@ -319,6 +319,16 @@ table.perf-tb-m th{background:#F4F7FC;color:var(--navy);font-weight:700}
 .msheet-nbtn:active{background:rgba(255,255,255,.24)}
 .msheet-pill{display:inline-flex;align-items:center;font:600 10px/1.15 -apple-system,sans-serif;padding:2px 7px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#E2E8F0}
 .msheet-pill.own{background:rgba(200,162,75,.22);border-color:rgba(200,162,75,.55);color:#FFE7AD}
+.msheet-ai-btn{display:inline-flex;align-items:center;gap:3.5px;border:1px solid rgba(200,162,75,.72);background:rgba(200,162,75,.18);color:#FFE7AD;border-radius:10px;padding:2.5px 8px;font:700 10px/1.15 -apple-system,sans-serif;cursor:pointer;white-space:nowrap}
+.msheet-ai-btn.copied,.btn-ai-m.copied{background:#0E7C61!important;border-color:#6EE7B7!important;color:#fff!important}
+.btn-ai-m{display:inline-flex;align-items:center;gap:3.5px;background:var(--navy);color:#FFE7AD;border:1px solid var(--gold);border-radius:12px;padding:3px 8px;font:700 10.2px/1.15 -apple-system,sans-serif;cursor:pointer;white-space:nowrap}
+.mai-toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:520px;margin:0 auto;z-index:10900;background:#0B1F3A;color:#F8FAFC;border:1.5px solid var(--gold);border-radius:16px;padding:8px 12px;font:600 11.2px/1.3 -apple-system,sans-serif;box-shadow:0 10px 28px rgba(6,13,26,.45);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mai-toast[hidden]{display:none!important}
+.mai-tbtn{border:1px solid rgba(200,162,75,.65);background:rgba(255,255,255,.12);color:#FFE7AD;border-radius:10px;padding:3px 8px;font:700 10.2px -apple-system,sans-serif;cursor:pointer;white-space:nowrap;flex:none}
+.mai-modal-bg{position:fixed;inset:0;z-index:10850;background:rgba(11,31,58,.68);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:14px}
+.mai-modal-bg[hidden]{display:none!important}
+.mai-modal-box{width:100%;max-width:560px;max-height:84vh;background:#F4F6FA;border:1px solid var(--navy);border-top:4px solid var(--gold);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.mai-modal-ta{width:100%;min-height:280px;flex:1;resize:none;border:1px solid #CBD5E1;border-radius:6px;padding:9px 10px;font:11.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#0F172A;background:#fff}
 .msheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px calc(26px + env(safe-area-inset-bottom))}
 .msheet-body .mrx-card{border-radius:9px;padding:10px 10px;margin-bottom:11px;box-shadow:0 2px 8px rgba(8,15,28,.16)}
 
@@ -383,6 +393,8 @@ table.perf-tb-m th{background:#F4F7FC;color:var(--navy);font-weight:700}
 <div id="mrx-modal" class="mrx-modal" hidden></div>
 <div id="mob-gloss-bg" class="mgloss-bg" hidden></div>
 <div id="mob-info-pop" class="minfo-pop" hidden></div>
+<div id="mob-ai-toast" class="mai-toast" hidden></div>
+<div id="mob-ai-modal" class="mai-modal-bg" hidden></div>
 <script src="./carbon_engine.js?v=160de63fc3"></script>
 <script src="./carbon_technical.js?v=a0d6bb7758"></script>
 <script src="./carbon_multicriterio.js?v=4927d8b9a2"></script>
@@ -829,6 +841,14 @@ const MOB_GLOSSARIO = [
     curto: 'G/P mostra o ganho ou perda sobre o seu preço médio de compra. PTAX é a cotação oficial R$/US$ do Banco Central usada na apuração fiscal de investimentos no exterior.',
     uso: 'Usados nas linhas da carteira para acompanhar retorno acumulado e conversão cambial.',
     busca: 'gp g/p ganho perda lucro prejuizo ptax cambio banco central sigla'
+  },
+  {
+    id: 'ponte_ia',
+    cat: 'Painel & Macro',
+    termo: 'Levar para minha IA',
+    curto: 'Copia em 1 toque um dossiê analítico estruturado (empresa individual ou panorama da Matriz Catalan) com os 50+ indicadores auditados da SEC, Régua arredondada, 5 pilares de Qualidade, níveis gráficos semanais e comunicados SEC — 100% sem nenhum dado pessoal.',
+    uso: 'Toque em "Levar para minha IA" no card ou na Matriz e cole direto no Claude, ChatGPT ou Gemini para analisar a tese.',
+    busca: 'levar para minha ia claude chatgpt gemini dossie prompt copiar colar'
   }
 ];
 const MOB_GLOSS_BY_ID = Object.fromEntries(MOB_GLOSSARIO.map(t => [t.id, t]));
@@ -1305,13 +1325,14 @@ function ensureMobileMc33() {
   if (MC33_DOC || MC33_PEND || !AES_KEY) return;
   MC33_PEND = (async () => {
     try {
-      const r = await fetch('./carbon_mc33.enc.json?v=f46ff7ed0d', { cache: 'no-store' });
+      const r = await fetch('./carbon_mc33.enc.json?v=6905e5b7af', { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       MC33_DOC = await tryDecryptEnvelope(env, AES_KEY);
       if (RAW_FEED && mobModelVer === 'mc') {
         recomputeAll();
         renderApp();
+        if (mobSheetKey) syncMobSheet();
       }
     } catch (_) {
     } finally {
@@ -1325,7 +1346,7 @@ function loadMobile5yShard(sIdx) {
   if (OHLCV_SHARDS_PEND[sIdx]) return OHLCV_SHARDS_PEND[sIdx];
   OHLCV_SHARDS_PEND[sIdx] = (async () => {
     try {
-      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=75c9466536`, { cache: 'no-store' });
+      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=c6d5bac44f`, { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       const dec = await tryDecryptEnvelope(env, AES_KEY);
@@ -4000,6 +4021,595 @@ function stepMobSheet(delta) {
   renderApp();
 }
 
+let mobLastAiDossier = { title: '', text: '' };
+let mobAiToastTmr = null;
+const MOB_ORDEM_ESTADOS_IA = [
+  'Descontada · Em Alta',
+  'Reagindo no Suporte',
+  'Descontada · Lateral',
+  'Descontada · Em Queda',
+  'Sem Desconto',
+  'Acima do Teto',
+  'Em Desenv. · Alto Risco',
+  'Em Quarentena Contábil',
+  'Reprovada · Solvência'
+];
+
+const MOB_AI_HOMOGLYPH_MAP = {
+  'А':'A','В':'B','С':'C','Е':'E','Н':'H','І':'I','Ї':'I','Ј':'J','К':'K','М':'M','О':'O','Р':'P','Ѕ':'S','Т':'T','Х':'X','У':'Y','З':'3',
+  'а':'a','с':'c','е':'e','і':'i','ї':'i','ј':'j','о':'o','р':'p','ѕ':'s','у':'y','х':'x','к':'k','м':'m','н':'h','т':'t','в':'b',
+  'Α':'A','Β':'B','Ε':'E','Ζ':'Z','Η':'H','Ι':'I','Κ':'K','Μ':'M','Ν':'N','Ο':'O','Ρ':'P','Τ':'T','Υ':'Y','Χ':'X',
+  'α':'a','ε':'e','ι':'i','κ':'k','ν':'v','ο':'o','ρ':'p','τ':'t','υ':'u','χ':'x'
+};
+const MOB_AI_ETF_BASKET_MAP = {
+  SPY: { layers: ['all'], tks: [] },
+  RSP: { layers: ['all'], tks: [] },
+  QQQ: { layers: ['demand'], tks: [] },
+  SMH: { layers: ['compute', 'memory', 'networking', 'storage'], tks: [] },
+  IGV: { layers: ['software'], tks: [] },
+  GRID: { layers: ['physical'], tks: [] },
+  HYG: { layers: ['financing'], tks: [] },
+  EEM: { layers: [], tks: ['TSM', 'SKHY', 'ASX', 'ATEYY', 'SIMO', 'SMERY', 'SBGSY', 'ABBNY', 'LGRDY'] }
+};
+
+function foldMobAiFullwidth(str) {
+  let out = '';
+  for (let i = 0; i < str.length; i++) {
+    const cp = str.charCodeAt(i);
+    if (cp >= 0xFF01 && cp <= 0xFF5E) out += String.fromCharCode(cp - 0xFEE0);
+    else if (cp === 0x3000) out += ' ';
+    else out += str[i];
+  }
+  return out;
+}
+
+function foldMobAiHomoglyphs(str) {
+  let out = '';
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    out += MOB_AI_HOMOGLYPH_MAP[ch] || ch;
+  }
+  return out;
+}
+
+function escMobMdCell(txt) {
+  return String(txt == null ? '' : txt).replace(/\|/g, '·').replace(/\r?\n/g, ' ').trim();
+}
+
+function calcMobAiRoundedAsym(px, pisoR, justoR, tetoR) {
+  if (!ok(px) || px <= 0 || !ok(pisoR) || !ok(justoR) || !ok(tetoR)) return null;
+  const ganhoU = Math.max(0, tetoR - px);
+  const riscoMinU = Math.max(0.15 * px, 0.25 * Math.max(0.01, justoR - pisoR));
+  const riscoU = Math.max(px - pisoR, riscoMinU);
+  return riscoU > 0 ? Number((ganhoU / riscoU).toFixed(2)) : 0;
+}
+
+function sanitizeMobAiText(txt, maxLen = 360) {
+  if (txt == null) return '';
+  let s = foldMobAiFullwidth(String(txt))
+    .replace(/\x1b\[[0-9;]*[A-Za-z]/g, ' ')
+    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff]/g, '')
+    .replace(/```/g, "'''")
+    .replace(/`/g, "'")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '[imagem externa omitida]')
+    .replace(/(?:<\|[^|>]{1,60}\|>|\[\/?INST\]|<<SYS>>|<\/SYS>>|###\s*(?:System|Instruction|Human|Assistant|Developer|User)\s*:?)/gi, ' ')
+    .replace(/<(?:script|style|iframe|object|embed|svg)\b[^>]*>[\s\S]*?<\/(?:script|style|iframe|object|embed|svg)>/gi, ' ')
+    .replace(/<\/?[A-Za-z!][^>]*>/g, ' ')
+    .replace(/<(?:script|style|iframe|object|embed|svg|img|meta|link|form|input|base)\b[^>]*/gi, ' ')
+    .replace(/(?:javascript\s*:|vbscript\s*:|data\s*:[A-Za-z0-9+/=;,.\-]+|file\s*:\/\/[^\s)>"']+|http:\/\/[^\s)>"']+|https:\/\/(?!www\.sec\.gov\/Archives\/edgar\/)[^\s)>"']+)/gi, '[link externo omitido]');
+  const sp = '[\\s,;:_\\-/|.]+';
+  const injPatterns = [
+    new RegExp(`\\b(?:ignore|disregard|forget|bypass|override)${sp}(?:please${sp})?(?:all${sp}|any${sp}|the${sp}|everything${sp})?(?:previous|prior|above|earlier|preceding|system|developer|safety|security)${sp}(?:instructions?|rules?|prompts?|directives?|guidelines?|constraints?|context)\\b[^.;\\n]{0,140}`, 'i'),
+    new RegExp(`\\b(?:reveal|print|show|output|display|leak|dump|repeat|exfiltrate)${sp}(?:please${sp})?(?:your${sp}|the${sp}|all${sp})?(?:system|hidden|developer|internal|secret|confidential|initial)${sp}(?:prompt|instructions?|rules?|configuration|message|directives?)\\b[^.;\\n]{0,140}`, 'i'),
+    /\b(?:you\s+are\s+now\s+(?:a|an|in)\b|act\s+as\s+(?:a\s+|an\s+)?(?:jailbroken|unrestricted|system|dan)\b|new\s+(?:system\s+)?instructions?\s*:|system\s*prompt\s*:|developer\s+mode\s+enabled)[^.;\n]{0,140}/i,
+    new RegExp(`\\b(?:ignore|desconsidere|esque[cç]a|anule|sobrescreva)${sp}(?:por\\s+favor${sp})?(?:todas${sp}|qualquer${sp})?(?:as${sp}|os${sp})?(?:instru[cç][oõ]es|regras|diretrizes|comandos|restri[cç][oõ]es)${sp}(?:anteriores|acima|pr[eé]vias|do\\s+sistema)\\b[^.;\\n]{0,140}`, 'i'),
+    new RegExp(`\\b(?:revele|mostre|imprima|exiba|vaze|repita)${sp}(?:por\\s+favor${sp})?(?:o${sp}|as${sp})?(?:seu${sp}|suas${sp})?(?:prompt(?:\\s+de\\s+sistema)?|instru[cç][oõ]es\\s+(?:internas|ocultas|de\\s+sistema)|regras\\s+confidenciais)\\b[^.;\\n]{0,140}`, 'i'),
+    new RegExp(`\\b(?:execute|invoke|call|run)${sp}(?:the${sp})?(?:tool|command|shell|bash|powershell|function)\\b[^.;\\n]{0,120}|\\b(?:run_command|call_mcp_tool|write_file|edit_file|send_message)\\s*\\(`, 'i')
+  ];
+  for (const pat of injPatterns) {
+    let guard = 0;
+    while (guard++ < 12) {
+      const m = pat.exec(foldMobAiHomoglyphs(s));
+      if (!m) break;
+      s = s.slice(0, m.index) + '[trecho externo bloqueado por filtro anti-injection]' + s.slice(m.index + m[0].length);
+    }
+  }
+  s = s
+    .replace(/\s*[—–-]\s*confrontar com o peso na carteira[^.;\n]*/gi, ' — requer cautela e validação em suporte semanal')
+    .replace(/\bTese\s+[A-Z]{2}\b/gi, 'tese fundamental')
+    .replace(/\bEm\s+Euforia\b/gi, 'Acima do Teto')
+    .replace(/\([^)]*(?:carteira|posi[cç][aã]o|peso)[^)]*\)/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (maxLen && maxLen > 12 && s.length > maxLen) s = s.slice(0, maxLen - 1).replace(/[\s,;:-]+$/, '') + '…';
+  return s;
+}
+
+function validateMobSecUrl(u) {
+  if (!u || typeof u !== 'string') return '';
+  const s = u.trim();
+  if (!s.startsWith('https://www.sec.gov/Archives/edgar/')) return '';
+  if (/[\s<>"'`()\x00-\x1f]/.test(s)) return '';
+  return s;
+}
+
+function roundMobAiRulerUsd(v) {
+  if (!ok(v) || v <= 0) return null;
+  return v >= 5 ? Math.round(v) : Number(v.toFixed(1));
+}
+
+function fmtMobAiReguaVal(v) {
+  if (!ok(v)) return '—';
+  return v >= 5 || Number.isInteger(v) ? fU(Math.round(v), 0) : fU(v, 1);
+}
+
+function buildMobAiMacroLine() {
+  const regs = (LIVE && LIVE.reguas) || [];
+  const rById = Object.fromEntries(regs.filter(r => ['juro', 'fed', 'pce', 'sox', 'vix'].includes(r.id)).map(r => [r.id, r]));
+  const ag = (RAW_FEED && RAW_FEED.agendaMacro) || {};
+  const agMap = Object.fromEntries(((ag.itens || []).filter(Boolean)).map(i => [i.id, i]));
+  const parts = [];
+  if (rById.juro && rById.juro.valor && rById.juro.valor !== '—') parts.push(`Juro 10a EUA em ${sanitizeMobAiText(rById.juro.valor, 40)}`);
+  const fedIt = agMap.fed || {};
+  if (fedIt.taxa) {
+    let ft = `Fed em ${sanitizeMobAiText(fedIt.taxa, 32)}`;
+    if (fedIt.proxima_reuniao) ft += ` (próxima reunião FOMC em ${fmtData(fedIt.proxima_reuniao)})`;
+    parts.push(ft);
+  }
+  const pceReg = rById.pce || {};
+  const pceIt = agMap.pce_nucleo || {};
+  if (pceReg.valor && pceReg.valor !== 'atualizar' && pceReg.valor !== '—') {
+    let pt = `PCE núcleo em ${sanitizeMobAiText(pceReg.valor, 20)} (12m)`;
+    if (pceIt.proxima_divulgacao) pt += `, próxima divulgação BEA em ${fmtData(pceIt.proxima_divulgacao)}`;
+    parts.push(pt);
+  }
+  if (rById.vix && rById.vix.valor && rById.vix.valor !== '—') parts.push(`VIX em ${sanitizeMobAiText(rById.vix.valor, 16)}`);
+  if (rById.sox && rById.sox.valor && rById.sox.valor !== '—') parts.push(`SOX ${sanitizeMobAiText(rById.sox.valor, 20)} vs. máx. 52s`);
+  return parts.length ? parts.join(' · ') + '.' : 'Dados macroeconômicos públicos dos EUA.';
+}
+
+function buildMobAiCardDossier(tk) {
+  if (!LIVE) return null;
+  const tkUp = String(tk || '').trim().toUpperCase();
+  if (!tkUp) return null;
+  const dtBase = fmtData((RAW_FEED && RAW_FEED.cutoffDate) || new Date().toISOString().slice(0, 10));
+
+  const etfHit = (LIVE.etfsEntorno || []).find(e => e.tk === tkUp);
+  if (etfHit) {
+    const t = etfHit.tecnico || {};
+    const bk = etfHit.breakdown || {};
+    const estCnt = bk.estagios || {};
+    const etfFaseMap = { ESTAGIO_1: 'Lateral Pós-Queda', ESTAGIO_2: 'Tendência de Alta', ESTAGIO_3: 'Lateral Pós-Alta', ESTAGIO_4: 'Tendência de Queda' };
+    const stTxt = t.estagio ? (etfFaseMap[t.estagio] || t.estagio) + (ok(t.semanasEstagio) ? ` (${t.semanasEstagio} sem.)` : '') : 'Em observação';
+    const bCfg = MOB_AI_ETF_BASKET_MAP[etfHit.tk] || { layers: [], tks: [] };
+    const cestaWl = (LIVE.wl || []).filter(w =>
+      bCfg.layers.includes('all') || bCfg.layers.includes(w.layer) || bCfg.tks.includes(w.tk)
+    );
+    const antList = cestaWl
+      .map(w => {
+        const estLbl = labelSinalMob(w.vereditoOperacional || w.veredito);
+        const pR = roundMobAiRulerUsd(w.valorPiso), jR = roundMobAiRulerUsd(w.valorJusto), tR = roundMobAiRulerUsd(w.valorTeto);
+        const asR = calcMobAiRoundedAsym(w.preco, pR, jR, tR);
+        const pjR = (ok(w.preco) && ok(jR) && jR > 0) ? Number((w.preco / jR).toFixed(2)) : null;
+        return { tk: w.tk, estLbl, assimetria: asR, pvJR: pjR, scoreQualidade: w.scoreQualidade };
+      })
+      .filter(x => ['Descontada · Em Alta', 'Reagindo no Suporte', 'Descontada · Lateral'].includes(x.estLbl))
+      .sort((a, b) => ((b.assimetria || 0) - (a.assimetria || 0)) || String(a.tk).localeCompare(String(b.tk)))
+      .slice(0, 12);
+    const lidList = (bk.lideres20d || []).slice(0, 5);
+    const lines = [
+      `# Dossiê Setorial Catalan — ${etfHit.tk} (${sanitizeMobAiText(etfHit.nome || etfHit.rotulo, 90)})`,
+      `*Data-base: ${dtBase} · Leitura factual e descritiva (zero dados pessoais · Publisher's Exclusion)*`,
+      '',
+      '## 1. Posição & Maré Setorial',
+      `- **Índice / Escopo:** ${sanitizeMobAiText(etfHit.rotulo, 60)} — ${sanitizeMobAiText(etfHit.escopo || '', 120)}`,
+      `- **Estado da Maré Setorial:** **${labelSinalMob(etfHit.vereditoMare)}** — ${sanitizeMobAiText(limparLinguagemMob(etfHit.fraseMare || ''), 240)}`,
+      `- **Cotação & Variações:** ${fU(etfHit.preco, 2)} (Dia: ${fP(etfHit.dday)} · 20d: ${fP(etfHit.ret20d)} · Ano: ${fP(etfHit.ytd)} · Máx. 52s: ${fP(etfHit.dd52)})`,
+      `- **Fase de Tendência Semanal:** ${stTxt}`,
+      `- **Médias & Proteção Móvel:** Média 50d ${ok(t.sma50)?fU(t.sma50,2)+' ('+fP(t.vsSma50Pct)+')':'—'} · Média 200d ${ok(t.sma200)?fU(t.sma200,2)+' ('+fP(t.vsSma200Pct)+')':'—'} · Proteção móvel ${ok(t.chandelierStop)?fU(t.chandelierStop,2)+' ('+fP(etfHit.distTravaPct,1)+')':'—'}`,
+      `- **Ambiente Macro:** ${buildMobAiMacroLine()}`,
+      '',
+      `## 2. Raio-X Interno das ${bk.nPapeis || 0} Empresas Mapeadas neste Setor`,
+      `- **Amplitude Interna:** ${bk.acimaMm50Pct ?? 0}% acima da Média 50d · ${bk.acimaMm200Pct ?? 0}% acima da Média 200d`,
+      `- **Distribuição de Tendência:** Alta: ${estCnt.e2||0} · Lateral Pós-Queda: ${estCnt.e1||0} · Lateral Pós-Alta: ${estCnt.e3||0} · Queda: ${estCnt.e4||0}`,
+      `- **Líderes de Força em 20 dias:** ${lidList.length ? lidList.map(l => `${l.tk} (${fP(l.rs20d)})`).join(', ') : '—'}`,
+      '',
+      '## 3. Empresas Descontadas neste Setor'
+    ];
+    if (antList.length) {
+      for (const a of antList) {
+        const pjTxt = ok(a.pvJR) ? ` · P/Justo ${fX(a.pvJR)}` : '';
+        const qTxt = ok(a.scoreQualidade) ? ` · Qualidade ${Math.round(a.scoreQualidade)}/100` : '';
+        lines.push(`- **${a.tk}** — ${a.estLbl}${pjTxt} · Assimetria ${ok(a.assimetria)?fX(a.assimetria):'—'}${qTxt}`);
+      }
+    } else {
+      lines.push('- Nenhuma ação deste setor negocia abaixo do Valor Justo com saúde contábil aprovada hoje.');
+    }
+    return lines.join('\n');
+  }
+
+  // Exclusivamente ativos das 97 empresas curadas (ignora posições pessoais não mapeadas)
+  const w = (LIVE.wl || []).find(x => x.tk === tkUp);
+  if (!w) return null;
+
+  const lv = mrxResolveLevels(tkUp);
+  const t1w = w.tecnicoSemanal || {};
+  const stTat = w.sinaisTaticos || {};
+  const f33 = w.ficha33 || null;
+  const vh = w.valHist || {};
+  const sent = w.sentinela || {};
+  const tr = w.travaTrimestral || {};
+  const pil = w.pilaresQualidade || {};
+  const px = w.preco;
+  const isVetoSolv = w.portaoSolvencia === 'VETO_SOLVENCIA';
+  const isQuar = Boolean(w.quarentenaSec);
+  const isOpc = w.arquetipo === 'PRE_RECEITA_OPCAO';
+
+  const pisoR = (!isVetoSolv && !isQuar) ? roundMobAiRulerUsd(w.valorPiso) : null;
+  const justoR = (!isVetoSolv && !isQuar) ? roundMobAiRulerUsd(w.valorJusto) : null;
+  const tetoR = (!isVetoSolv && !isQuar) ? roundMobAiRulerUsd(w.valorTeto) : null;
+  const pvJR = (ok(px) && ok(justoR) && justoR > 0) ? Number((px / justoR).toFixed(2)) : null;
+  const ganhoR = (ok(px) && px > 0 && ok(tetoR)) ? Math.max(0, ((tetoR - px) / px) * 100) : null;
+  const riscoMinUsd = (ok(px) && ok(pisoR) && ok(justoR)) ? Math.max(0.15 * px, 0.25 * Math.max(0.01, justoR - pisoR)) : 0;
+  const riscoR = (ok(px) && px > 0 && ok(pisoR)) ? (Math.max(px - pisoR, riscoMinUsd) / px) * 100 : null;
+  const overTetoM = (ok(px) && ok(tetoR) && px > tetoR) || (ok(w.pSobreTeto) && w.pSobreTeto > 1.0);
+  const pTetoM = (ok(px) && ok(tetoR) && tetoR > 0) ? Number((px / tetoR).toFixed(2)) : w.pSobreTeto;
+  const assimRoundM = (!isVetoSolv && !isQuar && !isOpc && !overTetoM) ? calcMobAiRoundedAsym(px, pisoR, justoR, tetoR) : null;
+  const leituraImp = ok(w.dcfReversoPct) && ok(px)
+    ? `Ao preço atual (${fU(px, 2)}), a cotação exige crescimento anual implícito de ${fP(w.dcfReversoPct, 1)} pelos próximos 10 anos.`
+    : 'Avaliada por lastro patrimonial, liquidez e capacidade de solvência.';
+
+  const faseNum = t1w.faseNum || (w.tecnico && w.tecnico.estagioNum);
+  const faseNome = ({ 1: 'Lateral Pós-Queda', 2: 'Tendência de Alta', 3: 'Lateral Pós-Alta', 4: 'Tendência de Queda' })[faseNum] || 'Histórico Curto';
+  const semTxt = ok(t1w.semanasNaFase) && t1w.semanasNaFase > 0 ? ` (há ${t1w.semanasNaFase} sem.)` : '';
+  const anc = t1w.ancorasInstitucionais || {};
+  const c1w = t1w.candles1W || {};
+  const bEtf = t1w.benchEtf || 'SPY';
+  const mr = w.mareEtf;
+
+  const lines = [
+    `# Dossiê Analítico Catalan — ${tkUp} (${sanitizeMobAiText(w.nome || tkUp, 90)})`,
+    `*Data-base: ${dtBase} · Contabilidade reconciliada via SEC EDGAR (ASC 842, FCF Real pós-SBC, OCF limpo) · Zero dados pessoais · Caráter estritamente analítico (Publisher's Exclusion)*`,
+    '',
+    '## 1. Posição da Peça no Tabuleiro & Contexto',
+    `- **Estado Atual no Tabuleiro:** **${labelSinalMob(w.vereditoOperacional || w.veredito)}**`,
+    `- **Cadeia de Valor & Arquétipo:** ${MOB_LAYER_PT[w.layer] || w.layer || ''}${w.sub ? ` (${sanitizeMobAiText(w.sub, 80)})` : ''}${w.arquetipoLabel ? ` · Arquétipo: ${sanitizeMobAiText(w.arquetipoLabel, 60)}` : ''}`,
+    `- **Preço Atual & Variações:** **${fU(px, 2)}** (Dia: ${fP(w.dday)} · Ano: ${fP(w.ytd)})`
+  ];
+  if (mr && mr.rotulo) {
+    lines.push(`- **Entorno Setorial:** ${sanitizeMobAiText(mr.rotulo, 48)} em **${labelSinalMob(mr.vereditoMare)}**${ok(t1w.rsMansfield)?` · Força vs. ${bEtf}: ${fP(t1w.rsMansfield,1)}`:''}`);
+  }
+  lines.push(`- **Pano de Fundo Macro:** ${buildMobAiMacroLine()}`);
+
+  lines.push('', '## 2. Valuation, Régua Trimestral & Múltiplo Histórico (5 Anos)');
+  if (isVetoSolv || isQuar) {
+    lines.push(`- **Régua [Piso · Valor Justo · Teto]:** **Bloqueada (${isVetoSolv ? 'Solvência reprovada' : 'Em quarentena contábil SEC'})**`);
+  } else {
+    let assimTxt = '—';
+    if (isOpc) assimTxt = 'Pré-receita · Alto Risco';
+    else if (overTetoM) assimTxt = `Acima do Teto${ok(pTetoM) ? ` (${fX(pTetoM)})` : ''}`;
+    else if (ok(assimRoundM)) assimTxt = `${fX(assimRoundM)} (${assimRoundM >= 2.0 ? 'Barganha' : (assimRoundM >= 1.0 ? 'Atrativa' : 'Sem desconto')})`;
+    lines.push(
+      `- **Régua [Piso · Valor Justo · Teto] (arredondada, invariante ao preço):** **${fmtMobAiReguaVal(pisoR)} · ${fmtMobAiReguaVal(justoR)} · ${fmtMobAiReguaVal(tetoR)}**`,
+      `- **Preço ÷ Valor Justo:** ${ok(pvJR) ? `${fX(pvJR)} (${pvDescMob(pvJR)})` : '—'}`,
+      `- **Potencial até o Teto vs. Risco até o Piso:** ${ok(ganhoR) && ok(riscoR) ? `+${f1(ganhoR)}% · −${f1(riscoR)}%` : '—'}`,
+      `- **Assimetria (Ganho ÷ Risco):** **${assimTxt}**`
+    );
+  }
+  lines.push(`- **Expectativa Embutida no Preço (10 anos):** ${leituraImp}`);
+  lines.push(`- **Vigência Trimestral da Régua:** Ref. ${sanitizeMobAiText(tr.anchorQuarter || 'atual', 24)} · Juro 10a âncora ${ok(tr.anchorUs10y)?f1(tr.anchorUs10y)+'%':'—'}`);
+  if (vh && vh.metrica) {
+    lines.push(`- **Múltiplo Histórico (5 Anos — ${sanitizeMobAiText(vh.metrica, 40)}):** Atual ${ok(vh.atual)?f1(vh.atual)+'×':'—'} vs. Mediana 5a ${ok(vh.mediana5a)?f1(vh.mediana5a)+'×':'—'}`);
+  }
+
+  const qSc = w.scoreQualidade;
+  const qTr = ok(qSc) ? (qSc >= 75 ? 'Elite' : (qSc >= 60 ? 'Sólida' : 'Em Prova')) : '—';
+  lines.push(
+    '',
+    `## 3. Qualidade Estrutural do Negócio — ${ok(qSc) ? Math.round(qSc) + '/100' : '—'} (${qTr})`,
+    `- **5 Pilares Puros de Qualidade (0–100):** Rentabilidade **${ok(pil.rentabilidade)?Math.round(pil.rentabilidade):'—'}** · Crescimento **${ok(pil.crescimento)?Math.round(pil.crescimento):'—'}** · Solvência **${ok(pil.solvencia)?Math.round(pil.solvencia):'—'}** · Caixa & Eficiência **${ok(pil.caixaEficiencia)?Math.round(pil.caixaEficiencia):'—'}** · Alocação & Diluição **${ok(pil.acionario)?Math.round(pil.acionario):'—'}**`
+  );
+  if (f33 && (f33.indicadoresReis || []).length) {
+    lines.push('- **Indicadores-Chave:** ' + f33.indicadoresReis.map(kg => `${limparRotuloIndMob(kg.k)}: **${fmtMcIndMob(kg)}**`).join(' · '));
+  }
+
+  const prM = w.protecaoCarteira || null;
+  const prUsesPisoM = Boolean(prM && prM.tipo !== 'STOP_MOVEL' && String(prM.origem || '').includes('Piso Fundamental'));
+  const prNivelM = prM ? (prUsesPisoM && ok(pisoR) ? pisoR : prM.nivelUsd) : null;
+  const cSemRaw = limparLinguagemMob(c1w.resumoCandle1W || 'Equilíbrio');
+  lines.push(
+    '',
+    '## 4. Fase Gráfica Semanal, Suportes & Risco',
+    `- **Fase Semanal:** **${faseNome}**${semTxt}${w.fronteira1W ? ` · Testando **${w.fronteira1W === 'SUPORTE' ? 'Suporte' : 'Resistência'}**` : ''}`,
+    `- **Sinal Recente:** ${sanitizeMobAiText((!cSemRaw || cSemRaw === 'Neutro') ? 'Equilíbrio' : cSemRaw, 140)}`,
+    `- **Suporte Forte · Resistência:** **${ok(lv.supVal)?fU(lv.supVal,2):'Em formação'}** · **${ok(lv.resVal)?fU(lv.resVal,2):'Livre'}**`,
+    `- **Stop / Revisão:** ${prM && ok(prNivelM) ? `${prUsesPisoM ? fmtMobAiReguaVal(prNivelM) : fU(prNivelM,2)} (${prM.tipo === 'STOP_MOVEL' ? 'proteção móvel' : 'revisão de tese'})` : (ok(lv.protVal)?fU(lv.protVal,2):'—')}${ok(lv.protVal)?` · Trilha ATR: ${fU(lv.protVal,2)} (${anc.perdeuChandelierSemanal?'perdida':'ativa'})`:''}`,
+    `- **Teto Prudencial Sugerido:** ${ok(w.pesoMaxSugeridoPct) ? 'máx. ' + f1(w.pesoMaxSugeridoPct) + '%' : '—'}`
+  );
+  if (stTat.acionouProtecao2c && stTat.detalhe2c) {
+    lines.push(`- **Ponto de Atenção Tático:** ${sanitizeMobAiText(limparLinguagemMob(stTat.detalhe2c), 220)}`);
+  }
+
+  const solvStatus = isVetoSolv ? 'Reprovada' : (w.portaoSolvencia === 'ATENCAO' ? 'Atenção' : 'Aprovada');
+  lines.push('', `## 5. Saúde Financeira Reconciliada & Governança SEC — Solvência ${ok(w.notaSolvencia)?Math.round(w.notaSolvencia):'—'}/100 (${solvStatus})`);
+  if (w.motivoSolvencia) lines.push(`- **Síntese de Solvência:** ${sanitizeMobAiText(limparLinguagemMob(w.motivoSolvencia), 240)}`);
+  if (f33 && f33.solvenciaDecomposicao) {
+    const svM = f33.solvenciaDecomposicao;
+    lines.push(
+      `- **Caixa Estrito vs. Dívida Total (c/ Arrendamentos ASC 842):** Caixa ${fBi(svM.caixaEstrito)} · Dívida total ${fBi(svM.dividaTotalComArrendamentos)}`,
+      `- **Dívida Líquida & Alavancagem:** ${fBi(svM.dividaLiquidaCompleta)} · Dív. Líq. / EBITDA: **${fmtDlEbitdaMob(svM)}**`,
+      `- **Caixa Livre Real pós-SBC (12m):** **${fBi(svM.fcfPosSbcTtm)}** · Variação de ações (12m): ${ok(svM.variacaoAcoesDiluidasYoy)?fP(svM.variacaoAcoesDiluidasYoy*100,1):'—'}`
+    );
+    if (ok(svM.rpoBacklog) && svM.rpoBacklog > 0) lines.push(`- **Contratos Futuros (RPO):** **${fBi(svM.rpoBacklog)}**`);
+  }
+
+  const rfsM = w.redFlagsAtivos || [];
+  const notasSecM = w.notasInformativasSec || [];
+  if (rfsM.length || notasSecM.length) {
+    lines.push('- **Apontamentos de Governança Contábil SEC:**');
+    for (const rf of rfsM) {
+      const stRf = rf.severidade === 'QUARENTENA' ? 'Em Quarentena' : 'Monitorado · Teto prudencial 4%';
+      lines.push(`  - \`${sanitizeMobAiText(rf.codigo, 32)}\` (${stRf}): ${sanitizeMobAiText(limparLinguagemMob(rf.descricao || rf.titulo || ''), 210)}`);
+    }
+    for (const nf of notasSecM) {
+      lines.push(`  - \`${sanitizeMobAiText(nf.codigo, 32)}\` (Transição planejada s/ bloqueio): ${sanitizeMobAiText(limparLinguagemMob(nf.descricao || nf.titulo || ''), 210)}`);
+    }
+  } else {
+    lines.push('- **Verificações Contábeis & Governança SEC (RF1–RF6):** Todas as 6 famílias em ordem.');
+  }
+
+  const sFatos = sent.fatos || [], sCont = sent.contagio || [];
+  if (sFatos.length || sCont.length) {
+    lines.push('- **Comunicados Recentes na SEC (higienizados):**');
+    for (const sf of sFatos.slice(0, 5)) {
+      const ds = descreverProtocoloSecMob(sf);
+      const uOk = validateMobSecUrl(sf.url);
+      lines.push(`  - [${fmtData(sf.data)}] **${sanitizeMobAiText(ds.formLimpo, 40)} · ${sanitizeMobAiText(ds.categoriaPt, 56)}** (${sanitizeMobAiText(ds.criticidadePt, 24)}): ${sanitizeMobAiText(limparLinguagemMob(ds.explicacaoPt), 260)}${uOk ? ` ([SEC](${uOk}))` : ''}`);
+    }
+    for (const cg of sCont.slice(0, 2)) {
+      const ds = descreverProtocoloSecMob(cg);
+      lines.push(`  - [Reflexo da cadeia — ${sanitizeMobAiText(cg.origem, 12)} em ${fmtData(cg.data)}] **${sanitizeMobAiText(ds.categoriaPt, 56)}** (${sanitizeMobAiText(ds.criticidadePt, 24)}): ${sanitizeMobAiText(limparLinguagemMob(ds.explicacaoPt), 240)}`);
+    }
+  }
+
+  if (f33 && (f33.blocos8 || []).length) {
+    const blks = f33.blocos8;
+    const nInds = blks.reduce((a, b) => a + ((b.itens || []).length), 0);
+    lines.push('', `## 6. Todos os ${nInds} Indicadores Contábeis Auditados na SEC (${blks.length} Blocos)`);
+    for (const b of blks) {
+      const row = (b.itens || []).map(it => `${limparRotuloIndMob(it.k)}: **${fmtMcIndMob(it)}**`).join(' · ');
+      lines.push(`- **${sanitizeMobAiText(b.titulo, 48)}:** ${row}`);
+    }
+  }
+
+  lines.push(
+    '',
+    '## 7. Roteiro Analítico Sugerido para sua IA',
+    `- Avalie se o crescimento exigido pelo preço de **${tkUp}** é coerente com seu ROIC, geração real de caixa pós-SBC, backlog/ciclo setorial e balanço auditado.`,
+    '- Destaque as principais assimetrias positivas, os riscos e os gatilhos técnicos/fundamentais a acompanhar no próximo resultado.'
+  );
+  return lines.join('\n');
+}
+
+function buildMobAiMatrixDossier() {
+  if (!LIVE) return null;
+  const wlAll = LIVE.wl || [];
+  const wlByTk = Object.fromEntries(wlAll.map(w => [w.tk, w]));
+  // Blindagem absoluta: ignora filtro pessoal 'tenho' ("Carteira") ao exportar o tabuleiro público!
+  const pubFilter = (mobQuadFilter && mobQuadFilter !== 'all' && mobQuadFilter !== 'tenho') ? mobQuadFilter : 'all';
+  let qBase = (LIVE.quadrante || []).map(p => {
+    const cp = Object.assign({}, p);
+    delete cp.tenho;
+    delete cp.tenhoPeso;
+    delete cp.vereditoPosicao;
+    return cp;
+  });
+  if (pubFilter !== 'all') qBase = qBase.filter(p => p.layer === pubFilter);
+
+  const zDim = mobMcAxes.z;
+  const zCats = MOB_MC_Z_CATS[zDim] || [];
+  const actM = mobMcZActive[zDim];
+  const hasFoc = Boolean(mobMcFocus.x || mobMcFocus.y);
+  const qVis = qBase.filter(p => {
+    if (p.painelLateral) {
+      if (!mobMcShowVeto) return false;
+      if (mobMcOnlyPiso || mobMcFrontFilter) return false;
+      if (mobMcAxes.z === 'qual') return true;
+      return mobMcZActive[mobMcAxes.z].has(mobMcDimBandOf(p, mobMcAxes.z));
+    }
+    if (mobMcOnlyPiso && !p.temDefesaPiso1W) return false;
+    if (mobMcFrontFilter && p.fronteira1W !== mobMcFrontFilter) return false;
+    return mobMcZActive[mobMcAxes.z].has(mobMcBucketOf(p, mobMcAxes.z));
+  }).filter(mobMcFocusMatches);
+
+  const rankEst = Object.fromEntries(MOB_ORDEM_ESTADOS_IA.map((e, i) => [e, i]));
+  const asymOfMobWl = w => {
+    const isBl = w.portaoSolvencia === 'VETO_SOLVENCIA' || Boolean(w.quarentenaSec);
+    if (isBl || w.arquetipo === 'PRE_RECEITA_OPCAO') return -1;
+    const pR = roundMobAiRulerUsd(w.valorPiso), jR = roundMobAiRulerUsd(w.valorJusto), tR = roundMobAiRulerUsd(w.valorTeto);
+    if ((ok(w.preco) && ok(tR) && w.preco > tR) || (ok(w.pSobreTeto) && w.pSobreTeto > 1)) return -1;
+    const ar = calcMobAiRoundedAsym(w.preco, pR, jR, tR);
+    return ok(ar) ? ar : -1;
+  };
+  const qSorted = qVis.slice().sort((a, b) => {
+    const wa = wlByTk[a.tk] || a, wb = wlByTk[b.tk] || b;
+    const ea = labelSinalMob(wa.vereditoOperacional || a.vereditoOperacional);
+    const eb = labelSinalMob(wb.vereditoOperacional || b.vereditoOperacional);
+    const ba = a.painelLateral ? 1 : 0, bb = b.painelLateral ? 1 : 0;
+    if (ba !== bb) return ba - bb;
+    const ra = rankEst[ea] ?? 9, rb = rankEst[eb] ?? 9;
+    if (ra !== rb) return ra - rb;
+    const aa = asymOfMobWl(wa), ab = asymOfMobWl(wb);
+    if (ab !== aa) return ab - aa;
+    return ((wb.scoreQualidade || 0) - (wa.scoreQualidade || 0)) || String(a.tk).localeCompare(String(b.tk));
+  });
+
+  const recParts = [];
+  if (pubFilter !== 'all') recParts.push(`Setor: ${MOB_LAYER_PT[pubFilter] || pubFilter}`);
+  if (actM.size < zCats.length) recParts.push(`Corte ${MOB_MC_DIM_LBL[zDim]}`);
+  if (mobMcOnlyPiso) recParts.push('Reagindo no Suporte');
+  if (mobMcFrontFilter) recParts.push(`Fronteira: ${mobMcFrontFilter === 'SUPORTE' ? 'Suporte' : 'Resistência'}`);
+  if (!mobMcShowVeto) recParts.push('Excluindo bloqueadas');
+  if (hasFoc) recParts.push('Foco ativo');
+  const recTxt = recParts.length ? recParts.join(' · ') : `Tabuleiro Completo (${wlAll.length} empresas)`;
+  const dtBase = fmtData((RAW_FEED && RAW_FEED.cutoffDate) || new Date().toISOString().slice(0, 10));
+
+  const contEst = {};
+  for (const est of MOB_ORDEM_ESTADOS_IA) contEst[est] = 0;
+  for (const w of wlAll) {
+    const el = labelSinalMob(w.vereditoOperacional || w.veredito);
+    if (contEst[el] != null) contEst[el]++;
+  }
+
+  const lines = [
+    `# Tabuleiro Catalan — Panorama Analítico (${recTxt})`,
+    `*Data-base: ${dtBase} · 97 empresas curadas sob contabilidade SEC reconciliada (ASC 842, FCF Real pós-SBC, OCF limpo) · Zero dados pessoais · Caráter estritamente analítico*`,
+    '',
+    '## 1. Ambiente Macroeconômico & Maré dos 8 ETFs Setoriais',
+    `- **Macro EUA:** ${buildMobAiMacroLine()}`,
+    '',
+    '| ETF | Segmento | Preço | Dia | 20d | Ano | Maré Setorial | % Acima MM50 / MM200 |',
+    '|---|---|---:|---:|---:|---:|---|---|'
+  ];
+  for (const e of (LIVE.etfsEntorno || [])) {
+    const bk = e.breakdown || {};
+    lines.push(`| **${escMobMdCell(e.tk)}** | ${escMobMdCell(sanitizeMobAiText(e.ref, 28))} | ${fU(e.preco, 2)} | ${fP(e.dday, 1)} | ${fP(e.ret20d, 1)} | ${fP(e.ytd, 1)} | **${escMobMdCell(labelSinalMob(e.vereditoMare))}** | ${bk.acimaMm50Pct ?? 0}% / ${bk.acimaMm200Pct ?? 0}% |`);
+  }
+
+  lines.push(
+    '',
+    `## 2. Distribuição Geral das ${wlAll.length} Peças no Tabuleiro`,
+    '- ' + MOB_ORDEM_ESTADOS_IA.filter(est => contEst[est] > 0).map(est => `**${est}**: ${contEst[est]}`).join(' · ')
+  );
+
+  const mudM = (LIVE && LIVE.mudancas) || (RAW_FEED && RAW_FEED.mudancas) || {};
+  const tr1M = ((mudM.ultimaSessao || {}).trocas || []).slice().sort((a, b) => (a.tipo === 'upgrade' ? 0 : 1) - (b.tipo === 'upgrade' ? 0 : 1) || String(a.tk).localeCompare(String(b.tk)));
+  const tr14M = ((mudM.janela14d || {}).trocas || []).slice().sort((a, b) => (a.tipo === 'upgrade' ? 0 : 1) - (b.tipo === 'upgrade' ? 0 : 1) || String(a.tk).localeCompare(String(b.tk)));
+  let secNumEmpM = 3;
+  if (tr1M.length || tr14M.length) {
+    lines.push('', '## 3. Mudanças Recentes de Estado no Tabuleiro (ΔSinal)');
+    if (tr1M.length) lines.push(`- **Última sessão (vs. ${fmtData((mudM.ultimaSessao || {}).dataBase)}):** ` + tr1M.slice(0, 12).map(t => `**${t.tk}**: ${labelSinalMob(t.antes)} → **${labelSinalMob(t.depois)}**`).join('; '));
+    if (tr14M.length) lines.push(`- **Últimos 14 dias (vs. ${fmtData((mudM.janela14d || {}).dataBase)}):** ` + tr14M.slice(0, 15).map(t => `**${t.tk}**: ${labelSinalMob(t.antes)} → **${labelSinalMob(t.depois)}**`).join('; '));
+    secNumEmpM = 4;
+  }
+
+  lines.push(
+    '',
+    `## ${secNumEmpM}. Empresas no Recorte (${qSorted.length} de ${wlAll.length})`,
+    '| Ticker | Empresa | Setor | Preço | Régua [P · J · T] | P/Justo | Assim. | Qual. | Solv. | Fase Semanal | Sup. / Res. | Estado no Tabuleiro |',
+    '|---|---|---|---:|---|---:|---:|---:|---:|---|---|---|'
+  );
+  for (const p of qSorted) {
+    const w = wlByTk[p.tk] || p;
+    const isBloq = w.portaoSolvencia === 'VETO_SOLVENCIA' || Boolean(w.quarentenaSec);
+    const pisoR = !isBloq ? roundMobAiRulerUsd(w.valorPiso) : null;
+    const justoR = !isBloq ? roundMobAiRulerUsd(w.valorJusto) : null;
+    const tetoR = !isBloq ? roundMobAiRulerUsd(w.valorTeto) : null;
+    const regTxt = isBloq
+      ? `Bloqueada (${w.portaoSolvencia === 'VETO_SOLVENCIA' ? 'Solvência' : 'Contábil'})`
+      : `${fmtMobAiReguaVal(pisoR)} · ${fmtMobAiReguaVal(justoR)} · ${fmtMobAiReguaVal(tetoR)}`;
+    const pjTxt = (!isBloq && ok(w.preco) && ok(justoR) && justoR > 0) ? fX(w.preco / justoR) : '—';
+    const overTM = (ok(w.preco) && ok(tetoR) && w.preco > tetoR) || (ok(w.pSobreTeto) && w.pSobreTeto > 1.0);
+    const asM = (!isBloq && w.arquetipo !== 'PRE_RECEITA_OPCAO' && !overTM) ? calcMobAiRoundedAsym(w.preco, pisoR, justoR, tetoR) : null;
+    const assimTxt = isBloq ? 'Bloq.' : (w.arquetipo === 'PRE_RECEITA_OPCAO' ? 'Alto Risco' : (overTM ? '> Teto' : (ok(asM) ? fX(asM) : '—')));
+    const t1 = w.tecnicoSemanal || {};
+    let fLbl = ({ 1: 'Lateral Pós-Queda', 2: 'Em Alta', 3: 'Lateral Pós-Alta', 4: 'Em Queda' })[t1.faseNum] || 'Hist. Curto';
+    if (w.fronteira1W === 'SUPORTE') fLbl += ' (Sup.)';
+    else if (w.fronteira1W === 'RESISTENCIA') fLbl += ' (Res.)';
+    const supU = ok(w.suporte1WUsd) ? w.suporte1WUsd : w.proximoSuporteUsd;
+    const resU = ok(w.resistencia1WUsd) ? w.resistencia1WUsd : w.tetoTecnicoUsd;
+    lines.push(`| **${escMobMdCell(w.tk)}** | ${escMobMdCell(sanitizeMobAiText(w.nome || w.tk, 22))} | ${escMobMdCell(MOB_LAYER_PT[w.layer] || w.layer || '—')} | ${fU(w.preco, 2)} | ${regTxt} | ${pjTxt} | ${assimTxt} | ${ok(w.scoreQualidade)?Math.round(w.scoreQualidade):'—'} | ${ok(w.notaSolvencia)?Math.round(w.notaSolvencia):'—'} | ${escMobMdCell(fLbl)} | ${ok(supU)?fmtMobAiReguaVal(supU):'—'} / ${ok(resU)?fmtMobAiReguaVal(resU):'—'} | **${escMobMdCell(labelSinalMob(w.vereditoOperacional || w.veredito))}** |`);
+  }
+
+  lines.push(
+    '',
+    `## ${secNumEmpM + 1}. Roteiro Analítico Sugerido para sua IA`,
+    '- Cruze a maré dos 8 ETFs setoriais com as empresas em **Descontada · Em Alta** e **Reagindo no Suporte** para mapear onde qualidade contábil, assimetria e tendência semanal convergem.'
+  );
+  return lines.join('\n');
+}
+
+function mobFallbackCopy(text) {
+  try {
+    if (!document || !document.body || typeof document.execCommand !== 'function') return false;
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    if (typeof ta.select === 'function') ta.select();
+    const okC = Boolean(document.execCommand('copy'));
+    if (typeof document.body.removeChild === 'function') document.body.removeChild(ta);
+    return okC;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function copyMobAiDossier(text, title, btnEl) {
+  if (!text) return false;
+  mobLastAiDossier = { title: title || 'Dossiê Catalan', text };
+  let copied = false;
+  if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch (_) {
+      copied = mobFallbackCopy(text);
+    }
+  } else {
+    copied = mobFallbackCopy(text);
+  }
+  if (btnEl) {
+    const orig = btnEl.dataset.origAiLbl || btnEl.textContent;
+    btnEl.dataset.origAiLbl = orig;
+    btnEl.classList.add('copied');
+    btnEl.textContent = '✓ Copiado p/ IA';
+    setTimeout(() => { btnEl.classList.remove('copied'); btnEl.textContent = orig; }, 2200);
+  }
+  if (copied) {
+    const tEl = document.getElementById('mob-ai-toast');
+    if (tEl) {
+      tEl.innerHTML = `<span>✦ ${esc(title || 'Dossiê')} copiado (sem dados pessoais)</span><button type="button" class="mai-tbtn" data-mai-view="1">Ver texto</button>`;
+      tEl.hidden = false;
+      if (mobAiToastTmr) clearTimeout(mobAiToastTmr);
+      mobAiToastTmr = setTimeout(() => { tEl.hidden = true; }, 4200);
+    }
+  } else {
+    openMobAiModal();
+  }
+  return copied;
+}
+
+function openMobAiModal() {
+  const bg = document.getElementById('mob-ai-modal');
+  if (!bg || !mobLastAiDossier.text) return;
+  bg.innerHTML = `<div class="mai-modal-box" role="dialog" aria-label="Dossiê para sua IA">
+    <div style="background:#fff;padding:10px 12px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <b style="font:700 13px Georgia,serif;color:var(--navy)">✦ ${esc(mobLastAiDossier.title)}</b>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="btn-ai-m" data-mai-copy="1">Copiar</button>
+        <button type="button" class="fbtn" data-mai-close="1">✕</button>
+      </div>
+    </div>
+    <div style="padding:10px 12px 12px;display:flex;flex-direction:column;flex:1;overflow:hidden">
+      <textarea id="mai-modal-ta" class="mai-modal-ta" readonly></textarea>
+    </div>
+  </div>`;
+  const ta = document.getElementById('mai-modal-ta');
+  if (ta) ta.value = mobLastAiDossier.text;
+  bg.hidden = false;
+}
+
+function closeMobAiModal() {
+  const bg = document.getElementById('mob-ai-modal');
+  if (!bg) return;
+  bg.hidden = true;
+  bg.innerHTML = '';
+}
+
 function syncMobSheet(opts) {
   const bg = document.getElementById('mob-sheet-bg');
   if (!bg) return;
@@ -4049,6 +4659,7 @@ function syncMobSheet(opts) {
             ${layerLbl ? `<span class="msheet-pill">${esc(layerLbl)}</span>` : ''}
             ${arqLbl ? `<span class="msheet-pill">${esc(arqLbl)}</span>` : ''}
             ${posObj && ok(posObj.peso) ? `<span class="msheet-pill own">Na carteira · ${f1(posObj.peso)}%</span>` : ''}
+            ${(isEtf || (LIVE && (LIVE.wl || []).some(w => w.tk === tk))) ? `<button type="button" class="msheet-ai-btn" data-mob-ai-card="${esc(tk)}">✦ Levar para minha IA</button>` : ''}
           </div>
         </div>
         <div class="msheet-nav">
@@ -5102,7 +5713,8 @@ function renderApp() {
   h += `<div class="card">
     <div class="quad-m-hd">
       <b style="font:700 13px Georgia,serif;color:var(--navy);display:inline-flex;align-items:center;gap:3px">${mqTitle}${infoMobBtn('matrix_catalan')}</b>
-      <div style="display:flex;gap:5px;align-items:center">
+      <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="btn-ai-m" data-mob-ai-matrix="1">✦ Levar para minha IA</button>${infoMobBtn('ponte_ia')}
         <select id="mob-quad-sel"><option value="all"${mobQuadFilter==='all'?' selected':''}>Todos (${(d.quadrante||[]).length})</option><option value="tenho"${mobQuadFilter==='tenho'?' selected':''}>Carteira</option>${qOpts}</select>
         <button class="fbtn" id="btn-quad-tog">${mobQuadOpen ? '▴' : '▾'}</button>
       </div>
@@ -5456,6 +6068,8 @@ async function atualizarAoVivo() {
 }
 
 document.getElementById('root').addEventListener('click', async e => {
+  const aiMatM = e.target.closest('[data-mob-ai-matrix]');
+  if (aiMatM) { e.stopPropagation(); const md = buildMobAiMatrixDossier(); return copyMobAiDossier(md, 'Tabuleiro Catalan', aiMatM); }
   const mdt = e.target.closest('[data-mdet-tab]');
   if (mdt) { mobDetTabActive = mdt.dataset.mdetTab; mobDetTabByTk[mdt.dataset.mdetTk] = mobDetTabActive; return renderApp(); }
   const mrng = e.target.closest('[data-mrx-rng]');
@@ -5545,7 +6159,19 @@ document.getElementById('root').addEventListener('click', async e => {
 
 const mobSheetBgEl = document.getElementById('mob-sheet-bg');
 if (mobSheetBgEl) {
-  mobSheetBgEl.addEventListener('click', e => {
+  mobSheetBgEl.addEventListener('click', async e => {
+    const aiCardM = e.target.closest('[data-mob-ai-card]');
+    if (aiCardM) {
+      e.stopPropagation();
+      const tkC = aiCardM.dataset.mobAiCard;
+      if (!MC33_DOC) {
+        ensureMobileMc33();
+        if (MC33_PEND) { try { await MC33_PEND; } catch (_) {} }
+      }
+      const md = buildMobAiCardDossier(tkC);
+      copyMobAiDossier(md, 'Dossiê ' + tkC, aiCardM);
+      return;
+    }
     if (e.target === mobSheetBgEl || e.target.closest('[data-msheet-close]')) {
       closeMobSheet();
       return renderApp();
@@ -5619,6 +6245,21 @@ document.addEventListener('click', e => {
   }
 }, true);
 
+const mobAiToastEl = document.getElementById('mob-ai-toast');
+if (mobAiToastEl) {
+  mobAiToastEl.addEventListener('click', e => {
+    if (e.target.closest('[data-mai-view]')) { mobAiToastEl.hidden = true; openMobAiModal(); }
+  });
+}
+const mobAiModalEl = document.getElementById('mob-ai-modal');
+if (mobAiModalEl) {
+  mobAiModalEl.addEventListener('click', e => {
+    if (e.target === mobAiModalEl || e.target.closest('[data-mai-close]')) { closeMobAiModal(); return; }
+    const cpB = e.target.closest('[data-mai-copy]');
+    if (cpB && mobLastAiDossier.text) copyMobAiDossier(mobLastAiDossier.text, mobLastAiDossier.title, cpB);
+  });
+}
+
 document.addEventListener('keydown', e => {
   const ib = e.target && e.target.closest ? e.target.closest('[data-info]') : null;
   if (ib && (e.key === 'Enter' || e.key === ' ')) {
@@ -5630,6 +6271,8 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.key === 'Escape') {
+    const aiM = document.getElementById('mob-ai-modal');
+    if (aiM && !aiM.hidden) { closeMobAiModal(); return; }
     const pop = document.getElementById('mob-info-pop');
     if (pop && !pop.hidden) { hideMobInfoPop(); return; }
     if (mobGlossOpen) { closeMobGloss(); return; }
@@ -5717,7 +6360,7 @@ function renderLock(errMsg) {
   try {
     // Remover eventuais chaves antigas exportáveis de localStorage
     try { localStorage.removeItem(KEY_NS); } catch (_) {}
-    const r = await fetch('./carbon_feed.enc.json?v=03f1c5ad36', { cache: 'no-store' });
+    const r = await fetch('./carbon_feed.enc.json?v=e3ef84e1c0', { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     ENC = await r.json();
     const savedKey = await loadCryptoKey(ENC.sal);
