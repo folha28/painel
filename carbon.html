@@ -397,7 +397,7 @@ table.perf-tb-m th{background:#F4F7FC;color:var(--navy);font-weight:700}
 <div id="mob-ai-modal" class="mai-modal-bg" hidden></div>
 <script src="./carbon_engine.js?v=160de63fc3"></script>
 <script src="./carbon_technical.js?v=a0d6bb7758"></script>
-<script src="./carbon_multicriterio.js?v=4927d8b9a2"></script>
+<script src="./carbon_multicriterio.js?v=a0a572e172"></script>
 <script src="./carbon_candles_1w.js?v=c12b637072"></script>
 <script src="./chart.umd.js?v=b7929ad4d5"></script>
 <script>
@@ -606,9 +606,9 @@ const MOB_GLOSSARIO = [
     id: 'stop_revisao',
     cat: 'Tendência & Risco',
     termo: 'Stop / Revisão',
-    curto: 'Nível objetivo em dólar para disciplina de risco. Opera como Proteção móvel (preservando ganhos em tendência de alta) ou Revisão de tese (nível onde a perda de suporte pede reavaliar os fundamentos).',
-    uso: 'Quando o suporte semanal está acima da trilha ATR do gráfico, o painel adota o suporte mais próximo e mostra ambos os valores sem ambiguidade.',
-    busca: 'stop revisao tese protecao nivel dolar perda suporte'
+    curto: 'Nível objetivo em dólar para disciplina de risco das posições em carteira, ancorado na compra ativa, no balanço trimestral ou na última revisão de tese. Opera como Stop móvel (catraca que sobe com a alta e nunca recua) ou Piso de revisão (chão fixo que não foge para baixo quando a cotação cai).',
+    uso: 'Oscilações abaixo da âncora entre segunda e quinta exibem alerta âmbar ("Testando · aguarda sexta"), salvo queda extrema. Confirmado o fechamento semanal abaixo do nível, trava em "ROMPEU" até que a revisão de tese seja registrada.',
+    busca: 'stop revisao tese protecao nivel dolar perda suporte rompeu aguarda sexta ancora'
   },
   {
     id: 'teto_peso',
@@ -1325,7 +1325,7 @@ function ensureMobileMc33() {
   if (MC33_DOC || MC33_PEND || !AES_KEY) return;
   MC33_PEND = (async () => {
     try {
-      const r = await fetch('./carbon_mc33.enc.json?v=6905e5b7af', { cache: 'no-store' });
+      const r = await fetch('./carbon_mc33.enc.json?v=8c72da45ed', { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       MC33_DOC = await tryDecryptEnvelope(env, AES_KEY);
@@ -1346,7 +1346,7 @@ function loadMobile5yShard(sIdx) {
   if (OHLCV_SHARDS_PEND[sIdx]) return OHLCV_SHARDS_PEND[sIdx];
   OHLCV_SHARDS_PEND[sIdx] = (async () => {
     try {
-      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=c6d5bac44f`, { cache: 'no-store' });
+      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=20118e8cde`, { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       const dec = await tryDecryptEnvelope(env, AES_KEY);
@@ -1444,7 +1444,9 @@ const SINAL_LBL_MAP_MOB = {
   'ALERTA FASE 3→4': 'Avaliar Redução · Queda',
   'ALERTA TRIM 1W': 'Avaliar Realização',
   'ESTOURO DE PESO': 'Reduzir Excesso',
-  'REVISAR · RED FLAG': 'Revisar · Alerta Contábil'
+  'REVISAR · RED FLAG': 'Revisar · Alerta Contábil',
+  'REVISAR TESE': 'Revisar Tese',
+  'PROTEGER LUCRO': 'Proteger Lucro'
 };
 function labelSinalMob(v) {
   if (!v) return '—';
@@ -1474,11 +1476,11 @@ function vrdBadge(v) {
   if (lbl === 'Manter · Em Alta') return `<span class="vrd hold2">${esc(lbl)}</span>`;
   if (lbl === 'Sem Desconto' || lbl === 'Manter · Lateral') return `<span class="vrd prec">${esc(lbl)}</span>`;
   if (lbl === 'Descontada · Em Queda') return `<span class="vrd form">${esc(lbl)}</span>`;
-  if (lbl === 'Avaliar Redução · Queda' || v === 'REDUZIR · FASE 3→4') return `<span class="vrd tc">${esc(lbl)}</span>`;
+  if (lbl === 'Avaliar Redução · Queda' || lbl === 'Proteger Lucro' || v === 'REDUZIR · FASE 3→4') return `<span class="vrd tc">${esc(lbl)}</span>`;
   if (lbl === 'Descontada · Em Alta' || lbl === 'Pode Aumentar' || lbl === 'Setor em Alta' || v === 'COMPRA · EST. 2' || v === 'COMPRA ASSIMÉTRICA' || v === 'ACUMULAR') return `<span class="vrd buy">${esc(lbl)}</span>`;
   if (lbl === 'Descontada · Lateral' || lbl === 'Segurar · Em Queda' || lbl === 'Setor Lateral' || v === 'ANTECÂMARA' || v === 'AGUARDAR PISO' || v === 'PAUSA SEC' || v === 'TESE REVISADA') return `<span class="vrd wait">${esc(lbl)}</span>`;
   if (lbl === 'Acima do Teto' || lbl === 'Subir Proteção' || lbl === 'Avaliar Realização' || lbl === 'Em Quarentena Contábil' || lbl === 'Manter · Setor Cheio' || lbl === 'Perdeu Força' || v === 'ESTICADA' || v === 'TRIM TÁTICO' || v === 'REALIZAR PARCIAL' || v === 'PROTEGER LUCRO (PARCIAL)' || v === 'PROTEGER LUCRO' || v === 'TRAVA ATR') return `<span class="vrd str">${esc(lbl)}</span>`;
-  if (lbl === 'Reprovada · Solvência' || lbl === 'Revisar · Dívida/Caixa' || lbl === 'Revisar · Alerta Contábil' || lbl === 'Reduzir Excesso' || lbl === 'Setor em Queda' || v === 'REVISAR · RED FLAG' || v === 'EVITAR' || v === 'ARMADILHA / EVITAR' || v === 'REVISAR TESE') return `<span class="vrd trp">${esc(lbl)}</span>`;
+  if (lbl === 'Reprovada · Solvência' || lbl === 'Revisar · Dívida/Caixa' || lbl === 'Revisar · Alerta Contábil' || lbl === 'Revisar Tese' || lbl === 'Reduzir Excesso' || lbl === 'Setor em Queda' || v === 'REVISAR · RED FLAG' || v === 'EVITAR' || v === 'ARMADILHA / EVITAR' || v === 'REVISAR TESE') return `<span class="vrd trp">${esc(lbl)}</span>`;
   if (lbl === 'Em Desenv. · Alto Risco' || v === 'ESPECULATIVA / OPÇÃO') return `<span class="vrd esp">${esc(lbl)}</span>`;
   if (lbl === 'Aposta Assimétrica') return `<span class="vrd qnt">${esc(lbl)}</span>`;
   return `<span class="vrd neu">${esc(lbl)}</span>`;
@@ -1921,10 +1923,28 @@ function recomputeAll() {
     }
     p.dmax = (ok(p.price) && ok(p.max52) && p.max52 > 0) ? Math.min(0, (p.price / p.max52 - 1) * 100) : null;
     p.resDias = daysBetweenISO(p.resData);
-    p.carbon = ev || null;
+    const tc = tcByTk[p.tk] || {};
+    const mpPos = isMcMode ? mcPackByTk[p.tk] : null;
+    if (!p.quantum && isMcMode && mpPos && p.ancoraProtecao && window.CarbonMultiCriterio && window.CarbonMultiCriterio.evaluateLiveAnchoredTriggerMC) {
+      const refDPos = (OHLCV_5Y_BY_TK[p.tk] && Array.isArray(OHLCV_5Y_BY_TK[p.tk].d) && OHLCV_5Y_BY_TK[p.tk].d.length)
+        ? OHLCV_5Y_BY_TK[p.tk].d
+        : (tc.d || []);
+      const qDtPos = (cq && ok(cq.last) && cq.last > 0)
+        ? resolveQuoteDt(cq, refDPos, todayIso)
+        : (p.ancoraProtecao.lastBarDt || (mpPos.tec1w && mpPos.tec1w.ultimaData) || todayIso);
+      p.protecaoPosicao = window.CarbonMultiCriterio.evaluateLiveAnchoredTriggerMC(
+        p.ancoraProtecao,
+        p.price,
+        mpPos.fEv,
+        mpPos.tec1w,
+        { evalDateIso: qDtPos, pregaoAberto: false }
+      );
+    } else {
+      p.protecaoPosicao = null;
+    }
+    p.carbon = ev ? (p.protecaoPosicao ? Object.assign({}, ev, { protecaoCarteira: p.protecaoPosicao }) : ev) : null;
     p.layerId = p.quantum ? 'quantum' : (ev ? ev.layer : 'fora');
 
-    const tc = tcByTk[p.tk] || {};
     p.tecnico = (isMcMode && ev && ev.tecnico) ? ev.tecnico : computeLiveTec(p.tk, ev);
     p.valHist = tc.vh || null;
     p.sentinela = sentMap[p.tk] || null;
@@ -1969,6 +1989,7 @@ function recomputeAll() {
         layerCor: layG.cor || 'v',
         layerPesoPct: layG.peso,
         layerLimAmarelo: Array.isArray(layG.lim) ? layG.lim[0] : null,
+        protecaoPosicao: p.protecaoPosicao || null,
       });
       p.vereditoPosicao = formatPosActionMob(actMc, mp.fEv, p.peso || 0, p.pesoLim[1] || 12);
       p.motivoPosicao = actMc.motivo;
@@ -2100,22 +2121,34 @@ function recomputeAll() {
       const trimResumo = [pvTxt, vtTxt].filter(Boolean).join(' ') + (trimGat ? ` · ${trimGat}` : '');
       if (vp === 'Revisar · Dívida/Caixa' || vp === 'Revisar · Alerta Contábil') {
         const rfmot = vp === 'Revisar · Dívida/Caixa' ? 'solvência reprovada' : 'alerta contábil crítico';
-        atencao.push({ tk: x.tk, c: 'r', t: `${vp}: ${rfmot}` });
+        atencao.push({ tk: x.tk, c: 'r', acao: vp, t: `${vp}: ${rfmot}` });
       } else if (estPeso) {
+        const prP = x.protecaoPosicao || {};
+        const brkExtra = (vp === 'Revisar Tese' || vp === 'Proteger Lucro') && ok(prP.nivelUsd)
+          ? ` · Rompeu $${Math.round(prP.nivelUsd)}`
+          : '';
         const extraM = vp === 'Avaliar Redução · Queda'
           ? ' · Virou para queda'
-          : (vp === 'Avaliar Realização' ? ` · ${trimResumo.trim()}` : '');
-        atencao.push({ tk: x.tk, c: 'r', t: `Reduzir Excesso: ${br(x.peso)}% > ${x.pesoLim[1]}%${extraM}` });
+          : (vp === 'Avaliar Realização' ? ` · ${trimResumo.trim()}` : brkExtra);
+        atencao.push({ tk: x.tk, c: 'r', acao: 'Reduzir Excesso', t: `Reduzir Excesso: ${br(x.peso)}% > ${x.pesoLim[1]}%${extraM}` });
+      } else if (vp === 'Revisar Tese' || vp === 'Proteger Lucro') {
+        const prP = x.protecaoPosicao || {};
+        const nvTxt = ok(prP.nivelUsd) ? `$${Math.round(prP.nivelUsd)}` : 'âncora';
+        const dpTxt = ok(prP.distPct) ? ` (${fP(prP.distPct, 1)})` : '';
+        const subB = vp === 'Proteger Lucro' ? `Rompeu stop ${nvTxt}${dpTxt} · proteger lucro` : `Rompeu piso ${nvTxt}${dpTxt} · revisar agora`;
+        atencao.push({ tk: x.tk, c: 'a', acao: vp, t: `${vp}: ${subB}` });
       } else if (vp === 'Avaliar Redução · Queda') {
         const semFM = t1M.semanasNaFase;
         const fTxtM = (t1M.faseNum === 4 && ok(semFM)) ? `Em queda (${Math.round(semFM)} sem.)` : 'Virou para queda';
-        atencao.push({ tk: x.tk, c: 'a', t: `Avaliar Redução · Queda: ${fTxtM} · avaliar peso/tese${c1Txt ? ' · ' + c1Txt : ''}` });
+        const prP = x.protecaoPosicao || {};
+        const brkM = (prP.estadoGatilho === 'ROMPEU' && ok(prP.nivelUsd)) ? ` · rompeu $${Math.round(prP.nivelUsd)}` : '';
+        atencao.push({ tk: x.tk, c: 'a', acao: vp, t: `Avaliar Redução · Queda: ${fTxtM} · avaliar peso/tese${brkM}${c1Txt ? ' · ' + c1Txt : ''}` });
       } else if (vp === 'Avaliar Realização') {
-        atencao.push({ tk: x.tk, c: 'a', t: `Avaliar Realização: ${trimResumo.trim()}` });
+        atencao.push({ tk: x.tk, c: 'a', acao: vp, t: `Avaliar Realização: ${trimResumo.trim()}` });
       } else if (vp === 'Pode Aumentar') {
         const supUM = cEv.suporte1WUsd || cEv.proximoSuporteUsd || cEv.valorPiso;
         const supTxtM = ok(supUM) ? ` em suporte $${Math.round(supUM)}` : '';
-        atencao.push({ tk: x.tk, c: 'v', t: `${vp}: ${pvTxt}${c1Txt ? ' · ' + c1Txt : ' · Em alta'}${supTxtM}` });
+        atencao.push({ tk: x.tk, c: 'v', acao: vp, t: `${vp}: ${pvTxt}${c1Txt ? ' · ' + c1Txt : ' · Em alta'}${supTxtM}` });
       }
       continue;
     }
@@ -2136,7 +2169,7 @@ function recomputeAll() {
   const qTot = qPesos.length ? qPesos.reduce((a, b) => a + b, 0) : null;
   const qCor = corLim(qTot, R.quantum);
   if (qCor !== 'v' && qTot != null) atencao.push({ tk: 'Cesta Quantum', c: qCor, t: `${br(qTot)}% da carteira (3%–4%)` });
-  atencao.sort((a, b) => ORDEM_COR.indexOf(a.c) - ORDEM_COR.indexOf(b.c));
+  atencao.sort((a, b) => (ORDEM_COR.indexOf(a.c) - ORDEM_COR.indexOf(b.c)) || (((a.acao === 'Revisar Tese' || a.acao === 'Proteger Lucro') ? 0 : 1) - ((b.acao === 'Revisar Tese' || b.acao === 'Proteger Lucro') ? 0 : 1)));
 
   let quadrante = [];
   let wl = [];
@@ -3834,17 +3867,28 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
     const mobResTxt = ok(lv.resVal)
       ? `${fU(lv.resVal, 2)}${ok(px) && px > 0 ? ' (' + fP(((lv.resVal / px) - 1) * 100, 1) + ')' : ''}`
       : 'Livre';
-    const prM = c.protecaoCarteira || null;
+    const posProtM = (posObj && posObj.protecaoPosicao) || null;
+    const prM = posProtM || c.protecaoCarteira || null;
     let mobStopRowsHtml = '';
     if (prM && ok(prM.nivelUsd)) {
       const isStopM = prM.tipo === 'STOP_MOVEL';
+      const prEstM = prM.estadoGatilho || 'INTACTO';
       const prDistM = ok(prM.distPct) ? prM.distPct : (ok(px) && px > 0 ? ((prM.nivelUsd / px) - 1) * 100 : null);
       const origM = String(prM.origem || '');
       const sameAtrM = ok(lv.protVal) && Math.abs(lv.protVal - prM.nivelUsd) <= 0.05;
-      const origLblM = isStopM
-        ? (origM.includes('Chandelier') ? 'proteção móvel · ATR' : (origM.includes('Suporte') ? 'proteção móvel · suporte' : 'proteção móvel · −8%'))
-        : (origM.includes('Piso') ? 'rev. tese · piso' : 'rev. tese · suporte');
-      mobStopRowsHtml = `<div class="kv"><span class="k">Stop / Revisão${infoMobBtn('stop_revisao')}</span><span class="v"><b>${fU(prM.nivelUsd, 2)}</b> (${ok(prDistM) ? fP(prDistM, 1) + ' · ' : ''}${esc(origLblM)})</span></div>`;
+      let origLblM = isStopM
+        ? (origM.includes('Chandelier') ? 'stop móvel · ATR' : (origM.includes('Suporte') ? 'stop móvel · suporte' : 'stop móvel · −8%'))
+        : (origM.includes('Piso') ? 'piso revisão · piso' : 'piso revisão · suporte');
+      if (posProtM && prM.dataAncora) origLblM += ` · anc. ${fmtData(prM.dataAncora)}`;
+      if (posProtM && prEstM === 'ROMPEU') {
+        const subBrkM = isStopM ? 'proteger lucro' : 'revisar agora';
+        const colBrkM = isStopM ? '#9A3412' : '#8E211E';
+        mobStopRowsHtml = `<div class="kv"><span class="k">Stop / Revisão${infoMobBtn('stop_revisao')}</span><span class="v" style="color:${colBrkM}"><b>ROMPEU ${fU(prM.nivelUsd, 2)}</b> (${ok(prDistM) ? fP(prDistM, 1) + ' · ' : ''}${subBrkM})</span></div>`;
+      } else if (posProtM && prEstM === 'TESTANDO') {
+        mobStopRowsHtml = `<div class="kv"><span class="k">Stop / Revisão${infoMobBtn('stop_revisao')}</span><span class="v" style="color:#92400E"><b>Testando ${fU(prM.nivelUsd, 2)}</b> (${ok(prDistM) ? fP(prDistM, 1) + ' · ' : ''}aguarda sexta)</span></div>`;
+      } else {
+        mobStopRowsHtml = `<div class="kv"><span class="k">Stop / Revisão${infoMobBtn('stop_revisao')}</span><span class="v"><b>${fU(prM.nivelUsd, 2)}</b> (${ok(prDistM) ? fP(prDistM, 1) + ' · ' : ''}${esc(origLblM)})</span></div>`;
+      }
       if (ok(lv.protVal) && !sameAtrM) {
         mobStopRowsHtml += `<div class="kv"><span class="k">Trilha ATR (gráfico)${infoMobBtn('trilha_atr')}</span><span class="v ${anc.perdeuChandelierSemanal ? 'neg-c' : ''}">${fU(lv.protVal, 2)}${anc.perdeuChandelierSemanal ? ' (perdida)' : ' (ativa)'}</span></div>`;
       }
@@ -5764,10 +5808,22 @@ function renderApp() {
   };
   const mobStopHTML = p => {
     const c = p.carbon || {};
-    const pr = c.protecaoCarteira;
-    if (!pr || !ok(pr.nivelUsd)) return ok(p.pisoRevisao) ? `Rev. tese <b>${fmtShortMobU(p.pisoRevisao)}</b>` : '';
-    const lbl = pr.tipo === 'STOP_MOVEL' ? 'Proteção' : 'Rev. tese';
-    const col = pr.tipo === 'STOP_MOVEL' ? 'var(--navy)' : '#1D528A';
+    const pr = p.protecaoPosicao || c.protecaoCarteira;
+    if (!pr || !ok(pr.nivelUsd)) return ok(p.pisoRevisao) ? `Piso revisão <b>${fmtShortMobU(p.pisoRevisao)}</b>` : '';
+    const isStop = pr.tipo === 'STOP_MOVEL';
+    const est = pr.estadoGatilho || 'INTACTO';
+    if (est === 'ROMPEU') {
+      const subR = isStop ? 'proteger lucro' : 'revisar agora';
+      const stBg = isStop
+        ? 'background:#FDEBD8;color:#9A3412;border:1px solid #E8A87C'
+        : 'background:#FCE8E7;color:#8E211E;border:1px solid #E7AEAC';
+      return `<span style="display:inline-block;${stBg};border-radius:3px;padding:1px 5px;font-weight:700">ROMPEU ${fmtShortMobU(pr.nivelUsd)}${ok(pr.distPct)?` (${fP(pr.distPct,1)} · ${subR})`:` · ${subR}`}</span>`;
+    }
+    if (est === 'TESTANDO') {
+      return `<span style="display:inline-block;background:#FFF3DC;color:#875308;border:1px solid #EBC783;border-radius:3px;padding:1px 5px;font-weight:700">Testando ${fmtShortMobU(pr.nivelUsd)}${ok(pr.distPct)?` (${fP(pr.distPct,1)} · aguarda sexta)`:' · aguarda sexta'}</span>`;
+    }
+    const lbl = isStop ? 'Stop móvel' : 'Piso revisão';
+    const col = isStop ? 'var(--navy)' : '#1D528A';
     return `${lbl} <b style="color:${col}">${fmtShortMobU(pr.nivelUsd)}</b>${ok(pr.distPct)?` (${fP(pr.distPct,1)})`:''}`;
   };
   const mobEntradaHTML = w => {
@@ -6360,7 +6416,7 @@ function renderLock(errMsg) {
   try {
     // Remover eventuais chaves antigas exportáveis de localStorage
     try { localStorage.removeItem(KEY_NS); } catch (_) {}
-    const r = await fetch('./carbon_feed.enc.json?v=e3ef84e1c0', { cache: 'no-store' });
+    const r = await fetch('./carbon_feed.enc.json?v=b5dbf3314f', { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     ENC = await r.json();
     const savedKey = await loadCryptoKey(ENC.sal);

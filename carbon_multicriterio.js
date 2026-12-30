@@ -2770,7 +2770,10 @@ function evaluatePositionActionMC(fEv, tec1W, tatico, opts) {
   const layerCor = o.layerCor || 'v';
   const layerPesoPct = o.layerPesoPct;
   const layerLimAmarelo = o.layerLimAmarelo;
-  const pisoRef = isNum(st.proximoSuporteUsd) ? st.proximoSuporteUsd : f.valorPiso;
+  const prPos = o.protecaoPosicao || null;
+  const pisoRef = (prPos && isNum(prPos.nivelUsd))
+    ? prPos.nivelUsd
+    : (isNum(st.proximoSuporteUsd) ? st.proximoSuporteUsd : f.valorPiso);
 
   // 1. Veto de solvência ou Quarentena SEC ativa (2c prioritário — único sinal vermelho duro)
   if (f.portaoSolvencia === 'VETO_SOLVENCIA' || f.quarentenaSec || sCart.startsWith('REVISAR / SAIR')) {
@@ -2803,6 +2806,22 @@ function evaluatePositionActionMC(fEv, tec1W, tatico, opts) {
       acao: 'ALERTA TRIM 1W',
       pisoRevisao: pisoRef,
       motivo: `Peso ${pesoPct.toFixed(1)}% acima do teto máximo da carteira (${pesoMaxPct.toFixed(1)}%) — alerta visual para avaliar realização parcial de excesso de peso vs. convicção da tese`,
+    };
+  }
+
+  // 3.5. Gatilho ancorado anti-poste móvel rompido (fechamento semanal < âncora ou queda extrema sem revisão posterior)
+  if (prPos && prPos.estadoGatilho === 'ROMPEU' && isNum(prPos.nivelUsd)) {
+    const isStopBreak = prPos.tipo === 'STOP_MOVEL';
+    const dtAncTxt = prPos.dataAncora ? ` (ancorado em ${prPos.dataAncora})` : '';
+    const extTxt = prPos.motivoRompimento && String(prPos.motivoRompimento).startsWith('QUEDA_EXTREMA')
+      ? ' por queda extrema intrasemanal'
+      : ' em fechamento semanal confirmado';
+    return {
+      acao: isStopBreak ? 'PROTEGER LUCRO' : 'REVISAR TESE',
+      pisoRevisao: prPos.nivelUsd,
+      motivo: isStopBreak
+        ? `Perdeu o stop móvel ancorado de US$ ${prPos.nivelUsd.toFixed(2)}${dtAncTxt}${extTxt} — avaliar proteção de lucro ou revisão formal da posição.`
+        : `Rompeu o piso ancorado de revisão de US$ ${prPos.nivelUsd.toFixed(2)}${dtAncTxt}${extTxt} — revisar fundamentos da tese antes de manter ou aumentar.`,
     };
   }
 
@@ -3208,6 +3227,392 @@ function recomputeFromCompactAnchor(compactEntry, livePrice) {
   return c;
 }
 
+// ------------------------------------------------------------------ 10. Proteção Ancorada Anti-Poste Móvel (Exclusiva para Posições Ativas na Camada Privada)
+function isoWeekKeyMC(isoDate) {
+  const s = String(isoDate || '').slice(0, 10);
+  if (s.length < 10) return '';
+  const dt = new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)));
+  if (Number.isNaN(dt.getTime())) return '';
+  const dayNum = dt.getUTCDay() || 7;
+  dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+  return dt.getUTCFullYear() + '-W' + (weekNo < 10 ? '0' + weekNo : weekNo);
+}
+
+function isoDayOfWeekMC(isoDate) {
+  const s = String(isoDate || '').slice(0, 10);
+  if (s.length < 10) return 0;
+  const dt = new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)));
+  return Number.isNaN(dt.getTime()) ? 0 : dt.getUTCDay();
+}
+
+function isWeeklyBarConfirmedClosedMC(barDtIso, barWeekKey, evalDateIso, pregaoAberto) {
+  const bDt = String(barDtIso || '').slice(0, 10);
+  if (bDt.length < 10) return false;
+  const eDt = String(evalDateIso || bDt).slice(0, 10);
+  const bKey = barWeekKey || isoWeekKeyMC(bDt);
+  const eKey = isoWeekKeyMC(eDt);
+  if (eKey && bKey && eKey > bKey) return true;
+  const bDow = isoDayOfWeekMC(bDt);
+  if (bDow === 5 || bDow === 6 || bDow === 0) {
+    if (Boolean(pregaoAberto) && bDt === eDt && bDow === 5) return false;
+    return true;
+  }
+  const eDow = isoDayOfWeekMC(eDt);
+  if (eDt > bDt && (eDow === 5 || eDow === 6 || eDow === 0)) return true;
+  return false;
+}
+
+function evaluateLiveAnchoredTriggerMC(anchorState, livePrice, fEv, tecNow, opts) {
+  const o = opts || {};
+  if (!anchorState || !isNum(anchorState.nivelUsd) || anchorState.nivelUsd <= 0) return null;
+  const st = Object.assign({}, anchorState);
+  const f = fEv || {};
+  const t = tecNow || {};
+  const pxRaw = (isNum(livePrice) && livePrice > 0)
+    ? livePrice
+    : (isNum(t.close) && t.close > 0 ? t.close : f.preco);
+  if (!isNum(pxRaw) || pxRaw <= 0) return st;
+  const px = pxRaw >= 1 ? round(pxRaw, 2) : round(pxRaw, 4);
+
+  const evalDt = String(o.evalDateIso || t.ultimaData || st.lastBarDt || st.t0 || '').slice(0, 10);
+  const pregaoAberto = Boolean(o.pregaoAberto);
+  const evalWeekClosed = isWeeklyBarConfirmedClosedMC(evalDt, isoWeekKeyMC(evalDt), evalDt, pregaoAberto);
+  const vJusto = isNum(f.valorJusto) ? f.valorJusto : st.valorJustoRef;
+  const vPiso = isNum(f.valorPiso) ? f.valorPiso : st.valorPisoRef;
+
+  // Se uma nova semana fechou após o último fechamento semanal persistido (ex.: atualização mobile na sexta após o pregão)
+  if (evalDt && (!st.t0 || evalDt >= st.t0) && evalWeekClosed && (!st.lastClosedWeekDt || evalDt > st.lastClosedWeekDt)) {
+    st.hasClosedWeekSinceT0 = true;
+    st.lastClosedWeekDt = evalDt;
+    st.lastClosedWeekClose = round(px, 2);
+    if (px < st.nivelUsd - 1e-9) {
+      if (!st.dataRompimentoSemanal) st.dataRompimentoSemanal = evalDt;
+    } else {
+      st.dataRompimentoSemanal = null;
+      if (evalDt > (st.t0 || '')) {
+        const fgNow = computeFronteiraEGatilhosMC(Object.assign({}, f, { preco: px }), t, {});
+        const ancNow = t.ancorasInstitucionais || {};
+        const chW = (!ancNow.perdeuChandelierSemanal && isNum(ancNow.chandelierSemanal) && ancNow.chandelierSemanal < px)
+          ? ancNow.chandelierSemanal
+          : null;
+        const supW = (isNum(fgNow.suporte1WUsd) && fgNow.suporte1WUsd < px) ? fgNow.suporte1WUsd : null;
+        if (st.tipo === 'STOP_MOVEL') {
+          let cand = st.nivelUsd, candOrig = st.origem;
+          if (isNum(chW) && chW > cand + 1e-9) { cand = chW; candOrig = 'Chandelier Semanal 1W'; }
+          if (isNum(supW) && supW > cand + 1e-9) { cand = supW; candOrig = 'Suporte Institucional 1W'; }
+          if (cand > st.nivelUsd + 1e-9) {
+            st.nivelUsd = round(cand, 2);
+            st.origem = candOrig;
+            st.dataAncora = evalDt;
+          }
+        } else if (isNum(vJusto) && vJusto > 0 && px > vJusto) {
+          st.tipo = 'STOP_MOVEL';
+          let cand = st.nivelUsd, candOrig = st.origem;
+          if (isNum(chW) && chW > cand + 1e-9) { cand = chW; candOrig = 'Chandelier Semanal 1W'; }
+          if (isNum(supW) && supW > cand + 1e-9) { cand = supW; candOrig = 'Suporte Institucional 1W'; }
+          st.nivelUsd = round(cand, 2);
+          st.origem = candOrig;
+          st.dataAncora = evalDt;
+        } else {
+          const candsConf = [t.suporteInstitucional, t.proximoSuporteAbaixo].filter(s =>
+            s &&
+            s.confluente === true &&
+            (!Array.isArray(s.nomes) || s.nomes.length >= 2) &&
+            isNum(s.precoMedio) &&
+            s.precoMedio > st.nivelUsd + 1e-9 &&
+            ((px - s.precoMedio) / px) >= (0.03 - 1e-9)
+          );
+          if (candsConf.length) {
+            candsConf.sort((a, b) => b.precoMedio - a.precoMedio);
+            const best = candsConf[0];
+            st.nivelUsd = round(best.precoMedio, 2);
+            const nms = Array.isArray(best.nomes) && best.nomes.length ? ` (${best.nomes.slice(0, 2).join(' + ')})` : '';
+            st.origem = 'Suporte Confluente 1W' + nms;
+            st.dataAncora = evalDt;
+          }
+        }
+      }
+    }
+  }
+
+  const ancNow = t.ancorasInstitucionais || {};
+  const atr10w = (isNum(ancNow.atr10w) && ancNow.atr10w > 0)
+    ? ancNow.atr10w
+    : ((isNum(st.atr10wRef) && st.atr10wRef > 0) ? st.atr10wRef : px * 0.05);
+  st.atr10wRef = round(atr10w, 2);
+  if (evalDt) st.lastBarDt = evalDt;
+
+  if (px >= st.nivelUsd - 1e-9) {
+    st.estadoGatilho = 'INTACTO';
+    st.distPct = round(((st.nivelUsd / px) - 1) * 100, 1);
+    st.subRotulo = st.tipo === 'STOP_MOVEL' ? 'stop móvel' : 'piso revisão';
+    st.motivoRompimento = null;
+    st.dataRompimento = null;
+    return st;
+  }
+
+  const quedaExtremaAtr = (st.nivelUsd - px) >= (1.5 * atr10w - 1e-9);
+  const pisoArmado = isNum(vPiso) && vPiso > 0 && (!isNum(st.px0) || st.px0 >= 0.97 * vPiso);
+  const quedaExtremaPiso = Boolean(pisoArmado && px < (0.97 * vPiso - 1e-9));
+  const confirmouSemanal = Boolean(
+    (evalWeekClosed && (!st.t0 || evalDt >= st.t0)) ||
+    (st.hasClosedWeekSinceT0 && isNum(st.lastClosedWeekClose) && st.lastClosedWeekClose < st.nivelUsd - 1e-9)
+  );
+  const rawDistAbaixo = round(((px / st.nivelUsd) - 1) * 100, 1);
+  const distAbaixoPct = isNum(rawDistAbaixo) ? Math.min(-0.1, rawDistAbaixo) : -0.1;
+
+  if (confirmouSemanal || quedaExtremaAtr || quedaExtremaPiso) {
+    st.estadoGatilho = 'ROMPEU';
+    st.distPct = distAbaixoPct;
+    st.subRotulo = st.tipo === 'STOP_MOVEL' ? 'proteger lucro' : 'revisar agora';
+    st.motivoRompimento = confirmouSemanal
+      ? 'FECHAMENTO_1W'
+      : (quedaExtremaPiso ? 'QUEDA_EXTREMA_PISO' : 'QUEDA_EXTREMA_ATR');
+    st.dataRompimento = st.dataRompimentoSemanal || (confirmouSemanal ? (st.lastClosedWeekDt || evalDt) : evalDt);
+  } else {
+    st.estadoGatilho = 'TESTANDO';
+    st.distPct = distAbaixoPct;
+    st.subRotulo = 'aguarda sexta';
+    st.motivoRompimento = null;
+    st.dataRompimento = null;
+  }
+  return st;
+}
+
+function computeAnchoredPositionProtectionMC(fEv, dailyBars, benchDailyBars, Candles1W, opts) {
+  const o = opts || {};
+  const f = fEv || {};
+  const C1W = Candles1W || (root && root.CarbonCandles1W);
+  if (!C1W || typeof C1W.normalizeBars !== 'function') return null;
+
+  const bars = C1W.normalizeBars(dailyBars || []);
+  const benchBars = C1W.normalizeBars(benchDailyBars || []);
+  const pxNow = (isNum(o.livePrice) && o.livePrice > 0)
+    ? o.livePrice
+    : (bars.length ? bars[bars.length - 1][4] : f.preco);
+  if (!isNum(pxNow) || pxNow <= 0) {
+    return {
+      tipo: 'REVISAO_TESE',
+      estadoGatilho: 'INTACTO',
+      nivelUsd: null,
+      distPct: null,
+      subRotulo: 'piso revisão',
+      origem: '—',
+      t0: o.t0 || null,
+      t0Fonte: o.t0Fonte || null,
+      dataAncora: null,
+      dataRompimento: null,
+    };
+  }
+
+  const evalDt = String(o.evalDateIso || (bars.length ? bars[bars.length - 1][0] : '') || '').slice(0, 10);
+  const pregaoAberto = Boolean(o.pregaoAberto);
+  const t0 = String(o.t0 || (bars.length ? bars[0][0] : evalDt)).slice(0, 10);
+  const benchEtf = o.benchEtf || C1W.resolveBenchEtf(f.layer, f.tk, f.arquetipo);
+  const ultResIso = String(o.ultResultadoIso || '');
+  const anchorQuarter = (f.travaTrimestral && f.travaTrimestral.anchorQuarter) || o.anchorQuarter || null;
+  const vPiso = f.valorPiso;
+  const vJusto = f.valorJusto;
+
+  const ancoraSalva = o.ancoraSalva || null;
+  const salvaCompat = Boolean(
+    ancoraSalva &&
+    ancoraSalva.t0 === t0 &&
+    (!anchorQuarter || !ancoraSalva.anchorQuarter || ancoraSalva.anchorQuarter === anchorQuarter) &&
+    isNum(ancoraSalva.nivelUsd) &&
+    ancoraSalva.nivelUsd > 0
+  );
+
+  // 1. Nascimento da âncora em t0
+  let barsAtT0 = bars.filter(b => b[0] <= t0);
+  if (!barsAtT0.length && bars.length) {
+    barsAtT0 = bars.slice(0, Math.min(bars.length, 15));
+  }
+  const dtBirth = barsAtT0.length ? barsAtT0[barsAtT0.length - 1][0] : t0;
+  const px0 = barsAtT0.length ? barsAtT0[barsAtT0.length - 1][4] : pxNow;
+  let tec0 = null;
+  let fg0 = null;
+  if (barsAtT0.length >= 15) {
+    const bench0 = benchBars.filter(b => b[0] <= dtBirth);
+    tec0 = C1W.computeTacticalCandleProfile(barsAtT0, bench0, {
+      benchEtf,
+      ultResultadoIso: (ultResIso && ultResIso <= dtBirth) ? ultResIso : '',
+    });
+    fg0 = computeFronteiraEGatilhosMC(Object.assign({}, f, { preco: px0 }), tec0, {});
+  }
+
+  let tipo = 'REVISAO_TESE';
+  let nivel = null;
+  let origem = 'Piso Fundamental';
+  let dataAncora = dtBirth;
+
+  if (isNum(vJusto) && vJusto > 0 && px0 > vJusto) {
+    tipo = 'STOP_MOVEL';
+    const anc0 = (tec0 && tec0.ancorasInstitucionais) || {};
+    const ch0 = (!anc0.perdeuChandelierSemanal && isNum(anc0.chandelierSemanal) && anc0.chandelierSemanal < px0)
+      ? anc0.chandelierSemanal
+      : null;
+    const sup0 = (fg0 && isNum(fg0.suporte1WUsd) && fg0.suporte1WUsd < px0) ? fg0.suporte1WUsd : null;
+    if (isNum(ch0) && isNum(sup0)) {
+      if (ch0 >= sup0) { nivel = ch0; origem = 'Chandelier Semanal 1W'; }
+      else { nivel = sup0; origem = 'Suporte Institucional 1W'; }
+    } else if (isNum(ch0)) {
+      nivel = ch0; origem = 'Chandelier Semanal 1W';
+    } else if (isNum(sup0)) {
+      nivel = sup0; origem = 'Suporte Institucional 1W';
+    } else {
+      nivel = round(px0 * 0.92, 2); origem = 'Banda 1W (−8%)';
+    }
+  } else {
+    tipo = 'REVISAO_TESE';
+    const sup0 = (fg0 && isNum(fg0.suporte1WUsd) && fg0.suporte1WUsd <= px0) ? fg0.suporte1WUsd : null;
+    if (isNum(vPiso) && vPiso > 0 && px0 >= vPiso) {
+      if (isNum(sup0) && sup0 >= vPiso) {
+        nivel = sup0; origem = 'Suporte Institucional 1W';
+      } else {
+        nivel = vPiso; origem = 'Piso Fundamental';
+      }
+    } else if (isNum(sup0) && sup0 > 0) {
+      nivel = sup0; origem = 'Suporte Institucional 1W';
+    } else {
+      nivel = round(px0 * 0.90, 2); origem = 'Banda 1W (−10%)';
+    }
+  }
+  nivel = round(nivel, 2);
+
+  // 2. Evolução causal semana a semana apenas em fechamentos semanais confirmados
+  const wBars = C1W.aggregateTimeframe(bars, '1W');
+  let lastClosedWIdx = -1;
+  if (wBars.length) {
+    const wLast = wBars[wBars.length - 1];
+    const lastClosed = isWeeklyBarConfirmedClosedMC(wLast.dt, wLast.key, evalDt, pregaoAberto);
+    lastClosedWIdx = lastClosed ? (wBars.length - 1) : (wBars.length - 2);
+  }
+
+  let hasClosedWeekSinceT0 = false;
+  let lastClosedWeekDt = null;
+  let lastClosedWeekClose = null;
+  let dataRompimentoSemanal = null;
+
+  for (let wIdx = 0; wIdx <= lastClosedWIdx; wIdx++) {
+    const w = wBars[wIdx];
+    if (!w || w.dt < dtBirth) continue;
+    hasClosedWeekSinceT0 = true;
+    lastClosedWeekDt = w.dt;
+    lastClosedWeekClose = round(w.c, 2);
+
+    if (w.dt === dtBirth) {
+      if (w.c < nivel - 1e-9 && !dataRompimentoSemanal) dataRompimentoSemanal = w.dt;
+      continue;
+    }
+
+    const subB = bars.slice(0, w.endIdx + 1);
+    if (subB.length < 15) continue;
+    const subBench = benchBars.filter(b => b[0] <= w.dt);
+    const tecW = C1W.computeTacticalCandleProfile(subB, subBench, {
+      benchEtf,
+      ultResultadoIso: (ultResIso && ultResIso <= w.dt) ? ultResIso : '',
+    });
+    const closeW = isNum(tecW.close) ? tecW.close : w.c;
+
+    if (closeW < nivel - 1e-9) {
+      if (!dataRompimentoSemanal) dataRompimentoSemanal = w.dt;
+      continue;
+    }
+
+    dataRompimentoSemanal = null;
+    const fgW = computeFronteiraEGatilhosMC(Object.assign({}, f, { preco: closeW }), tecW, {});
+    const ancW = tecW.ancorasInstitucionais || {};
+    const chW = (!ancW.perdeuChandelierSemanal && isNum(ancW.chandelierSemanal) && ancW.chandelierSemanal < closeW)
+      ? ancW.chandelierSemanal
+      : null;
+    const supW = (isNum(fgW.suporte1WUsd) && fgW.suporte1WUsd < closeW) ? fgW.suporte1WUsd : null;
+
+    if (tipo === 'STOP_MOVEL') {
+      let cand = nivel, candOrig = origem;
+      if (isNum(chW) && chW > cand + 1e-9) { cand = chW; candOrig = 'Chandelier Semanal 1W'; }
+      if (isNum(supW) && supW > cand + 1e-9) { cand = supW; candOrig = 'Suporte Institucional 1W'; }
+      if (cand > nivel + 1e-9) {
+        nivel = round(cand, 2);
+        origem = candOrig;
+        dataAncora = w.dt;
+      }
+    } else if (isNum(vJusto) && vJusto > 0 && closeW > vJusto) {
+      tipo = 'STOP_MOVEL';
+      let cand = nivel, candOrig = origem;
+      if (isNum(chW) && chW > cand + 1e-9) { cand = chW; candOrig = 'Chandelier Semanal 1W'; }
+      if (isNum(supW) && supW > cand + 1e-9) { cand = supW; candOrig = 'Suporte Institucional 1W'; }
+      nivel = round(cand, 2);
+      origem = candOrig;
+      dataAncora = w.dt;
+    } else {
+      const candsConf = [tecW.suporteInstitucional, tecW.proximoSuporteAbaixo].filter(s =>
+        s &&
+        s.confluente === true &&
+        (!Array.isArray(s.nomes) || s.nomes.length >= 2) &&
+        isNum(s.precoMedio) &&
+        s.precoMedio > nivel + 1e-9 &&
+        ((closeW - s.precoMedio) / closeW) >= (0.03 - 1e-9)
+      );
+      if (candsConf.length) {
+        candsConf.sort((a, b) => b.precoMedio - a.precoMedio);
+        const best = candsConf[0];
+        nivel = round(best.precoMedio, 2);
+        const nms = Array.isArray(best.nomes) && best.nomes.length ? ` (${best.nomes.slice(0, 2).join(' + ')})` : '';
+        origem = 'Suporte Confluente 1W' + nms;
+        dataAncora = w.dt;
+      }
+    }
+  }
+
+  // 3. Catraca monotônica contra âncora privada persistida (mesmo t0 e mesmo trimestre)
+  if (salvaCompat) {
+    if (ancoraSalva.tipo === 'STOP_MOVEL' && tipo !== 'STOP_MOVEL') {
+      tipo = 'STOP_MOVEL';
+    }
+    if (ancoraSalva.nivelUsd > nivel + 1e-9) {
+      nivel = round(ancoraSalva.nivelUsd, 2);
+      if (ancoraSalva.origem) origem = ancoraSalva.origem;
+      if (ancoraSalva.dataAncora) dataAncora = ancoraSalva.dataAncora;
+    }
+    if (hasClosedWeekSinceT0 && isNum(lastClosedWeekClose) && lastClosedWeekClose < nivel - 1e-9 && !dataRompimentoSemanal) {
+      dataRompimentoSemanal = ancoraSalva.dataRompimentoSemanal || ancoraSalva.dataRompimento || lastClosedWeekDt;
+    }
+  }
+
+  const tecNow = o.tecAtual || (bars.length >= 15
+    ? C1W.computeTacticalCandleProfile(bars, benchBars, { benchEtf, ultResultadoIso: ultResIso })
+    : null);
+  const ancNow = (tecNow && tecNow.ancorasInstitucionais) || {};
+
+  const baseState = {
+    tipo,
+    nivelUsd: nivel,
+    origem,
+    dataAncora,
+    t0,
+    t0Fonte: o.t0Fonte || null,
+    t0Partes: o.t0Partes || null,
+    anchorQuarter,
+    px0: round(px0, 2),
+    valorPisoRef: isNum(vPiso) ? round(vPiso, 2) : null,
+    valorJustoRef: isNum(vJusto) ? round(vJusto, 2) : null,
+    atr10wRef: isNum(ancNow.atr10w) ? round(ancNow.atr10w, 2) : null,
+    hasClosedWeekSinceT0,
+    lastClosedWeekDt,
+    lastClosedWeekClose,
+    lastBarDt: bars.length ? bars[bars.length - 1][0] : evalDt,
+    dataRompimentoSemanal,
+  };
+
+  return evaluateLiveAnchoredTriggerMC(baseState, pxNow, f, tecNow, {
+    evalDateIso: evalDt,
+    pregaoAberto,
+  });
+}
+
 const api = {
   PARAMS,
   ARQUETIPO_CURTO,
@@ -3222,6 +3627,9 @@ const api = {
   computeFronteiraEGatilhosMC,
   computeMatrixPointMC,
   evaluatePositionActionMC,
+  isWeeklyBarConfirmedClosedMC,
+  evaluateLiveAnchoredTriggerMC,
+  computeAnchoredPositionProtectionMC,
   getLayerKingsAnd8Blocks,
   recomputeFromCompactAnchor,
 };
