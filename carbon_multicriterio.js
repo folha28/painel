@@ -32,7 +32,7 @@ const PARAMS = Object.freeze({
 });
 
 const MATERIAL_SEC_FORMS = new Set([
-  '10-Q', '10-K', '10-Q/A', '10-K/A', '20-F', '20-F/A', '40-F', 'NT 10-Q', 'NT 10-K',
+  '10-Q', '10-K', '10-Q/A', '10-K/A', '20-F', '20-F/A', '40-F', '40-F/A', 'NT 10-Q', 'NT 10-K',
 ]);
 const MATERIAL_8K_ITEMS = ['1.01', '1.02', '1.03', '2.01', '2.02', '2.03', '2.04', '2.06', '3.01', '4.01', '4.02', '5.02'];
 
@@ -1078,7 +1078,7 @@ function calcularWaccEstruturalLayer(item, qualObj, us10y, P) {
 }
 
 function extrairConsensoPuroSemPreco(ubRaw, item) {
-  const tend = (ubRaw && ubRaw.tend) || {};
+  const tend = (item && item.consenso_tend) || (ubRaw && ubRaw.tend) || {};
   const t0 = tend['0y'] || {};
   const t1 = tend['+1y'] || {};
   const fx = isNum(item.cambio_balanco_usd) && item.cambio_balanco_usd > 0 ? item.cambio_balanco_usd : 1.0;

@@ -27,7 +27,8 @@ body{background:var(--bg);color:var(--ink);font:13.5px/1.4 -apple-system,"Segoe 
 .btn-upd:disabled{opacity:.65}
 .btn-upd[hidden],.btn-priv-m[hidden]{display:none}
 .hdr-act-m{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
-.btn-priv-m{background:rgba(255,255,255,.1);color:#DCE5F3;border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:4px 9px;font:600 10.5px -apple-system,sans-serif;cursor:pointer}
+.hdr-sub-act-m{display:flex;align-items:center;gap:4px}
+.btn-priv-m{background:rgba(255,255,255,.1);color:#DCE5F3;border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:4px 8.5px;font:600 10.3px -apple-system,sans-serif;cursor:pointer;white-space:nowrap}
 .btn-priv-m.on{background:rgba(200,162,75,.22);color:#FFE7AD;border-color:var(--gold)}
 .wrap{max-width:640px;margin:0 auto;padding:10px 10px 36px}
 .lock{max-width:360px;margin:32px auto;background:#fff;border:1px solid var(--rule);border-radius:6px;padding:18px}
@@ -64,7 +65,8 @@ body{background:var(--bg);color:var(--ink);font:13.5px/1.4 -apple-system,"Segoe 
 .tbtn{border:1px solid var(--rule);background:#fff;color:var(--ink);border-radius:4px;padding:7px 4px;font:600 11px/1.15 -apple-system,sans-serif;text-align:center;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .mare-m-strip{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;-webkit-overflow-scrolling:touch}
-.mare-m-card{flex:0 0 154px;border:1px solid #DCE3EE;border-left:4px solid #64748B;border-radius:4px;padding:7px 8px;background:#fff;display:flex;flex-direction:column;gap:4px}
+.mare-m-card{flex:0 0 154px;border:1px solid #DCE3EE;border-left:4px solid #64748B;border-radius:5px;padding:7px 8px;background:#fff;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.mare-m-card.aberta{outline:2px solid var(--navy);background:#F2F6FC}
 .mare-m-card.m-ok{border-left-color:var(--pos)}.mare-m-card.m-tr{border-left-color:var(--azul)}
 .mare-m-card.m-al{border-left-color:var(--amber);background:#FFFDF8}.mare-m-card.m-bd{border-left-color:var(--neg);background:#FEF8F8}
 .hist-chips-m{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
@@ -116,10 +118,12 @@ body{background:var(--bg);color:var(--ink);font:13.5px/1.4 -apple-system,"Segoe 
 .clbl{display:flex;justify-content:space-between;font-size:9.5px;color:var(--gray);margin-top:1px}
 .r3{margin-top:4px;font-size:11px;color:var(--gray);display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
 .pos-c{color:var(--pos);font-weight:600}.neg-c{color:var(--neg);font-weight:600}
-.det{background:#F7FAFD;border-bottom:2px solid var(--navy2);padding:10px;font-size:11.5px}
-.expl{background:#F4F1EA;border-left:3px solid var(--gold);padding:5px 8px;margin-bottom:7px;font-size:11px}
-.kv{display:flex;justify-content:space-between;gap:8px;padding:2.5px 0;border-bottom:1px dashed #E9EDF4}
-.kv .k{color:var(--gray)}.kv .v{font-weight:600;color:var(--navy);text-align:right}
+.det{background:transparent;padding:0;font-size:12px}
+.expl{background:#F7F4EC;border-left:3px solid var(--gold);border-radius:0 6px 6px 0;padding:7px 10px;margin-bottom:9px;font-size:11.5px;line-height:1.45}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:3.5px 0;border-bottom:1px dashed #E8EDF5}
+.kv:last-child{border-bottom:0}
+.kv .k{color:#526075;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.kv .v{font-weight:600;color:var(--navy);text-align:right;font-variant-numeric:tabular-nums}
+.msheet-body .kv,.det .kv{padding:5.5px 0;font-size:11.8px}
 .grp-hd{padding:8px 10px;background:#EEF2F7;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px}
 .filtros{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
 .fbtn{border:1px solid var(--rule);background:#fff;border-radius:12px;padding:4px 9px;font:600 11px -apple-system,sans-serif}
@@ -200,16 +204,16 @@ body{background:var(--bg);color:var(--ink);font:13.5px/1.4 -apple-system,"Segoe 
 .qmz-btn.on[data-mqz="PRECIFICADA"]{background:#1D3E6B;border-color:#1D3E6B}
 .qmz-btn.on[data-mqz="VETO_QUARENTENA"]{background:#992825;border-color:#992825}
 .qmz-btn.on[data-mqz="CAUTELA_OU_ARMADILHA"]{background:#992825;border-color:#992825}
-.mc-kings-m{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0}
-.mc-king-m{background:#fff;border:1px solid #DCE4F0;border-left:3px solid var(--gold);border-radius:4px;padding:4px 6px}
-.mc-king-m .mk-k{display:block;font:600 9px/1.15 -apple-system,sans-serif;color:var(--gray);text-transform:uppercase}
-.mc-king-m .mk-v{display:block;font:700 12px/1.2 -apple-system,sans-serif;color:var(--navy);font-variant-numeric:tabular-nums}
-.mc-pilars-m{display:flex;flex-direction:column;gap:3.5px;margin:5px 0}
-.mc-pilar-m{display:grid;grid-template-columns:112px 1fr 24px;align-items:center;gap:6px;background:#fff;border:1px solid #E2E8F0;border-radius:4px;padding:3px 6px;font-size:10px}
-.mc-pbar-m{height:4.5px;background:#E2E8F0;border-radius:2.5px;overflow:hidden}
-.mc-pfill-m{height:100%;border-radius:2.5px}
-.mc-bttl-m{font:700 9.8px/1.2 -apple-system,sans-serif;color:var(--navy);text-transform:uppercase;background:#EEF3FA;padding:3.5px 6px;border-radius:3px;margin:6px 0 2px}
-.rf-it-m{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px dashed #E2E8F0;font-size:10.3px}
+.mc-kings-m{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:7px 0 3px}
+.mc-king-m{background:#F8FAFD;border:1px solid #DCE4F0;border-left:3px solid var(--gold);border-radius:6px;padding:6.5px 9px}
+.mc-king-m .mk-k{display:block;font:600 9.4px/1.2 -apple-system,sans-serif;color:var(--gray);text-transform:uppercase}
+.mc-king-m .mk-v{display:block;font:700 12.8px/1.25 -apple-system,sans-serif;color:var(--navy);font-variant-numeric:tabular-nums;margin-top:1px}
+.mc-pilars-m{display:flex;flex-direction:column;gap:5.5px;margin:7px 0 9px}
+.mc-pilar-m{display:grid;grid-template-columns:124px 1fr 28px;align-items:center;gap:8px;background:#F8FAFD;border:1px solid #E2E8F0;border-radius:6px;padding:5.5px 9px;font-size:11px}
+.mc-pbar-m{height:6px;background:#E2E8F0;border-radius:3px;overflow:hidden}
+.mc-pfill-m{height:100%;border-radius:3px}
+.mc-bttl-m{font:700 10px/1.25 -apple-system,sans-serif;color:var(--navy);text-transform:uppercase;background:#EEF3FA;padding:5px 8px;border-radius:5px;margin:9px 0 3px}
+.rf-it-m{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed #E2E8F0;font-size:11px}
 .rf-it-m:last-child{border-bottom:0}
 .m-mod-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--rule);border-radius:6px;padding:5px 8px;margin-bottom:9px}
 .m-mod-lbl{font:700 10px/1.1 -apple-system,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gray)}
@@ -273,25 +277,26 @@ table.perf-tb-m th{background:#F4F7FC;color:var(--navy);font-weight:700}
 .ico-sup,.ico-res{display:inline-block;font-size:7px;line-height:.85;vertical-align:1px;margin-right:2px}
 .ico-sup{border-bottom:2px solid currentColor;padding-bottom:1.5px}
 .ico-res{border-top:2px solid currentColor;padding-top:1.5px}
-.mrx-leg-wrap{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}
-.mrx-pill{display:inline-flex;align-items:center;gap:4px;border:1px solid #334155;background:#131F33;color:#E2E8F0;border-radius:12px;padding:2.5px 6.5px;font:600 9.6px/1.15 -apple-system,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums}
+.mrx-leg-wrap{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 7px}
+.mrx-pill{display:inline-flex;align-items:center;gap:4px;border:1px solid #334155;background:#131F33;color:#E2E8F0;border-radius:12px;padding:3.5px 8px;font:600 10px/1.15 -apple-system,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums}
 .mrx-pill.off{opacity:.44;background:#0B121E;border-style:dashed;color:#94A3B8}
 .mrx-pill .mrx-pv{color:#94A3B8;font-weight:500}
 .mrx-pill:not(.off) .mrx-pv{color:#CBD5E1}
 .mrx-sw{display:inline-flex;align-items:center;width:15px;height:7px;flex:none}
-.mrx-fl-leg{display:flex;flex-direction:column;gap:2.5px;background:#111B2C;border:1px solid #1E293B;border-radius:4px;padding:4px 6px;margin-top:4px;font-size:9.5px;color:#CBD5E1;font-variant-numeric:tabular-nums}
-.mrx-fl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.mrx-fl-tag{font:700 8.8px/1 -apple-system,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#94A3B8;min-width:44px}
-.det-tabs-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:8px;background:#E9EFF7;padding:3px;border-radius:6px;border:1px solid #CFD8E6}
-.det-tab-m{border:0;background:transparent;color:var(--navy);border-radius:4px;padding:5.5px 4px;font:700 10.5px/1.1 -apple-system,sans-serif;cursor:pointer;text-align:center}
-.det-tab-m.on{background:var(--navy);color:#FFE7AD}
-.m-sec-box{background:#fff;border:1px solid #DCE3EE;border-radius:5px;padding:8px 9px;margin-bottom:7px}
+.mrx-fl-leg{display:flex;flex-direction:column;gap:5px;background:#111B2C;border:1px solid #1E293B;border-radius:6px;padding:6.5px 8px;margin-top:5px;font-size:9.8px;line-height:1.38;color:#CBD5E1;font-variant-numeric:tabular-nums}
+.mrx-fl-row{display:grid;grid-template-columns:48px 1fr;align-items:baseline;gap:6px}
+.mrx-fl-items{display:flex;align-items:center;gap:3px 8px;flex-wrap:wrap;min-width:0}
+.mrx-fl-tag{font:700 8.8px/1.2 -apple-system,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#94A3B8}
+.det-tabs-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:12px;background:#E3EAF4;padding:4px;border-radius:9px;border:1px solid #C8D4E6}
+.det-tab-m{border:0;background:transparent;color:var(--navy);border-radius:6px;padding:8px 5px;font:700 11.2px/1.15 -apple-system,sans-serif;cursor:pointer;text-align:center}
+.det-tab-m.on{background:var(--navy);color:#FFE7AD;box-shadow:0 1px 3px rgba(11,31,58,.2)}
+.m-sec-box{background:#fff;border:1px solid #D6E0EE;border-radius:9px;padding:12px 13px;margin-bottom:11px;box-shadow:0 1px 3px rgba(11,31,58,.05)}
 .m-sec-box:last-child{margin-bottom:0}
-.m-sec-ttl{margin:0 0 6px;font:700 10px/1.2 -apple-system,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--navy2);border-bottom:1px solid #EEF1F6;padding-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:6px}
-.m-step-num{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--navy);color:var(--gold);font:700 9.5px/1 -apple-system,sans-serif;margin-right:5px}
-.m-ctx-p{font-size:11.3px;line-height:1.44;color:#1E293B;margin:0 0 6px}
+.m-sec-ttl{margin:0 0 9px;font:700 10.6px/1.25 -apple-system,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--navy2);border-bottom:1px solid #EAEFF6;padding-bottom:7px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.m-step-num{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:var(--navy);color:var(--gold);font:700 10px/1 -apple-system,sans-serif;margin-right:6px;flex:none}
+.m-ctx-p{font-size:12.3px;line-height:1.54;color:#1E293B;margin:0 0 8px}
 .m-ctx-p:last-child{margin-bottom:0}
-.m-sec-doc{border:1px solid #E2E8F0;border-radius:4px;padding:6px 7px;margin-bottom:5px;background:#FAFBFD}
+.m-sec-doc{border:1px solid #DCE4F0;border-radius:6px;padding:8px 9px;margin-bottom:7px;background:#FAFBFD}
 .m-sec-doc:last-child{margin-bottom:0}
 .m-sec-crit{display:inline-block;font:700 8.8px/1.1 -apple-system,sans-serif;padding:1.5px 5px;border-radius:3px;text-transform:uppercase;white-space:nowrap}
 .m-sec-crit.critico{background:#FCE8E7;color:#8E211E;border:1px solid #E7AEAC}
@@ -300,6 +305,54 @@ table.perf-tb-m th{background:#F4F7FC;color:var(--navy);font-weight:700}
 .m-sec-crit.info{background:#EBF3FE;color:#1D528A;border:1px solid #B6D2F5}
 .m-sec-crit.rotina{background:#F1F5F9;color:#475569;border:1px solid #CBD5E1}
 .m-sec-crit.revisado{background:#E8F1FA;color:#10345B;border:1px solid #ABCBE9}
+
+/* Gaveta / Folha Limpa do Card Mobile (substitui sanfona inline) */
+@keyframes msheetUp{from{transform:translateY(24px);opacity:.65}to{transform:translateY(0);opacity:1}}
+.msheet-bg{position:fixed;inset:0;z-index:9000;background:rgba(11,31,58,.56);backdrop-filter:blur(2px);display:flex;flex-direction:column;justify-content:flex-end}
+.msheet-bg[hidden]{display:none!important}
+.msheet{width:100%;max-width:660px;margin:0 auto;height:92vh;max-height:93vh;height:92dvh;max-height:min(93dvh,calc(var(--vvh,100vh) - 10px));background:#F2F5FA;border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 36px rgba(6,14,28,.42);animation:msheetUp .17s cubic-bezier(.2,.8,.2,1)}
+.msheet-hdr{background:linear-gradient(180deg,#0B1F3A 0%,#122B50 100%);color:#fff;padding:5px 14px 12px;border-bottom:2px solid var(--gold);flex:none}
+.msheet-grab{width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);margin:2px auto 8px}
+.msheet-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.msheet-nav{display:flex;align-items:center;gap:4px;flex:none}
+.msheet-nbtn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;border-radius:6px;min-width:30px;height:29px;padding:0 7px;font:700 12px -apple-system,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.msheet-nbtn:active{background:rgba(255,255,255,.24)}
+.msheet-pill{display:inline-flex;align-items:center;font:600 10px/1.15 -apple-system,sans-serif;padding:2px 7px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#E2E8F0}
+.msheet-pill.own{background:rgba(200,162,75,.22);border-color:rgba(200,162,75,.55);color:#FFE7AD}
+.msheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px calc(26px + env(safe-area-inset-bottom))}
+.msheet-body .mrx-card{border-radius:9px;padding:10px 10px;margin-bottom:11px;box-shadow:0 2px 8px rgba(8,15,28,.16)}
+
+/* Micro-botão (ⓘ) + Balão de Uso + 📖 Glossário Mobile */
+.info-i{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1.3px solid #7C8CA3;background:rgba(35,102,168,.06);color:#355986;font:700 10px/1 Georgia,serif;font-style:italic;cursor:pointer;vertical-align:middle;margin-left:3px;flex:none;user-select:none;text-transform:none;letter-spacing:0;position:relative}
+.info-i::after{content:'';position:absolute;inset:-7px}
+.info-i.act{background:var(--navy);color:var(--gold);border-color:var(--gold);box-shadow:0 0 0 2px rgba(200,162,75,.25)}
+.mrx-card .info-i,.mrx-modal .info-i{border-color:#64748B;background:rgba(148,163,184,.13);color:#CBD5E1}
+.mrx-card .info-i.act,.mrx-modal .info-i.act{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.minfo-pop{position:fixed;z-index:10600;width:min(334px,calc(100vw - 20px));background:#0B1F3A;color:#F1F5F9;border:1px solid var(--gold);border-radius:10px;padding:11px 13px;box-shadow:0 14px 34px rgba(5,12,24,.5);font-size:11.8px;line-height:1.45}
+.minfo-pop[hidden]{display:none!important}
+.minfo-cat{font:700 9px/1 -apple-system,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.minfo-ttl{font:700 13px/1.25 Georgia,serif;color:#fff;margin-bottom:6px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.minfo-p{margin:0 0 7px;color:#E2E8F0}
+.minfo-uso{background:rgba(255,255,255,.08);border-left:2.5px solid var(--gold);border-radius:0 5px 5px 0;padding:5.5px 8px;font-size:11.2px;color:#FDE68A;margin-bottom:8px}
+.minfo-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.8px}
+.minfo-lnk{background:none;border:0;color:#7DD3FC;font:700 11px -apple-system,sans-serif;padding:0;cursor:pointer}
+.mgloss-bg{position:fixed;inset:0;z-index:10200;background:rgba(11,31,58,.62);backdrop-filter:blur(2px);display:flex;flex-direction:column;justify-content:flex-end}
+.mgloss-bg[hidden]{display:none!important}
+.mgloss-box{width:100%;max-width:660px;margin:0 auto;height:90vh;max-height:92vh;height:min(90dvh,calc(var(--vvh,100vh) - 10px));max-height:min(92dvh,calc(var(--vvh,100vh) - 8px));background:#F2F5FA;border-top:3px solid var(--gold);border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -12px 40px rgba(0,0,0,.45)}
+.mgloss-hdr{background:#fff;padding:12px 14px 10px;border-bottom:1px solid var(--rule);flex:none}
+.mgloss-search{width:100%;border:1.5px solid #BFCBE0;border-radius:8px;padding:8px 11px;font:500 13.5px -apple-system,sans-serif;color:var(--ink);background:#F9FBFE;margin:8px 0}
+.mgloss-search:focus{outline:none;border-color:var(--navy);background:#fff}
+.mgloss-cats{display:flex;gap:5px;overflow-x:auto;padding-bottom:3px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.mgloss-cats::-webkit-scrollbar{display:none}
+.mgloss-cat{flex:none;border:1px solid var(--rule);background:#F8FAFC;color:var(--ink);border-radius:13px;padding:4px 9px;font:600 10.8px -apple-system,sans-serif;cursor:pointer}
+.mgloss-cat.on{background:var(--navy);color:#FFE7AD;border-color:var(--navy)}
+.mgloss-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 13px calc(24px + env(safe-area-inset-bottom))}
+.mgloss-it{background:#fff;border:1px solid #D6E0EE;border-radius:9px;padding:11px 13px;margin-bottom:9px;box-shadow:0 1px 3px rgba(11,31,58,.04)}
+.mgloss-it.hl{border-color:var(--gold);box-shadow:0 0 0 2px rgba(200,162,75,.34);background:#FFFDF7}
+.mgloss-ic{font:700 9px/1 -apple-system,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--azul);margin-bottom:3px}
+.mgloss-it-t{font:700 13.2px/1.25 Georgia,serif;color:var(--navy);margin-bottom:5px}
+.mgloss-id{font-size:11.8px;line-height:1.48;color:#1E293B;margin-bottom:6px}
+.mgloss-iu{background:#F6F8FC;border-left:3px solid var(--gold);border-radius:0 5px 5px 0;padding:5.5px 8px;font-size:11.2px;line-height:1.42;color:#334155}
 </style>
 </head>
 <body>
@@ -315,7 +368,10 @@ table.perf-tb-m th{background:#F4F7FC;color:var(--navy);font-weight:700}
   </div>
   <div class="hdr-act-m">
     <button class="btn-upd" id="btn-upd" hidden>↻ Atualizar</button>
-    <button class="btn-priv-m" id="btn-priv-m" hidden>Ocultar US$</button>
+    <div class="hdr-sub-act-m">
+      <button class="btn-priv-m" id="btn-gloss-m" hidden>📖 Glossário</button>
+      <button class="btn-priv-m" id="btn-priv-m" hidden>Ocultar US$</button>
+    </div>
   </div>
 </div>
 
@@ -323,10 +379,13 @@ table.perf-tb-m th{background:#F4F7FC;color:var(--navy);font-weight:700}
   <div class="card">Carregando cofre cifrado…</div>
 </div>
 
+<div id="mob-sheet-bg" class="msheet-bg" hidden></div>
 <div id="mrx-modal" class="mrx-modal" hidden></div>
+<div id="mob-gloss-bg" class="mgloss-bg" hidden></div>
+<div id="mob-info-pop" class="minfo-pop" hidden></div>
 <script src="./carbon_engine.js?v=160de63fc3"></script>
 <script src="./carbon_technical.js?v=a0d6bb7758"></script>
-<script src="./carbon_multicriterio.js?v=e4d1f54ae9"></script>
+<script src="./carbon_multicriterio.js?v=4927d8b9a2"></script>
 <script src="./carbon_candles_1w.js?v=c12b637072"></script>
 <script src="./chart.umd.js?v=b7929ad4d5"></script>
 <script>
@@ -374,8 +433,453 @@ const parseNum = s => { const v = parseFloat(String(s ?? '').replace(/[,%+]/g, '
 let ENC = null, AES_KEY = null, RAW_FEED = null, LIVE = null;
 let quotesOverride = {}, aoVivo = false, regSel = null, tab = 'carteira', wlFilter = 'oport', wlEtfMobFilter = null;
 let mrxTf = '1D', mrxRng = '6M', mrxModalTk = null;
-let mrxOpt = { mm200: true, mm50: true, trava: true, cone: true, suporte: true, avwapTopo: false, avwapBal: false, fitCone: false, lupa: false };
-const mrxView = {}, mrxPin = {}, mrxOvCache = new Map(), mobDetTabByTk = {};
+let mrxOpt = { mm200: true, mm50: true, trava: true, cone: true, suporte: true, volPerfil: true, avwapTopo: false, avwapBal: false, fitCone: false, lupa: false };
+const mrxView = {}, mrxPin = {}, mrxVpPin = {}, mrxOvCache = new Map(), mobDetTabByTk = {};
+const MOB_LAYER_PT = {demand:'Demanda',memory:'Memória',physical:'Infra física',networking:'Networking',storage:'Armazenamento',compute:'Compute',software:'Software',financing:'Financiamento',quantum:'Quantum'};
+
+const MOB_GLOSSARIO = [
+  {
+    id: 'vol_preco',
+    cat: 'Gráfico de Candles',
+    termo: 'Volume por Faixa de Preço (Barras Laterais)',
+    curto: 'As barras horizontais na lateral direita do 1º andar somam o volume negociado em cada nível de preço na janela visível. A barra dourada destaca a faixa onde mais ações trocaram de mãos; as cinzas mostram faixas secundárias.',
+    uso: 'Quando a barra dourada está abaixo da cotação atual, funciona como um colchão natural de defesa (suporte de volume). Quando está acima, indica muitos compradores antigos empatados e pode frear subidas (resistência).',
+    busca: 'volume lateral perfil barras laterais poc faixa preco dourada cinza colchao suporte resistencia'
+  },
+  {
+    id: 'grafico_3_andares',
+    cat: 'Gráfico de Candles',
+    termo: 'Gráfico de Candles em 3 Andares',
+    curto: 'Une três leituras sincronizadas na mesma linha do tempo: 1º andar com preço, médias, régua fundamental e volume lateral; 2º andar com impulso e força contra o setor; 3º andar com o múltiplo histórico de 5 anos.',
+    uso: 'Use 1M a 5A e Diário/Semanal/Mensal para ajustar o horizonte, arraste ou faça pinça para zoom e toque nas pílulas da legenda para ligar ou desligar cada linha.',
+    busca: 'candles velas grafico tres andares zoom diario semanal mensal legenda mira'
+  },
+  {
+    id: 'medias_50_200',
+    cat: 'Gráfico de Candles',
+    termo: 'Média 50d e Média 200d',
+    curto: 'Preço médio de fechamento dos últimos 50 pregões (azul tracejada, ritmo de médio prazo) e dos últimos 200 pregões (amarela contínua, direção estrutural de longo prazo).',
+    uso: 'Cotação acima da Média 200d inclinada para cima confirma estrutura saudável. Perder a Média 50d sinaliza desaceleração tática no curto prazo.',
+    busca: 'mm50 mm200 media movel 50d 200d cruzamento tendencia'
+  },
+  {
+    id: 'trilha_atr',
+    cat: 'Gráfico de Candles',
+    termo: 'Proteção Móvel (Trilha ATR)',
+    curto: 'Linha laranja pontilhada calculada pela oscilação típica semanal da ação (ATR). Ela sobe acompanhando as máximas da tendência e nunca recua quando o preço cede.',
+    uso: 'Serve como referência dinâmica para proteger ganhos acumulados sem sair cedo demais por oscilações normais do dia a dia.',
+    busca: 'protecao movel trilha atr linha laranja pontilhada volatilidade stop'
+  },
+  {
+    id: 'avwap',
+    cat: 'Gráfico de Candles',
+    termo: 'Preço Médio do Topo e Pós-Balanço',
+    curto: 'Mostram o preço médio real ponderado pelo volume negociado desde o último topo relevante (linha lilás) ou desde o pregão do último resultado trimestral (linha roxa tracejada).',
+    uso: 'Acima da linha Pós-balanço, o fluxo comprador desde o último resultado está no lucro; abaixo dela, há oferta represada de quem comprou após o balanço.',
+    busca: 'avwap vwap preco medio topo pos balanco resultado lilas roxa'
+  },
+  {
+    id: 'impulso',
+    cat: 'Gráfico de Candles',
+    termo: 'Impulso (Andar 2 — Barras)',
+    curto: 'Oscilador de alinhamento que combina direção e velocidade do preço em quatro janelas de tempo, variando de −100 a +100.',
+    uso: 'Barras azuis positivas confirmam tração compradora alinhada; barras vermelhas indicam perda de fôlego ou pressão vendedora dominante.',
+    busca: 'impulso andar 2 oscilador barras azuis vermelhas momento velocidade'
+  },
+  {
+    id: 'forca_setor',
+    cat: 'Gráfico de Candles',
+    termo: 'Força vs. Setor (Andar 2 — Linha Amarela)',
+    curto: 'Compara o desempenho relativo da empresa contra o ETF de referência do seu próprio segmento (como SMH em semicondutores, IGV em software ou GRID em infraestrutura elétrica).',
+    uso: 'Acima de 0% e subindo indica que a ação lidera seu setor; negativo mostra que está ficando para trás em relação aos pares.',
+    busca: 'forca relativa setor mansfield rs linha amarela etf smh igv grid qqq'
+  },
+  {
+    id: 'multiplo_5a',
+    cat: 'Gráfico de Candles',
+    termo: 'Múltiplo Histórico e Mediana 5 Anos (Andar 3)',
+    curto: 'Compara o múltiplo atual da empresa (ex.: P/L ou EV/Receita, conforme o perfil econômico do negócio) com a mediana dos últimos 5 anos (linha pontilhada).',
+    uso: 'Evita pagar múltiplo de euforia em pico de ciclo e ajuda a identificar descontos raros frente ao padrão histórico da própria empresa.',
+    busca: 'multiplo historico mediana 5 anos andar 3 percentil pl ev receita'
+  },
+  {
+    id: 'regua_pjt',
+    cat: 'Valuation & Régua',
+    termo: 'Régua [Piso · Valor Justo · Teto]',
+    curto: 'Três marcos fundamentais calculados pelos balanços auditados na SEC e pelo juro de 10 anos, 100% independentes da cotação da bolsa. Piso = estresse conservador; Valor Justo = equilíbrio central; Teto = otimismo cheio.',
+    uso: 'Novas compras buscam desconto abaixo do Valor Justo; acima do Teto, o preço já precifica cenário exuberante e pede cautela.',
+    busca: 'regua piso valor justo teto vj avaliacao intrinseco desconto premio'
+  },
+  {
+    id: 'assimetria',
+    cat: 'Valuation & Régua',
+    termo: 'Assimetria (Ganho ÷ Risco)',
+    curto: 'Divide o potencial de valorização até o Teto pela distância de risco estrutural até o Piso. Exemplo: 2,2× significa US$ 2,20 de potencial até o Teto para cada US$ 1,00 de risco até o Piso.',
+    uso: '≥ 2,0× classifica Barganha; entre 1,0× e 2,0× é Atrativa; abaixo de 1,0× indica Sem desconto; acima do Teto alerta para preço esticado.',
+    busca: 'assimetria ganho risco barganha atrativa sem desconto razao'
+  },
+  {
+    id: 'dcf_reverso',
+    cat: 'Valuation & Régua',
+    termo: 'Crescimento Exigido pelo Preço (10 anos)',
+    curto: 'Inverte o fluxo de caixa descontado para revelar qual crescimento anual a empresa precisa entregar pelos próximos 10 anos para justificar o preço atual na tela.',
+    uso: 'Compare essa taxa exigida com a capacidade histórica e setorial da empresa: quanto menor a exigência embutida num negócio forte, maior sua margem de segurança.',
+    busca: 'dcf reverso crescimento implicito exigido preco 10 anos expectativa'
+  },
+  {
+    id: 'trava_trimestral',
+    cat: 'Valuation & Régua',
+    termo: 'Vigência da Régua Trimestral (~90 dias)',
+    curto: 'Mantém Piso, Valor Justo e Teto ancorados durante o trimestre para impedir que o valuation oscile com manchetes diárias. Só recalcula antes de 90 dias se sair novo balanço oficial na SEC ou choque ≥ 0,50 p.p. no juro de 10 anos.',
+    uso: 'Garante disciplina: quem se move todos os dias na régua é o preço, não a meta fundamental.',
+    busca: 'vigencia trava trimestral 90 dias ancora recalculo estabilidade'
+  },
+  {
+    id: 'qualidade',
+    cat: 'Qualidade & Balanço',
+    termo: 'Nota de Qualidade (0 a 100)',
+    curto: 'Mede exclusivamente a excelência estrutural do negócio (sem misturar se a ação está cara ou barata), somando 5 pilares puros: Rentabilidade, Crescimento, Solvência, Caixa & Eficiência e Alocação & Diluição.',
+    uso: '≥ 75 define empresas de Elite; 60 a 74 indica qualidade Sólida; abaixo de 60 marca empresas Em Prova, que exigem maior desconto e posição menor.',
+    busca: 'qualidade nota 100 elite solida em prova 5 pilares roic rentabilidade'
+  },
+  {
+    id: 'caixa_livre_real',
+    cat: 'Qualidade & Balanço',
+    termo: 'Caixa Livre Real (pós-diluição em ações)',
+    curto: 'É o fluxo de caixa livre da operação após pagar investimentos físicos (Capex) e descontar integralmente a remuneração paga em ações a executivos e equipes (SBC).',
+    uso: 'Distingue empresas que geram dinheiro verdadeiro para o acionista daquelas que inflam o caixa contábil diluindo sua participação.',
+    busca: 'caixa livre real fcf sbc diluicao acoes capex ocf'
+  },
+  {
+    id: 'indicadores_sec',
+    cat: 'Qualidade & Balanço',
+    termo: 'Indicadores Contábeis Auditados (8 Blocos)',
+    curto: 'Conjunto de 50+ indicadores extraídos diretamente dos demonstrativos oficiais na SEC (10-Q, 10-K e 20-F), organizados em 8 blocos desde margens e ROIC até estoques, ciclo de caixa e recompras.',
+    uso: 'Consulte na aba 2. Valuation para auditar os números brutos por trás da nota de Qualidade e do modelo econômico.',
+    busca: 'indicadores contabeis auditados 8 blocos 33 50 roic margem estoque ccc'
+  },
+  {
+    id: 'rpo',
+    cat: 'Qualidade & Balanço',
+    termo: 'Contratos Futuros Já Assinados (RPO)',
+    curto: 'Receita contratualmente fechada com clientes que ainda será entregue e faturada nos próximos trimestres ou anos (backlog firme).',
+    uso: 'RPO elevado e crescente dá alta previsibilidade de receita futura em empresas de nuvem, software e infraestrutura.',
+    busca: 'rpo backlog contratos futuros assinados obrigacoes receita contratada'
+  },
+  {
+    id: 'contexto_card',
+    cat: 'Tendência & Risco',
+    termo: 'Contexto (Momento, Setor & Macro)',
+    curto: 'Resumo em português claro que conecta a leitura atual da ação (preço, médias, suporte e resistência) com o clima do seu setor e com o pano de fundo macroeconômico (juros, inflação PCE, Fed e VIX).',
+    uso: 'Leia primeiro ao abrir a gaveta da empresa para alinhar o quadro completo em poucos segundos.',
+    busca: 'contexto momento setor macro resumo leitura inicial'
+  },
+  {
+    id: 'fases',
+    cat: 'Tendência & Risco',
+    termo: 'As 4 Fases de Tendência da Ação',
+    curto: 'Classifica o ciclo gráfico em 4 estados: Tendência de Alta (estrutura ascendente), Lateral Pós-Queda (construindo piso após cair), Lateral Pós-Alta (perdendo inclinação no topo) e Tendência de Queda (abaixo das médias).',
+    uso: 'Prefira acumular em Tendência de Alta ou quando um ativo descontado estabiliza em Lateral Pós-Queda; evite aumentar exposição durante Tendência de Queda.',
+    busca: 'fase tendencia alta queda lateral pos alta pos queda ciclo'
+  },
+  {
+    id: 'suporte_res',
+    cat: 'Tendência & Risco',
+    termo: 'Suporte Forte e Resistência',
+    curto: 'Suporte é o piso abaixo do preço atual onde médias, faixa de volume e fundos anteriores convergem para amortecer quedas. Resistência é o teto acima do preço onde a oferta vendedora costuma reaparecer.',
+    uso: 'Compras próximas a um suporte forte melhoram a relação risco/retorno; proximidade de resistência pede paciência para evitar comprar esticado.',
+    busca: 'suporte forte resistencia piso tecnico teto tecnico fronteira'
+  },
+  {
+    id: 'stop_revisao',
+    cat: 'Tendência & Risco',
+    termo: 'Stop / Revisão',
+    curto: 'Nível objetivo em dólar para disciplina de risco. Opera como Proteção móvel (preservando ganhos em tendência de alta) ou Revisão de tese (nível onde a perda de suporte pede reavaliar os fundamentos).',
+    uso: 'Quando o suporte semanal está acima da trilha ATR do gráfico, o painel adota o suporte mais próximo e mostra ambos os valores sem ambiguidade.',
+    busca: 'stop revisao tese protecao nivel dolar perda suporte'
+  },
+  {
+    id: 'teto_peso',
+    cat: 'Tendência & Risco',
+    termo: 'Volatilidade 60d e Teto Sugerido',
+    curto: 'Mede a intensidade das oscilações da ação nos últimos 60 dias e calcula o peso máximo individual prudente para aquele papel.',
+    uso: 'Ativos mais voláteis ou com histórico curto recebem limite menor para proteger a carteira contra solavancos isolados.',
+    busca: 'volatilidade 60d teto sugerido peso maximo risco posicao'
+  },
+  {
+    id: 'ponto_entrada',
+    cat: 'Tendência & Risco',
+    termo: 'Ponto de Entrada (Watchlist)',
+    curto: 'Traduz a combinação entre desconto fundamental e estrutura gráfica em orientação prática: janela aberta em alta, reagindo no suporte, em base lateral ou aguardando formação de piso.',
+    uso: 'Evita comprar apenas porque parece barata enquanto o gráfico ainda cai sem suporte formado.',
+    busca: 'ponto entrada janela aberta aguardar piso base watchlist timing'
+  },
+  {
+    id: 'matrix_catalan',
+    cat: 'Painel & Macro',
+    termo: 'Matrix Catalan (X × Y × Z)',
+    curto: 'Mapa visual dos 97 ativos cruzando Assimetria, Qualidade e Tendência. Permite escolher qual dimensão ocupa o Eixo X, o Eixo Y e os filtros Z, além de tocar nas faixas laterais para focar num cruzamento.',
+    uso: 'O canto superior direito reúne os melhores candidatos; ativos com anel dourado indicam posições presentes na carteira.',
+    busca: 'matrix catalan quadrante tabuleiro eixo x y corte z foco'
+  },
+  {
+    id: 'mare_etfs',
+    cat: 'Painel & Macro',
+    termo: 'Entorno & Maré Setorial (8 ETFs)',
+    curto: 'Monitora os 8 índices que ditam o fluxo institucional (SPY, RSP, QQQ, SMH, IGV, GRID, HYG e EEM), classificando cada corrente em Setor em Alta, Setor Lateral, Perdeu Força ou Setor em Queda.',
+    uso: 'Toque no card de um ETF para abrir o gráfico e líderes do segmento, ou em Filtrar para listar apenas as empresas ligadas àquela maré.',
+    busca: 'entorno mare setorial 8 etfs spy rsp qqq smh igv grid hyg eem'
+  },
+  {
+    id: 'reguas_macro',
+    cat: 'Painel & Macro',
+    termo: '9 Réguas de Risco (Macro & Carteira)',
+    curto: 'Semáforo rápido em 4 cores (verde = saudável, amarelo = atenção, vermelho = limite estourado, cinza = atualizar) para Juro 10 anos, Fed, inflação PCE, chips (SOX), VIX, concentrações, caixa e próximo balanço.',
+    uso: 'Toque sobre qualquer uma das 9 réguas para exibir os limites exatos de atenção e risco.',
+    busca: 'reguas macro risco juro 10a us10y fed pce sox vix caixa concentracao'
+  },
+  {
+    id: 'radar_sinal',
+    cat: 'Painel & Macro',
+    termo: 'Radar ΔSinal (Mudanças Recentes)',
+    curto: 'Destaca automaticamente quais ações mudaram de sinal operacional desde a última sessão ou nos últimos 14 dias.',
+    uso: 'Toque em qualquer chip do Radar para abrir a gaveta da empresa e entender o que motivou a virada.',
+    busca: 'radar delta sinal mudancas trocas ultima sessao 14 dias'
+  },
+  {
+    id: 'solvencia',
+    cat: 'SEC & Governança',
+    termo: 'Portão de Solvência (0 a 100)',
+    curto: 'Avalia caixa estrito frente à dívida total (incluindo arrendamentos), Dívida Líquida / EBITDA e cobertura de juros pelo lucro operacional.',
+    uso: 'Atua como filtro eliminatório: se a solvência for reprovada, a régua de compra é bloqueada mesmo que o preço caia muito.',
+    busca: 'solvencia portao divida liquida ebitda cobertura juros caixa estrito bloqueada'
+  },
+  {
+    id: 'verificacoes_sec',
+    cat: 'SEC & Governança',
+    termo: 'Verificações Contábeis & Governança SEC',
+    curto: 'Auditoria automática de 6 frentes regulatórias: controles internos/auditor, investigações, atraso ou reapresentação de balanço, saída abrupta de CEO/CFO, adiantamentos atípicos de caixa e concentração perigosa com dívida.',
+    uso: 'Ocorrências graves acionam Quarentena Contábil; alertas moderados aplicam teto prudencial de 4% na exposição.',
+    busca: 'verificacoes contabeis governanca sec quarentena teto 4 auditoria ceo cfo'
+  },
+  {
+    id: 'form_sec',
+    cat: 'SEC & Governança',
+    termo: 'Formulários Oficiais da SEC (10-Q, 10-K, 8-K, 6-K, Form 4)',
+    curto: 'Documentos oficiais do regulador americano: 10-Q e 10-K são balanços trimestral e anual; 8-K (EUA) e 6-K (estrangeiras) trazem fatos relevantes; NT 10-Q aponta atraso contábil; Form 4 mostra compras/vendas de executivos.',
+    uso: 'Cada protocolo recebe tradução direta em português, selo de criticidade e atalho SEC ↗ para abrir o original.',
+    busca: 'formularios sec 10-q 10-k 8-k 6-k nt form 4 edgar fatos comunicados'
+  }
+];
+const MOB_GLOSS_BY_ID = Object.fromEntries(MOB_GLOSSARIO.map(t => [t.id, t]));
+const MOB_GLOSS_CATS = ['Todos', 'Gráfico de Candles', 'Valuation & Régua', 'Qualidade & Balanço', 'Tendência & Risco', 'Painel & Macro', 'SEC & Governança'];
+let mobGlossOpen = false, mobGlossQuery = '', mobGlossCat = 'Todos', mobGlossFocusId = null;
+let mobInfoAnchor = null, mobInfoPinned = false, mobInfoTmr = null;
+let mobSheetKey = null, mobDetTabActive = 'rx';
+const mobQuantumTecCache = new Map();
+
+function infoMobBtn(key, extraCls) {
+  if (!MOB_GLOSS_BY_ID[key]) return '';
+  return `<span role="button" tabindex="0" class="info-i${extraCls ? ' ' + extraCls : ''}" data-info="${esc(key)}" aria-label="Explicação">i</span>`;
+}
+
+function normMobGlossSearch(s, collapseJoiners) {
+  let out = String(s || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  if (collapseJoiners) out = out.replace(/([a-z0-9])[-/.]([a-z0-9])/g, '$1$2');
+  return out.replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function filterMobGlossTerms(query, cat) {
+  const tokens = normMobGlossSearch(query, true).split(/\s+/).filter(Boolean);
+  return MOB_GLOSSARIO.filter(it => {
+    if (cat && cat !== 'Todos' && it.cat !== cat) return false;
+    if (!tokens.length) return true;
+    const raw = `${it.termo} ${it.cat} ${it.curto} ${it.uso} ${it.busca || ''} ${it.id}`;
+    const hayLoose = normMobGlossSearch(raw, false);
+    const hayJoined = normMobGlossSearch(raw, true);
+    const hayCompact = hayLoose.replace(/\s+/g, '');
+    return tokens.every(tk => hayJoined.includes(tk) || hayLoose.includes(tk) || hayCompact.includes(tk));
+  });
+}
+
+function describeMobVolumeProfile(vpDyn, lastClose) {
+  if (!vpDyn || !Array.isArray(vpDyn.bins) || !vpDyn.bins.length) {
+    return {
+      hasData: false,
+      pocPrice: null,
+      peakBin: null,
+      roleTxt: '',
+      summaryHtml: 'barras laterais = volume por preço <span style="color:#94A3B8">(dourado = maior volume)</span>'
+    };
+  }
+  let peakBin = vpDyn.bins[0];
+  for (let i = 1; i < vpDyn.bins.length; i++) {
+    if (vpDyn.bins[i].rel > peakBin.rel) peakBin = vpDyn.bins[i];
+  }
+  if (!peakBin || !ok(peakBin.lo) || !ok(peakBin.hi)) {
+    return {
+      hasData: false,
+      pocPrice: null,
+      peakBin: null,
+      roleTxt: '',
+      summaryHtml: 'barras laterais = volume por preço <span style="color:#94A3B8">(dourado = maior volume)</span>'
+    };
+  }
+  let roleTxt = 'maior volume da janela';
+  if (ok(lastClose)) {
+    if (lastClose > peakBin.hi) roleTxt = 'abaixo do preço → suporte';
+    else if (lastClose < peakBin.lo) roleTxt = 'acima do preço → resistência';
+    else roleTxt = 'na faixa do preço atual';
+  }
+  const binSpan = Math.abs(peakBin.hi - peakBin.lo);
+  const dFmt = (peakBin.hi >= 100 && binSpan >= 1.5) ? 0 : ((peakBin.hi >= 10 && binSpan >= 0.25) ? 1 : 2);
+  return {
+    hasData: true,
+    pocPrice: ok(vpDyn.pocPrice) ? vpDyn.pocPrice : peakBin.mid,
+    peakBin,
+    roleTxt,
+    summaryHtml: `barra dourada <b style="color:#FDE68A">${fU(peakBin.lo, dFmt)}–${fU(peakBin.hi, dFmt)}</b> <span style="color:#94A3B8">(${esc(roleTxt)})</span>`
+  };
+}
+
+function syncMobBodyScrollLock() {
+  if (document.body && document.body.style) {
+    document.body.style.overflow = (mobSheetKey || mobGlossOpen || mrxModalTk) ? 'hidden' : '';
+  }
+}
+
+function updateMobGlossResultsDOM() {
+  const catsEl = document.getElementById('mgloss-cats-wrap');
+  const listEl = document.getElementById('mgloss-list-wrap');
+  const cntEl = document.getElementById('mgloss-cnt-lbl');
+  if (!listEl) return;
+  const items = filterMobGlossTerms(mobGlossQuery, mobGlossCat);
+  if (cntEl) cntEl.textContent = `${items.length}/${MOB_GLOSSARIO.length} termos`;
+  if (catsEl) {
+    catsEl.innerHTML = MOB_GLOSS_CATS.map(c => {
+      const n = c === 'Todos' ? filterMobGlossTerms(mobGlossQuery, 'Todos').length : filterMobGlossTerms(mobGlossQuery, c).length;
+      return `<button type="button" class="mgloss-cat${mobGlossCat === c ? ' on' : ''}" data-mgloss-cat="${esc(c)}">${esc(c)} (${n})</button>`;
+    }).join('');
+  }
+  if (!items.length) {
+    listEl.innerHTML = `<div class="m-sec-box" style="text-align:center;padding:18px 12px">
+      <div style="font:700 13.5px Georgia,serif;color:var(--navy);margin-bottom:4px">Nenhum termo para “${esc(mobGlossQuery)}”</div>
+      <div style="font-size:11.5px;color:var(--gray);margin-bottom:10px">Tente buscar por volume, assimetria, ATR, suporte, RPO, 8-K ou PCE.</div>
+      <button type="button" class="fbtn on" data-mgloss-clear="1">Limpar busca</button>
+    </div>`;
+    return;
+  }
+  listEl.innerHTML = items.map(it => `<div class="mgloss-it${mobGlossFocusId === it.id ? ' hl' : ''}" id="mgloss-it-${esc(it.id)}">
+    <div class="mgloss-ic">${esc(it.cat)}</div>
+    <div class="mgloss-it-t">${esc(it.termo)}</div>
+    <div class="mgloss-id">${esc(it.curto)}</div>
+    <div class="mgloss-iu"><b>Na prática:</b> ${esc(it.uso)}</div>
+  </div>`).join('');
+}
+
+function openMobGloss(focusId) {
+  hideMobInfoPop();
+  mobGlossOpen = true;
+  if (focusId && MOB_GLOSS_BY_ID[focusId]) {
+    mobGlossQuery = '';
+    mobGlossCat = 'Todos';
+    mobGlossFocusId = focusId;
+  } else {
+    mobGlossFocusId = null;
+  }
+  const bg = document.getElementById('mob-gloss-bg');
+  if (!bg) return;
+  bg.hidden = false;
+  syncMobBodyScrollLock();
+  bg.innerHTML = `<div class="mgloss-box" role="dialog" aria-label="Glossário Rápido">
+    <div class="mgloss-hdr">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <div>
+          <b style="font:700 15.5px Georgia,serif;color:var(--navy)">📖 Glossário Rápido</b>
+          <div style="font-size:10.8px;color:var(--gray)">Termos sem jargão &amp; leitura visual · <b id="mgloss-cnt-lbl"></b></div>
+        </div>
+        <button type="button" class="fbtn on" data-mgloss-close="1" style="padding:5px 10px">✕ Fechar</button>
+      </div>
+      <input type="search" id="mgloss-search-inp" class="mgloss-search" placeholder="Buscar termo ou sigla (ex.: volume, assimetria, ATR, 8-K, PCE)…" value="${esc(mobGlossQuery)}">
+      <div class="mgloss-cats" id="mgloss-cats-wrap"></div>
+    </div>
+    <div class="mgloss-body" id="mgloss-list-wrap"></div>
+  </div>`;
+  updateMobGlossResultsDOM();
+  const inp = document.getElementById('mgloss-search-inp');
+  if (inp) {
+    inp.addEventListener('input', () => {
+      mobGlossQuery = inp.value || '';
+      mobGlossFocusId = null;
+      updateMobGlossResultsDOM();
+    });
+  }
+  if (focusId) {
+    setTimeout(() => {
+      const target = document.getElementById('mgloss-it-' + focusId);
+      if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 35);
+  }
+}
+
+function closeMobGloss() {
+  mobGlossOpen = false;
+  mobGlossFocusId = null;
+  const bg = document.getElementById('mob-gloss-bg');
+  if (bg) { bg.hidden = true; bg.innerHTML = ''; }
+  syncMobBodyScrollLock();
+}
+
+function showMobInfoPop(anchorEl, pin) {
+  const pop = document.getElementById('mob-info-pop');
+  if (!pop || !anchorEl) return;
+  const key = anchorEl.dataset && anchorEl.dataset.info;
+  const item = key && MOB_GLOSS_BY_ID[key];
+  if (!item) return;
+  if (mobInfoTmr) { clearTimeout(mobInfoTmr); mobInfoTmr = null; }
+  document.querySelectorAll('.info-i.act').forEach(el => el.classList.remove('act'));
+  anchorEl.classList.add('act');
+  mobInfoAnchor = anchorEl;
+  mobInfoPinned = Boolean(pin);
+  pop.innerHTML = `<div class="minfo-cat">${esc(item.cat)}</div>
+    <div class="minfo-ttl"><span>${esc(item.termo)}</span><button type="button" class="minfo-lnk" data-minfo-close="1" style="color:#94A3B8;font-size:13px">✕</button></div>
+    <p class="minfo-p">${esc(item.curto)}</p>
+    <div class="minfo-uso"><b>Uso prático:</b> ${esc(item.uso)}</div>
+    <div class="minfo-ft"><span style="color:#94A3B8;font-size:10px">Toque fora para fechar</span><button type="button" class="minfo-lnk" data-minfo-gloss="${esc(item.id)}">Ver no 📖 Glossário ▸</button></div>`;
+  pop.style.maxHeight = 'calc(100vh - 24px)';
+  pop.style.overflowY = 'auto';
+  pop.style.left = '10px';
+  pop.style.top = '10px';
+  pop.hidden = false;
+  const rc = anchorEl.getBoundingClientRect();
+  const pr = pop.getBoundingClientRect();
+  const vw = window.innerWidth || 390, vh = window.innerHeight || 760;
+  const pw = pr.width || 310, ph = pr.height || 180;
+  let left = rc.left + rc.width / 2 - pw / 2;
+  left = Math.max(10, Math.min(vw - pw - 10, left));
+  let top = rc.bottom + 8;
+  if (top + ph > vh - 14 && rc.top - ph - 8 >= 10) top = rc.top - ph - 8;
+  top = Math.max(10, Math.min(vh - ph - 14, top));
+  pop.style.left = Math.round(left) + 'px';
+  pop.style.top = Math.round(top) + 'px';
+}
+
+function hideMobInfoPop() {
+  if (mobInfoTmr) { clearTimeout(mobInfoTmr); mobInfoTmr = null; }
+  mobInfoAnchor = null;
+  mobInfoPinned = false;
+  document.querySelectorAll('.info-i.act').forEach(el => el.classList.remove('act'));
+  const pop = document.getElementById('mob-info-pop');
+  if (pop) { pop.hidden = true; pop.innerHTML = ''; }
+}
+function scheduleHideMobInfoPop() {
+  if (mobInfoPinned) return;
+  if (mobInfoTmr) clearTimeout(mobInfoTmr);
+  mobInfoTmr = setTimeout(() => { if (!mobInfoPinned) hideMobInfoPop(); }, 150);
+}
 const OHLCV_5Y_BY_TK = {}, OHLCV_SHARDS_DONE = new Set(), OHLCV_SHARDS_PEND = {};
 let OHLCV_5Y_SOX = null;
 const MRX_PRESETS = {
@@ -641,7 +1145,7 @@ function ensureMobileMc33() {
   if (MC33_DOC || MC33_PEND || !AES_KEY) return;
   MC33_PEND = (async () => {
     try {
-      const r = await fetch('./carbon_mc33.enc.json?v=0167640ce1', { cache: 'no-store' });
+      const r = await fetch('./carbon_mc33.enc.json?v=43f55aaac9', { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       MC33_DOC = await tryDecryptEnvelope(env, AES_KEY);
@@ -661,7 +1165,7 @@ function loadMobile5yShard(sIdx) {
   if (OHLCV_SHARDS_PEND[sIdx]) return OHLCV_SHARDS_PEND[sIdx];
   OHLCV_SHARDS_PEND[sIdx] = (async () => {
     try {
-      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=ef7c2b725a`, { cache: 'no-store' });
+      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=be0e99fec7`, { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       const dec = await tryDecryptEnvelope(env, AES_KEY);
@@ -689,9 +1193,13 @@ function ensureMobile5yTicker(tk) {
   const sIdx = ohlcvShardIdx(tk);
   if (OHLCV_SHARDS_DONE.has(sIdx)) return;
   loadMobile5yShard(sIdx).then(() => {
-    document.querySelectorAll('[data-mrx-key]').forEach(cv => {
-      mountMobRaioX(cv, cv.dataset.mrxModal === '1');
-    });
+    if (mobSheetKey && mobSheetKey.split(':')[1] === tk && !document.querySelector(`#mob-sheet-bg [data-mrx-key$=":${CSS.escape(tk)}"]`)) {
+      syncMobSheet();
+    } else {
+      document.querySelectorAll('[data-mrx-key]').forEach(cv => {
+        mountMobRaioX(cv, cv.dataset.mrxModal === '1');
+      });
+    }
     if (mrxModalTk) syncMobRxModal();
   });
 }
@@ -1332,7 +1840,22 @@ function recomputeAll() {
   const velhaAg = idadeAg != null && idadeAg > limAgDias;
   const agItens = Object.fromEntries((agObj.itens || []).map(x => [x.id, x]));
   const fed = agItens.fed || {}, pce = agItens.pce_nucleo || {};
-  const dfed = daysBetweenISO(fed.proxima_reuniao), dpce = daysBetweenISO(pce.proxima_divulgacao);
+  let proxFedIso = fed.proxima_reuniao;
+  let dfed = daysBetweenISO(proxFedIso);
+  if ((dfed == null || dfed < 0) && Array.isArray(fed.proximas_reunioes)) {
+    for (const cf of fed.proximas_reunioes) {
+      const dcf = daysBetweenISO(cf);
+      if (dcf != null && dcf >= 0) { proxFedIso = String(cf).slice(0, 10); dfed = dcf; break; }
+    }
+  }
+  let proxPceIso = pce.proxima_divulgacao;
+  let dpce = daysBetweenISO(proxPceIso);
+  if ((dpce == null || dpce < 0) && Array.isArray(pce.proximas_divulgacoes)) {
+    for (const cp of pce.proximas_divulgacoes) {
+      const dcp = daysBetweenISO(cp);
+      if (dcp != null && dcp >= 0) { proxPceIso = String(cp).slice(0, 10); dpce = dcp; break; }
+    }
+  }
   const confFedIso = fed.conferido_em || agObj.atualizado_em;
   const idadeConfFed = confFedIso ? -daysBetweenISO(confFedIso) : idadeAg;
   const fedConfRecente = idadeConfFed != null && idadeConfFed <= limAgDias;
@@ -1345,14 +1868,14 @@ function recomputeAll() {
     id:'fed', nome:'Fed', curto:'Fed',
     valor: dfed == null ? '—' : (fedVencido ? 'atualizar' : `${dfed} dia${dfed === 1 ? '' : 's'}`),
     cor: (dfed == null || fedVencido) ? 'z' : corLim(dfed, R.fed, false),
-    detalhe: fedVencido ? 'agenda vencida' : (fed.proxima_reuniao ? 'reunião ' + fmtData(fed.proxima_reuniao) : 'sem data'),
+    detalhe: fedVencido ? 'agenda vencida' : (proxFedIso ? 'reunião ' + fmtData(proxFedIso) : 'sem data'),
   });
   const pceDetalhe = !ok(pce.valor)
     ? 'sem dado'
     : (pceVencido
       ? 'divulgação anterior expirada'
-      : ((dpce != null && dpce >= 0 && pce.proxima_divulgacao)
-        ? 'em 12m · próximo ' + fmtData(pce.proxima_divulgacao)
+      : ((dpce != null && dpce >= 0 && proxPceIso)
+        ? 'em 12m · próximo ' + fmtData(proxPceIso)
         : (pce.referencia ? `em 12m · ref. ${pce.referencia} (aguardando agenda BEA)` : 'em 12m')));
   reguas.push({
     id:'pce', nome:'PCE núcleo', curto:'PCE',
@@ -2030,14 +2553,40 @@ function mrxDailyFromWeeklyChandelier(dailyBars, seedWeeklyBars, finalStopVal) {
   return out;
 }
 
+function getMobQuantumTec(tk) {
+  const full5 = OHLCV_5Y_BY_TK[tk];
+  const tc = ((RAW_FEED && RAW_FEED.techCompact && RAW_FEED.techCompact.byTk) || {})[tk];
+  let barsD = (full5 && Array.isArray(full5.d) && full5.d.length) ? full5.d.slice() : ((tc && Array.isArray(tc.d) && tc.d.length) ? tc.d.slice() : []);
+  if (!barsD.length || !window.CarbonCandles1W) return null;
+  const cq = (quotesOverride || {})[tk];
+  if (cq && ok(cq.last) && cq.last > 0 && window.CarbonTechnical) {
+    barsD = window.CarbonTechnical.applyLiveQuoteToBars(barsD, cq, resolveQuoteDt(cq, barsD, new Date().toISOString().slice(0, 10)));
+  }
+  const lastB = barsD[barsD.length - 1] || [];
+  const ck = `${tk}|${barsD.length}|${lastB[0] || ''}|${lastB[4] || ''}`;
+  if (mobQuantumTecCache.has(ck)) return mobQuantumTecCache.get(ck);
+  const benchC = (((RAW_FEED && RAW_FEED.etfCompact && RAW_FEED.etfCompact.byTk) || {})['QQQ'] || {}).d || ((RAW_FEED && RAW_FEED.techCompact && RAW_FEED.techCompact.sox) || []);
+  const prof = window.CarbonCandles1W.computeTacticalCandleProfile(barsD, benchC, { benchEtf: 'QQQ' });
+  if (mobQuantumTecCache.size > 16) mobQuantumTecCache.delete(mobQuantumTecCache.keys().next().value);
+  mobQuantumTecCache.set(ck, prof);
+  return prof;
+}
+function fmtDlEbitdaMob(svM) {
+  if (!svM) return '—';
+  if (ok(svM.dividaLiquidaEbitda)) return fX(svM.dividaLiquidaEbitda, 1);
+  if (ok(svM.dividaLiquidaCompleta)) return svM.dividaLiquidaCompleta <= 0 ? 'Caixa líq.' : 'EBITDA ≤ 0';
+  return '—';
+}
 function mrxResolveLevels(tk) {
   const posObj = LIVE && (LIVE.pos || []).find(x => x.tk === tk);
   const wlObj = LIVE && (LIVE.wl || []).find(x => x.tk === tk);
   const etfObj = LIVE && (LIVE.etfsEntorno || []).find(x => x.tk === tk);
   const isEtf = Boolean(etfObj && !posObj && !wlObj);
+  const isQuantum = Boolean(!isEtf && posObj && posObj.quantum && !wlObj);
+  const semRegua = isEtf || isQuantum;
   const c = (posObj && posObj.carbon) || wlObj || {};
   const rPre = (posObj && posObj.tecnico) || (wlObj && wlObj.tecnico) || (etfObj && etfObj.tecnico) || {};
-  const t1w = c.tecnicoSemanal || {};
+  const t1w = c.tecnicoSemanal || (isQuantum ? (getMobQuantumTec(tk) || {}) : {});
   const med = t1w.medias || {};
   const anc = t1w.ancorasInstitucionais || {};
   const pxRef = isEtf
@@ -2101,16 +2650,19 @@ function mrxResolveLevels(tk) {
   const vs50 = ok(med.vsSma50Pct) ? med.vsSma50Pct : rPre.vsSma50Pct;
   const avTopoVal = ok(anc.avwapTopo) ? anc.avwapTopo : rPre.avwapTopo;
   const avBalVal = ok(anc.avwapBalanco) ? anc.avwapBalanco : rPre.avwapBalanco;
-  const reguaBloq = !isEtf && (c.portaoSolvencia === 'VETO_SOLVENCIA' || Boolean(c.quarentenaSec));
-  const pisoVal = !isEtf && !reguaBloq && ok(c.valorPiso) ? c.valorPiso : null;
-  const justoVal = !isEtf && !reguaBloq && ok(c.valorJusto) ? c.valorJusto : null;
-  const tetoVal = !isEtf && !reguaBloq && ok(c.valorTeto) ? c.valorTeto : null;
-  return { isEtf, pxRef, c, rPre, t1w, sma200Val, sma50Val, vs200, vs50, protVal, supVal, resVal, avTopoVal, avBalVal, pisoVal, justoVal, tetoVal, reguaBloq };
+  const reguaBloq = !semRegua && (c.portaoSolvencia === 'VETO_SOLVENCIA' || Boolean(c.quarentenaSec));
+  const pisoVal = !semRegua && !reguaBloq && ok(c.valorPiso) ? c.valorPiso : null;
+  const justoVal = !semRegua && !reguaBloq && ok(c.valorJusto) ? c.valorJusto : null;
+  const tetoVal = !semRegua && !reguaBloq && ok(c.valorTeto) ? c.valorTeto : null;
+  return { isEtf, isQuantum, semRegua, pxRef, c, rPre, t1w, sma200Val, sma50Val, vs200, vs50, protVal, supVal, resVal, avTopoVal, avBalVal, pisoVal, justoVal, tetoVal, reguaBloq };
 }
 
 function mrxStrokeSVG(kind, color) {
   if (kind === 'ruler') {
     return `<span class="mrx-sw"><svg width="17" height="7" viewBox="0 0 17 7"><line x1="0" y1="5.5" x2="4.6" y2="5.5" stroke="#34D399" stroke-width="2" stroke-dasharray="1.9,1"/><line x1="6.1" y1="3.5" x2="10.8" y2="3.5" stroke="#C8A24B" stroke-width="2" stroke-dasharray="1.9,1"/><line x1="12.3" y1="1.5" x2="17" y2="1.5" stroke="#F59E0B" stroke-width="2" stroke-dasharray="1.9,1"/></svg></span>`;
+  }
+  if (kind === 'vprof') {
+    return `<span class="mrx-sw"><svg width="15" height="7" viewBox="0 0 15 7"><rect x="6.5" y="0.5" width="8" height="1.7" rx="0.5" fill="#94A3B8"/><rect x="1" y="2.7" width="13.5" height="1.9" rx="0.5" fill="#EAB308"/><rect x="4.5" y="5" width="10" height="1.6" rx="0.5" fill="#94A3B8"/></svg></span>`;
   }
   if (kind === 'bars') {
     return `<span class="mrx-sw"><svg width="15" height="7" viewBox="0 0 15 7"><rect x="1" y="1" width="2.5" height="5" fill="#38BDF8"/><rect x="5" y="2" width="2.5" height="4" fill="#38BDF8"/><rect x="9" y="2.5" width="2.5" height="3.5" fill="#F87171"/></svg></span>`;
@@ -2153,11 +2705,12 @@ function mrxControlsHTML(tk, isEtfCard, isModal) {
     ${pill('mm200', 'solid', '#FACC15', 'Média 200d', ok(lv.sma200Val) ? fmtShortMobU(lv.sma200Val) : 's/ 200d')}
     ${pill('mm50', 'dashed', '#38BDF8', 'Média 50d', ok(lv.sma50Val) ? fmtShortMobU(lv.sma50Val) : '—')}
     ${pill('trava', 'dotted', '#FB923C', isEtfCard ? 'Proteção móvel' : 'Proteção móvel (ATR)', ok(lv.protVal) ? fmtShortMobU(lv.protVal) : '—')}
-    ${!isEtfCard ? pill('cone', 'ruler', '#C8A24B', 'Régua: Piso / Justo / Teto', regTxt) : ''}
-    ${!isEtfCard && mrxOpt.cone && !lv.reguaBloq ? `<button type="button" class="mrx-pill${mrxOpt.fitCone?'':' off'}" data-mrx-opt="fitCone"><span>⇕ Enquadrar</span></button>` : ''}
+    ${!lv.semRegua ? pill('cone', 'ruler', '#C8A24B', 'Régua: Piso / Justo / Teto', regTxt) : ''}
+    ${!lv.semRegua && mrxOpt.cone && !lv.reguaBloq ? `<button type="button" class="mrx-pill${mrxOpt.fitCone?'':' off'}" data-mrx-opt="fitCone"><span>⇕ Enquadrar</span></button>` : ''}
     ${ok(lv.supVal) ? pill('suporte', 'solid', '#4ADE80', 'Suporte forte', fmtShortMobU(lv.supVal)) : ''}
+    <button type="button" class="mrx-pill${mrxOpt.volPerfil?'':' off'}" data-mrx-opt="volPerfil">${mrxStrokeSVG('vprof', '#C8A24B')}<span>Volume por preço</span><span class="mrx-pv" data-mrx-vp-pill="${esc(tk)}"></span></button>
     ${pill('avwapTopo', 'solid', '#818CF8', 'Preço médio do topo', ok(lv.avTopoVal) ? fmtShortMobU(lv.avTopoVal) : '')}
-    ${!isEtfCard ? pill('avwapBal', 'dashed', '#C084FC', 'Pós-balanço', ok(lv.avBalVal) ? fmtShortMobU(lv.avBalVal) : '') : ''}
+    ${!lv.semRegua ? pill('avwapBal', 'dashed', '#C084FC', 'Pós-balanço', ok(lv.avBalVal) ? fmtShortMobU(lv.avBalVal) : '') : ''}
   </div>`;
 }
 
@@ -2168,14 +2721,22 @@ function mrxFloors23LegendHTML(tk, vh) {
   const metLbl = (vh && vh.metrica) || 'Múltiplo 5a';
   return `<div class="mrx-fl-leg">
     <div class="mrx-fl-row">
+      <span class="mrx-fl-tag">Andar 1</span>
+      <div class="mrx-fl-items"><span>${mrxStrokeSVG('vprof', '#C8A24B')} <b>Volume por preço</b>${infoMobBtn('vol_preco')}: <span data-mrx-vp-info="${esc(tk)}">barras laterais <span style="color:#94A3B8">(dourado = maior volume)</span></span></span></div>
+    </div>
+    <div class="mrx-fl-row">
       <span class="mrx-fl-tag">Andar 2</span>
-      <span style="display:inline-flex;align-items:center;gap:3px">${mrxStrokeSVG('bars', '#38BDF8')}<b>Impulso</b></span>
-      <span style="display:inline-flex;align-items:center;gap:3px">${mrxStrokeSVG('solid', '#FACC15')}<b>Força vs. Setor (${esc(bLbl)})</b>: <b style="color:${(rsVal||0)>=0?'#34D399':'#F87171'}">${ok(rsVal)?fP(rsVal,1):'—'}</b></span>
+      <div class="mrx-fl-items">
+        <span style="display:inline-flex;align-items:center;gap:3px">${mrxStrokeSVG('bars', '#38BDF8')}<b>Impulso</b>${infoMobBtn('impulso')}</span>
+        <span style="display:inline-flex;align-items:center;gap:3px">${mrxStrokeSVG('solid', '#FACC15')}<b>Força vs. Setor (${esc(bLbl)})</b>${infoMobBtn('forca_setor')}: <b style="color:${(rsVal||0)>=0?'#34D399':'#F87171'}">${ok(rsVal)?fP(rsVal,1):'—'}</b></span>
+      </div>
     </div>
     <div class="mrx-fl-row">
       <span class="mrx-fl-tag">Andar 3</span>
-      <span style="display:inline-flex;align-items:center;gap:3px">${mrxStrokeSVG('solid', '#E2E8F0')}<b>${esc(metLbl)}</b>: <b style="color:#FDE68A">${vh && ok(vh.atual)?f1(vh.atual)+'×':'—'}</b></span>
-      <span style="display:inline-flex;align-items:center;gap:3px">${mrxStrokeSVG('dotted', '#94A3B8')}<b>Mediana 5 anos</b>: <b>${vh && ok(vh.mediana5a)?f1(vh.mediana5a)+'×':'—'}</b></span>
+      <div class="mrx-fl-items">
+        <span style="display:inline-flex;align-items:center;gap:3px">${mrxStrokeSVG('solid', '#E2E8F0')}<b>${esc(metLbl)}</b>: <b style="color:#FDE68A">${vh && ok(vh.atual)?f1(vh.atual)+'×':'—'}</b></span>
+        <span style="display:inline-flex;align-items:center;gap:3px">${mrxStrokeSVG('dotted', '#94A3B8')}<b>Mediana 5 anos</b>${infoMobBtn('multiplo_5a')}: <b>${vh && ok(vh.mediana5a)?f1(vh.mediana5a)+'×':'—'}</b></span>
+      </div>
     </div>
   </div>`;
 }
@@ -2187,7 +2748,8 @@ function applyMrxRange(rng, tk) {
   else if (rng === '5A' && mrxTf === '1D') mrxTf = '1W';
   if (tk) mrxView[tk] = { win: null, offset: 0 };
   else Object.keys(mrxView).forEach(k => { mrxView[k] = { win: null, offset: 0 }; });
-  if (tk) delete mrxPin[tk];
+  if (tk) { delete mrxPin[tk]; delete mrxVpPin[tk]; }
+  else { Object.keys(mrxPin).forEach(k => delete mrxPin[k]); Object.keys(mrxVpPin).forEach(k => delete mrxVpPin[k]); }
 }
 
 function zoomMrx(tk, action, anchorRatio) {
@@ -2195,6 +2757,7 @@ function zoomMrx(tk, action, anchorRatio) {
   const total = bars.length;
   if (total < 10) return;
   const v = getMrxView(tk);
+  delete mrxVpPin[tk];
   if (action === 'reset') { mrxView[tk] = { win: null, offset: 0 }; delete mrxPin[tk]; return; }
   const curWin = Math.max(10, Math.min(total, v.win || mrxPresetBars(mrxRng, mrxTf)));
   const curEnd = Math.max(Math.min(10, total), total - Math.max(0, v.offset || 0));
@@ -2211,7 +2774,7 @@ function zoomMrx(tk, action, anchorRatio) {
 function syncMobRxModal() {
   const mod = document.getElementById('mrx-modal');
   if (!mod) return;
-  if (!mrxModalTk) { mod.hidden = true; mod.innerHTML = ''; return; }
+  if (!mrxModalTk) { mod.hidden = true; mod.innerHTML = ''; syncMobBodyScrollLock(); return; }
   const tk = mrxModalTk;
   const etfObj = (LIVE.etfsEntorno || []).find(e => e.tk === tk);
   const posObj = (LIVE.pos || []).find(x => x.tk === tk);
@@ -2220,8 +2783,9 @@ function syncMobRxModal() {
   const ttl = isEtfCard ? etfObj.rotulo : tk;
   const { vh: vhMod } = mrxBarsAndVh(tk, mrxTf);
   mod.hidden = false;
+  syncMobBodyScrollLock();
   mod.innerHTML = `<div class="mrx-top" style="margin-bottom:4px">
-    <b>Gráfico de Candles · ${esc(ttl)}</b>
+    <span style="display:inline-flex;align-items:center;gap:4px"><b>Gráfico de Candles · ${esc(ttl)}</b>${infoMobBtn('grafico_3_andares')}</span>
     <button class="mrx-zbtn exp" data-mrx-close="1">✕ Fechar</button>
   </div>
   ${mrxControlsHTML(tk, isEtfCard, true)}
@@ -2313,7 +2877,7 @@ function mountMobRaioX(cv, isModalFlag) {
   ctx.scale(dpr, dpr);
   ctx.fillStyle = '#0D1522'; ctx.fillRect(0, 0, W, H);
 
-  const padL = 6, padR = 54, profW = Math.round((W - padL - padR) * 0.12);
+  const padL = 6, padR = 54, profW = mrxOpt.volPerfil ? Math.round((W - padL - padR) * 0.13) : 0;
   const plotW = W - padL - padR - profW;
   const innerH = H - 42;
   const f1Top = 10, f1H = Math.round(innerH * 0.60);
@@ -2381,12 +2945,39 @@ function mountMobRaioX(cv, isModalFlag) {
   }
 
   const vpDyn = window.CarbonTechnical.computeVolumeProfile(bars, 24);
-  for (const b of (vpDyn && vpDyn.bins) || []) {
-    if (b.hi < pMin || b.lo > pMax) continue;
-    const yT = y1At(b.hi), yB = y1At(b.lo);
-    const bw = Math.max(2, b.rel * profW);
-    ctx.fillStyle = b.rel > 0.8 ? 'rgba(200,162,75,0.45)' : 'rgba(100,116,139,0.3)';
-    ctx.fillRect(padL + plotW + profW - bw, yT, bw, Math.max(2, yB - yT - 1));
+  const lastCloseM = bars.length ? bars[bars.length - 1][4] : null;
+  const vpInfoM = describeMobVolumeProfile(vpDyn, lastCloseM);
+  if (mrxOpt.volPerfil && profW > 0) {
+    ctx.save();
+    ctx.setLineDash([2, 2.5]);
+    ctx.strokeStyle = 'rgba(71, 85, 105, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL + plotW, f1Top);
+    ctx.lineTo(padL + plotW, f1Top + f1H);
+    ctx.stroke();
+    ctx.restore();
+    for (const b of (vpDyn && vpDyn.bins) || []) {
+      if (b.hi < pMin || b.lo > pMax) continue;
+      const yT = y1At(b.hi), yB = y1At(b.lo);
+      const bh = Math.max(2, yB - yT - 1);
+      const bw = Math.max(2, b.rel * (profW - 2));
+      const bx = padL + plotW + profW - bw;
+      const isPk = vpInfoM.peakBin && Math.abs(b.mid - vpInfoM.peakBin.mid) < 1e-6;
+      ctx.fillStyle = b.rel > 0.8 ? 'rgba(200,162,75,0.52)' : 'rgba(100,116,139,0.32)';
+      ctx.fillRect(bx, yT, bw, bh);
+      if (isPk) {
+        ctx.strokeStyle = 'rgba(250,204,21,0.78)';
+        ctx.lineWidth = 0.9;
+        ctx.strokeRect(bx + 0.5, yT + 0.5, Math.max(1, bw - 1), Math.max(1, bh - 1));
+      }
+    }
+    ctx.save();
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '600 7.8px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('Vol./Preço', padL + plotW + profW - 1, f1Top + 8);
+    ctx.restore();
   }
 
   const cw = Math.max(1.2, Math.min(9, (plotW / bars.length) * 0.66));
@@ -2522,6 +3113,9 @@ function mountMobRaioX(cv, isModalFlag) {
       ctx.fillStyle = '#FDE68A'; ctx.font = '700 9px sans-serif';
       ctx.fillText(lastV.toFixed(1).replace('.', ',') + '×', W - padR + 3, ycTxt);
     }
+  } else {
+    ctx.fillStyle = '#64748B'; ctx.font = '9px sans-serif';
+    ctx.fillText('Série de múltiplo 5a indisponível para este ativo', padL + 3, f3Top + Math.round(f3H * 0.62));
   }
 
   // Datas no eixo X
@@ -2530,7 +3124,17 @@ function mountMobRaioX(cv, isModalFlag) {
     if (bars[idx]) ctx.fillText(fmtData(bars[idx][0]), Math.max(padL, Math.min(padL + plotW - 44, xAt(idx) - 18)), H - 4);
   });
 
-  // Barra de leitura + mira vertical (Mira / toque)
+  const mContainer = cv.closest('.mrx-modal, .mrx-card');
+  const vpInfoElM = mContainer && mContainer.querySelector(`[data-mrx-vp-info="${CSS.escape(tk)}"]`);
+  if (vpInfoElM) {
+    vpInfoElM.innerHTML = mrxOpt.volPerfil ? vpInfoM.summaryHtml : '<span style="color:#64748B">oculto (toque em “Volume por preço” para exibir)</span>';
+  }
+  const vpPillElM = mContainer && mContainer.querySelector(`[data-mrx-vp-pill="${CSS.escape(tk)}"]`);
+  if (vpPillElM) {
+    vpPillElM.textContent = ok(vpInfoM.pocPrice) ? fmtShortMobU(vpInfoM.pocPrice) : '';
+  }
+
+  // Barra de leitura + mira vertical (Mira / toque nas velas ou nas barras laterais de volume)
   const readIdx = ok(mrxPin[tk]) ? Math.max(0, Math.min(bars.length - 1, mrxPin[tk])) : bars.length - 1;
   if (ok(mrxPin[tk])) {
     const px = xAt(readIdx);
@@ -2538,7 +3142,15 @@ function mountMobRaioX(cv, isModalFlag) {
     ctx.beginPath(); ctx.moveTo(px, f1Top); ctx.lineTo(px, f3Top + f3H); ctx.stroke(); ctx.restore();
   }
   const rdEl = document.querySelector(`[data-mrx-readout="${CSS.escape(key)}"]`);
-  if (rdEl && bars[readIdx]) {
+  const vpHit = mrxOpt.volPerfil && ok(mrxVpPin[tk]) && vpDyn && Array.isArray(vpDyn.bins)
+    ? vpDyn.bins.find(bn => mrxVpPin[tk] >= bn.lo && mrxVpPin[tk] <= bn.hi)
+    : null;
+  if (rdEl && vpHit) {
+    const roleTap = ok(lastCloseM)
+      ? (lastCloseM > vpHit.hi ? 'abaixo da cotação (atua como suporte)' : (lastCloseM < vpHit.lo ? 'acima da cotação (atua como resistência)' : 'na faixa da cotação atual'))
+      : '';
+    rdEl.innerHTML = `<b style="color:#FDE68A">Volume por preço</b> · Faixa <b>${fU(vpHit.lo,2)}–${fU(vpHit.hi,2)}</b> · Volume <b>${Math.round(vpHit.rel * 100)}%</b> do pico${vpHit.rel > 0.8 ? ' <span style="color:#FDE68A">(barra dourada)</span>' : ''}${roleTap ? ' · ' + esc(roleTap) : ''}`;
+  } else if (rdEl && bars[readIdx]) {
     const b = bars[readIdx], mv = vhAligned[readIdx];
     const rngNote = `${bars.length} barras${has5y?' · 5a':''}${!has5y && OHLCV_SHARDS_PEND[ohlcvShardIdx(tk)]?' · carregando 5a…':''}`;
     rdEl.innerHTML = `<b style="color:#FDE68A">${fmtData(b[0])}</b> · Fech. <b>${fU(b[4],2)}</b> (${fU(b[3],1)}–${fU(b[2],1)})` +
@@ -2564,6 +3176,7 @@ function mountMobRaioX(cv, isModalFlag) {
       tState = { mode: mrxOpt.lupa ? 'lupa' : 'pending', x0: t0.clientX, y0: t0.clientY, off0: offset, moved: false };
       if (mrxOpt.lupa) {
         const rcv = cv.getBoundingClientRect();
+        delete mrxVpPin[tk];
         mrxPin[tk] = Math.max(0, Math.min(bars.length - 1, Math.floor(((t0.clientX - rcv.left - padL) / plotW) * bars.length)));
         redrawMobRaioXForTk(tk);
       }
@@ -2573,6 +3186,7 @@ function mountMobRaioX(cv, isModalFlag) {
     if (!tState) return;
     if (ev.touches.length === 2 && tState.mode === 'pinch') {
       ev.preventDefault();
+      delete mrxVpPin[tk];
       const [a, b] = ev.touches;
       const dist = Math.max(10, Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY));
       const nextWin = Math.max(minBars, Math.min(barsAll.length, Math.round(tState.win0 * (tState.dist0 / dist))));
@@ -2590,6 +3204,7 @@ function mountMobRaioX(cv, isModalFlag) {
       if (tState.mode === 'lupa') {
         ev.preventDefault();
         const rcv = cv.getBoundingClientRect();
+        delete mrxVpPin[tk];
         mrxPin[tk] = Math.max(0, Math.min(bars.length - 1, Math.floor(((t0.clientX - rcv.left - padL) / plotW) * bars.length)));
         redrawMobRaioXForTk(tk);
         return;
@@ -2601,22 +3216,30 @@ function mountMobRaioX(cv, isModalFlag) {
         ev.preventDefault();
         const dBars = Math.round((dx / Math.max(80, plotW)) * bars.length);
         const nextOff = Math.max(0, Math.min(maxOff, tState.off0 + dBars));
-        if (nextOff !== v.offset) { v.offset = nextOff; delete mrxPin[tk]; redrawMobRaioXForTk(tk); }
+        if (nextOff !== v.offset) { v.offset = nextOff; delete mrxPin[tk]; delete mrxVpPin[tk]; redrawMobRaioXForTk(tk); }
       }
     }
   };
+  const handleTapPoint = (clientX, clientY) => {
+    const rcv = cv.getBoundingClientRect();
+    const lx = clientX - rcv.left, ly = clientY - rcv.top;
+    if (mrxOpt.volPerfil && profW > 0 && lx > padL + plotW && lx <= padL + plotW + profW && ly >= f1Top && ly <= f1Top + f1H) {
+      delete mrxPin[tk];
+      mrxVpPin[tk] = pMax - ((ly - f1Top) / Math.max(1, f1H)) * (pMax - pMin);
+    } else {
+      delete mrxVpPin[tk];
+      mrxPin[tk] = Math.max(0, Math.min(bars.length - 1, Math.floor(((lx - padL) / Math.max(1, plotW)) * bars.length)));
+    }
+    redrawMobRaioXForTk(tk);
+  };
   cv.ontouchend = ev => {
     if (tState && !tState.moved && tState.mode !== 'pinch') {
-      const rcv = cv.getBoundingClientRect();
-      mrxPin[tk] = Math.max(0, Math.min(bars.length - 1, Math.floor(((tState.x0 - rcv.left - padL) / plotW) * bars.length)));
-      redrawMobRaioXForTk(tk);
+      handleTapPoint(tState.x0, tState.y0);
     }
     tState = null;
   };
   cv.onclick = ev => {
-    const rcv = cv.getBoundingClientRect();
-    mrxPin[tk] = Math.max(0, Math.min(bars.length - 1, Math.floor(((ev.clientX - rcv.left - padL) / plotW) * bars.length)));
-    redrawMobRaioXForTk(tk);
+    handleTapPoint(ev.clientX, ev.clientY);
   };
 }
 
@@ -2792,10 +3415,24 @@ function buildMobMacroText(c) {
   const fedAtivo = !regFed || (regFed.valor !== 'atualizar' && regFed.valor !== '—');
   const j10 = LIVE && LIVE.juro10;
   const regVix = LIVE && (LIVE.reguas || []).find(r => r && r.id === 'vix');
+  const hojeIso = new Date().toISOString().slice(0, 10);
+  const pickNextIso = (prim, arr) => {
+    const p0 = prim ? String(prim).slice(0, 10) : '';
+    if (p0 && p0 >= hojeIso) return p0;
+    if (Array.isArray(arr)) {
+      for (const x of arr) {
+        const xs = x ? String(x).slice(0, 10) : '';
+        if (xs && xs >= hojeIso) return xs;
+      }
+    }
+    return p0 || '';
+  };
+  const proxPceIso = pickNextIso(pce.proxima_divulgacao, pce.proximas_divulgacoes);
+  const proxFedIso = pickNextIso(fed.proxima_reuniao, fed.proximas_reunioes);
   const parts = [];
   if (ok(j10)) parts.push(`juro 10a dos EUA em ${f1(j10)}%`);
-  if (ok(pce.valor) && pceAtivo) parts.push(`PCE núcleo em ${f1(pce.valor)}% em 12m`);
-  if (fed.taxa && fedAtivo) parts.push(`Fed em ${fed.taxa}${fed.proxima_reuniao ? ' (próx. ' + fmtData(fed.proxima_reuniao).slice(0, 5) + ')' : ''}`);
+  if (ok(pce.valor) && pceAtivo) parts.push(`PCE núcleo em ${f1(pce.valor)}% em 12m${proxPceIso ? ' (próx. ' + fmtData(proxPceIso).slice(0, 5) + ')' : ''}`);
+  if (fed.taxa && fedAtivo) parts.push(`Fed em ${fed.taxa}${proxFedIso ? ' (próx. ' + fmtData(proxFedIso).slice(0, 5) + ')' : ''}`);
   if (regVix && regVix.valor && regVix.valor !== '—') parts.push(`VIX em ${regVix.valor}`);
   let s = parts.length ? `No macro, o mercado opera com ${parts.join(', ')}.` : '';
   if (ok(j10) && j10 >= 4.5) {
@@ -2816,7 +3453,7 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
     let eh = '';
     if (ec && (ec.d || []).length) {
       eh += `<div class="mrx-card">
-        <div class="mrx-top"><b>Gráfico de Candles · ${esc(etfObj.rotulo)}</b></div>
+        <div class="mrx-top"><span style="display:inline-flex;align-items:center;gap:4px"><b>Gráfico de Candles · ${esc(etfObj.rotulo)}</b>${infoMobBtn('grafico_3_andares')}</span></div>
         ${mrxControlsHTML(tk, true, false)}
         ${t.travaRompida?`<div class="mrx-ban warn"><b>Proteção móvel perdida:</b> abaixo de ${fU(t.chandelierStop,1)}.</div>`:''}
         <canvas class="mrx-cv${mrxOpt.lupa?' lupa-on':''}" data-mrx-key="${esc(cardKey)}" data-mrx-modal="0"></canvas>
@@ -2824,29 +3461,19 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
         ${mrxFloors23LegendHTML(tk, vhE)}
       </div>`;
     }
-    eh += `<div class="expl"><b>${esc(labelSinalMob(etfObj.vereditoMare))}:</b> ${esc(limparLinguagemMob(etfObj.fraseMare))}</div>`;
-    if (etfObj.diagAmplitude) eh += `<div class="imp-box neutro"><b>AMPLITUDE:</b> ${esc(etfObj.diagAmplitude)}</div>`;
-    eh += `<div class="kv"><span class="k">Proteção móvel</span><span class="v ${t.travaRompida?'neg-c':'pos-c'}">${ok(t.chandelierStop)?fU(t.chandelierStop,2):'—'} (${ok(etfObj.distTravaPct)?fP(etfObj.distTravaPct,1):'—'})</span></div>`;
-    eh += `<div class="kv"><span class="k">Média 50d · Média 200d</span><span class="v">${ok(t.sma50)?fU(t.sma50,1)+' ('+fP(t.vsSma50Pct)+')':'—'} · ${ok(t.sma200)?fU(t.sma200,1)+' ('+fP(t.vsSma200Pct)+')':'—'}</span></div>`;
-    eh += `<div class="kv"><span class="k">20 dias · Máxima 52s</span><span class="v">${ok(etfObj.ret20d)?fP(etfObj.ret20d):'—'} · ${ok(etfObj.dd52)?fP(etfObj.dd52):'—'}</span></div>`;
-    eh += `<div class="kv"><span class="k">No Mapa (${bk.nPapeis||0} ativos)</span><span class="v"><b>${bk.acimaMm50Pct||0}%</b> &gt;50d · <b>${bk.acimaMm200Pct||0}%</b> &gt;200d · <b>${bk.est2Pct||0}%</b> em Alta</span></div>`;
-    if ((bk.perderamTrava || []).length) {
-      eh += `<div class="kv"><span class="k">Abaixo da Proteção</span><span class="v neg-c">${esc(bk.perderamTrava.join(', '))}</span></div>`;
-    }
-    if ((bk.lideres20d || []).length) {
-      eh += `<div style="margin-top:5px;font-size:10.5px;font-weight:700;color:var(--navy)">Líderes de Força em 20 dias:</div>`;
-      eh += `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px">${bk.lideres20d.map(l => `<button class="qmz-tk" data-mob-jump="${esc(l.tk)}">${esc(l.tk)} <span class="${l.rs20d>=0?'pos-c':'neg-c'}">${fP(l.rs20d)}</span></button>`).join('')}</div>`;
-    }
-    const antM = bk.antecamara || [];
-    if (antM.length) {
-      eh += `<div style="margin-top:6px;font-size:10.5px;font-weight:700;color:var(--navy)">Descontadas neste setor (${antM.length}):</div>`;
-      eh += `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px">${antM.map(a => `<button class="qmz-tk" data-mob-jump="${esc(a.tk)}">${esc(a.tk)} <span style="font-weight:400;color:#1D528A">${fX(a.pvJusto)}</span></button>`).join('')}</div>`;
-    }
-    const cartM = bk.carteira || [];
-    if (cartM.length) {
-      eh += `<div style="margin-top:6px;font-size:10.5px;font-weight:700;color:var(--navy)">Sua Carteira neste setor (${f1(bk.pesoCarteiraPct||0)}%):</div>`;
-      eh += `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px">${cartM.map(cp => `<button class="qmz-tk tenho" data-mob-jump="${esc(cp.tk)}">${esc(cp.tk)} <span style="font-weight:400;color:#6E5010">${f1(cp.peso)}%</span></button>`).join('')}</div>`;
-    }
+    eh += `<div class="m-sec-box">
+      <div class="m-sec-ttl"><span>Diagnóstico Setorial · ${esc(etfObj.tk)}${infoMobBtn('mare_etfs')}</span>${vrdBadge(etfObj.vereditoMare)}</div>
+      <div class="expl"><b>${esc(labelSinalMob(etfObj.vereditoMare))}:</b> ${esc(limparLinguagemMob(etfObj.fraseMare))}</div>
+      ${etfObj.diagAmplitude ? `<div class="imp-box neutro"><b>AMPLITUDE:</b> ${esc(etfObj.diagAmplitude)}</div>` : ''}
+      <div class="kv"><span class="k">Proteção móvel${infoMobBtn('trilha_atr')}</span><span class="v ${t.travaRompida?'neg-c':'pos-c'}">${ok(t.chandelierStop)?fU(t.chandelierStop,2):'—'} (${ok(etfObj.distTravaPct)?fP(etfObj.distTravaPct,1):'—'})</span></div>
+      <div class="kv"><span class="k">Média 50d · Média 200d${infoMobBtn('medias_50_200')}</span><span class="v">${ok(t.sma50)?fU(t.sma50,1)+' ('+fP(t.vsSma50Pct)+')':'—'} · ${ok(t.sma200)?fU(t.sma200,1)+' ('+fP(t.vsSma200Pct)+')':'—'}</span></div>
+      <div class="kv"><span class="k">20 dias · Máxima 52s</span><span class="v">${ok(etfObj.ret20d)?fP(etfObj.ret20d):'—'} · ${ok(etfObj.dd52)?fP(etfObj.dd52):'—'}</span></div>
+      <div class="kv"><span class="k">No Mapa (${bk.nPapeis||0} ativos)</span><span class="v"><b>${bk.acimaMm50Pct||0}%</b> &gt;50d · <b>${bk.acimaMm200Pct||0}%</b> &gt;200d · <b>${bk.est2Pct||0}%</b> em Alta</span></div>
+      ${(bk.perderamTrava || []).length ? `<div class="kv"><span class="k">Abaixo da Proteção</span><span class="v neg-c">${esc(bk.perderamTrava.join(', '))}</span></div>` : ''}
+      ${(bk.lideres20d || []).length ? `<div style="margin-top:8px;font-size:10.8px;font-weight:700;color:var(--navy)">Líderes de Força em 20 dias:</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px">${bk.lideres20d.map(l => `<button class="qmz-tk" data-mob-jump="${esc(l.tk)}">${esc(l.tk)} <span class="${l.rs20d>=0?'pos-c':'neg-c'}">${fP(l.rs20d)}</span></button>`).join('')}</div>` : ''}
+      ${(bk.antecamara || []).length ? `<div style="margin-top:8px;font-size:10.8px;font-weight:700;color:var(--navy)">Descontadas neste setor (${bk.antecamara.length}):</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px">${bk.antecamara.map(a => `<button class="qmz-tk" data-mob-jump="${esc(a.tk)}">${esc(a.tk)} <span style="font-weight:400;color:#1D528A">${fX(a.pvJusto)}</span></button>`).join('')}</div>` : ''}
+      ${(bk.carteira || []).length ? `<div style="margin-top:8px;font-size:10.8px;font-weight:700;color:var(--navy)">Sua Carteira neste setor (${f1(bk.pesoCarteiraPct||0)}%):</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px">${bk.carteira.map(cp => `<button class="qmz-tk tenho" data-mob-jump="${esc(cp.tk)}">${esc(cp.tk)} <span style="font-weight:400;color:#6E5010">${f1(cp.peso)}%</span></button>`).join('')}</div>` : ''}
+    </div>`;
     return `<div class="det">${eh}</div>`;
   }
 
@@ -2854,11 +3481,47 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
   const vh = (posObj && posObj.valHist) || (wlObj && wlObj.valHist) || {};
   const sent = (posObj && posObj.sentinela) || (wlObj && wlObj.sentinela) || {};
   if (posObj && posObj.quantum && !wlObj) {
-    return `<div class="det"><div class="expl"><b>Aposta Assimétrica (Cesta Quantum):</b> posição acompanhada pelo limite conjunto de 3% a 4% da carteira.</div></div>`;
+    ensureMobile5yTicker(tk);
+    const hasQBars = Boolean((((RAW_FEED.techCompact || {}).byTk && ((RAW_FEED.techCompact.byTk[tk] || {}).d || []).length)) || (OHLCV_5Y_BY_TK[tk] && (OHLCV_5Y_BY_TK[tk].d || []).length));
+    const qTotPct = (LIVE && Array.isArray(LIVE.pos))
+      ? LIVE.pos.filter(x => x.quantum && ok(x.peso)).reduce((s, x) => s + x.peso, 0)
+      : null;
+    const lvQ = hasQBars ? mrxResolveLevels(tk) : null;
+    const qTec = lvQ ? (lvQ.t1w || {}) : {};
+    const fNumQ = qTec.faseNum;
+    const fNomeQ = ({ 1: 'Lateral Pós-Queda', 2: 'Tendência de Alta', 3: 'Lateral Pós-Alta', 4: 'Tendência de Queda' })[fNumQ] || 'Em observação';
+    const fCorQ = ({ 1: '#2563EB', 2: '#0E7C61', 3: '#B45309', 4: '#DC2626' })[fNumQ] || '#64748B';
+    const sFatosQ = (sent && sent.fatos) || [];
+    let qh = '';
+    if (hasQBars) {
+      qh += `<div class="mrx-card">
+        <div class="mrx-top"><span style="display:inline-flex;align-items:center;gap:4px"><b>Gráfico de Candles · ${esc(tk)}</b>${infoMobBtn('grafico_3_andares')}</span></div>
+        ${mrxControlsHTML(tk, false, false)}
+        <canvas class="mrx-cv${mrxOpt.lupa?' lupa-on':''}" data-mrx-key="${esc(cardKey)}" data-mrx-modal="0"></canvas>
+        <div class="mrx-read" data-mrx-readout="${esc(cardKey)}">—</div>
+        ${mrxFloors23LegendHTML(tk, vh)}
+      </div>`;
+    } else if (AES_KEY && !OHLCV_SHARDS_DONE.has(ohlcvShardIdx(tk))) {
+      qh += `<div class="m-sec-box"><div class="mut-c" style="font-size:11px">Carregando histórico de candles de 5 anos…</div></div>`;
+    }
+    qh += `<div class="m-sec-box">
+      <div class="m-sec-ttl"><span>Posição · Cesta Quantum${infoMobBtn('teto_peso')}</span><span style="color:${fCorQ};text-transform:none;letter-spacing:0">● ${esc(fNomeQ)}</span></div>
+      <div class="expl"><b>Aposta Assimétrica (Cesta Quantum):</b> ativo opcional fora da régua tradicional dos 97 papéis, acompanhado pelo limite conjunto de <b>3% a 4% da carteira</b>${ok(qTotPct) ? ` (hoje em <b>${f1(qTotPct)}%</b>)` : ''}.</div>
+      <div class="kv"><span class="k">Peso individual · Cesta total</span><span class="v"><b>${ok(posObj.peso) ? f1(posObj.peso) + '%' : '—'}</b> · ${ok(qTotPct) ? f1(qTotPct) + '% (3%–4%)' : '3%–4%'}</span></div>
+      <div class="kv"><span class="k">Resultado aberto (G/P)</span><span class="v ${(posObj.gpp||0)>=0?'pos-c':'neg-c'}"><b>${fP(posObj.gpp)}</b> (${maskU((posObj.gp>0?'+':'')+fU(posObj.gp))})</span></div>
+      <div class="kv"><span class="k">Preço atual · Máxima 52s</span><span class="v"><b>${fU(posObj.price, 2)}</b> · ${ok(posObj.dmax) ? fP(posObj.dmax, 1) : '—'}</span></div>
+      ${lvQ ? `<div class="kv"><span class="k">Média 50d · Média 200d${infoMobBtn('medias_50_200')}</span><span class="v">${ok(lvQ.sma50Val)?fU(lvQ.sma50Val,2)+(ok(lvQ.vs50)?' ('+fP(lvQ.vs50,1)+')':''):'—'} · ${ok(lvQ.sma200Val)?fU(lvQ.sma200Val,2)+(ok(lvQ.vs200)?' ('+fP(lvQ.vs200,1)+')':''):'—'}</span></div>
+      <div class="kv"><span class="k">Suporte forte · Resistência${infoMobBtn('suporte_res')}</span><span class="v">${ok(lvQ.supVal)?fU(lvQ.supVal,2):'—'} · ${ok(lvQ.resVal)?fU(lvQ.resVal,2):'—'}</span></div>
+      <div class="kv"><span class="k">Trilha ATR (gráfico)${infoMobBtn('trilha_atr')}</span><span class="v ${(qTec.ancorasInstitucionais||{}).perdeuChandelierSemanal?'neg-c':''}">${ok(lvQ.protVal)?fU(lvQ.protVal,2)+((qTec.ancorasInstitucionais||{}).perdeuChandelierSemanal?' (perdida)':' (ativa)'):'—'}</span></div>` : ''}
+    </div>`;
+    if (sFatosQ.length) {
+      qh += `<div class="m-sec-box"><div class="m-sec-ttl"><span>Documentos &amp; Comunicados na SEC${infoMobBtn('form_sec')}</span></div>${sFatosQ.slice(0, 4).map(sf => renderMobSecDocHTML(sf, '')).join('')}</div>`;
+    }
+    return `<div class="det">${qh}</div>`;
   }
 
   ensureMobileMc33();
-  const subTab = mobDetTabByTk[tk] || 'rx';
+  const subTab = mobDetTabByTk[tk] || mobDetTabActive || 'rx';
   const tabsBar = `<div class="det-tabs-m">
     <button type="button" class="det-tab-m${subTab==='rx'?' on':''}" data-mdet-tk="${esc(tk)}" data-mdet-tab="rx">1. Visão Geral</button>
     <button type="button" class="det-tab-m${subTab==='val'?' on':''}" data-mdet-tk="${esc(tk)}" data-mdet-tab="val">2. Valuation</button>
@@ -2883,7 +3546,7 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
   if (subTab === 'rx') {
     if (((RAW_FEED.techCompact || {}).byTk && ((RAW_FEED.techCompact.byTk[tk] || {}).d || []).length) || (OHLCV_5Y_BY_TK[tk] && (OHLCV_5Y_BY_TK[tk].d || []).length)) {
       h += `<div class="mrx-card">
-        <div class="mrx-top"><b>Gráfico de Candles · ${esc(tk)}</b></div>
+        <div class="mrx-top"><span style="display:inline-flex;align-items:center;gap:4px"><b>Gráfico de Candles · ${esc(tk)}</b>${infoMobBtn('grafico_3_andares')}</span></div>
         ${mrxControlsHTML(tk, false, false)}
         ${vh.alertaCiclico?`<div class="mrx-ban warn">${esc(vh.alertaCiclico)}</div>`:''}
         <canvas class="mrx-cv${mrxOpt.lupa?' lupa-on':''}" data-mrx-key="${esc(cardKey)}" data-mrx-modal="0"></canvas>
@@ -2929,7 +3592,7 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
     const macroTxt = buildMobMacroText(c);
 
     h += `<div class="m-sec-box">
-      <div class="m-sec-ttl"><span><span class="m-step-num">1</span>Contexto</span></div>
+      <div class="m-sec-ttl"><span><span class="m-step-num">1</span>Contexto${infoMobBtn('contexto_card')}</span></div>
       <p class="m-ctx-p">${postura} ${esc(nivTxt)}</p>
       <p class="m-ctx-p">${entTxt ? entTxt + ' ' : ''}${esc(macroTxt)}</p>
     </div>`;
@@ -2947,13 +3610,13 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
       assimMobHtml = `<b class="${c.assimetria90d>=2?'pos-c':''}">${fX(c.assimetria90d)} · ${tagA}</b>`;
     }
     h += `<div class="m-sec-box">
-      <div class="m-sec-ttl"><span><span class="m-step-num">2</span>Régua &amp; Assimetria</span></div>
-      <div style="margin-bottom:6px">${coneBarHTML(c)}</div>
+      <div class="m-sec-ttl"><span><span class="m-step-num">2</span>Régua &amp; Assimetria${infoMobBtn('regua_pjt')}</span></div>
+      <div style="margin-bottom:8px">${coneBarHTML(c)}</div>
       <div class="kv"><span class="k">Piso · Justo · Teto</span><span class="v">${isVetoSolv ? `<span class="neg-c">Bloqueada</span>` : `<b>${fU(c.valorPiso,1)} · ${fU(c.valorJusto,1)} · ${fU(c.valorTeto,1)}</b>`}</span></div>
       <div class="kv"><span class="k">Preço vs. Valor Justo</span><span class="v">${fU(px,2)} ${ok(c.pvJusto)?'('+pvDescMob(c.pvJusto)+' · '+fX(c.pvJusto)+')':''}</span></div>
       <div class="kv"><span class="k">Até o Teto · Risco até Piso</span><span class="v">${!isVetoSolv && !isQuar && ok(c.ganhoPotencialPct) && ok(c.riscoEstruturalPct) ? `<span class="pos-c">+${f1(c.ganhoPotencialPct)}%</span> · <span class="neg-c">−${f1(c.riscoEstruturalPct)}%</span>` : '—'}</span></div>
-      <div class="kv"><span class="k">Assimetria (Ganho÷Risco)</span><span class="v">${assimMobHtml}</span></div>
-      <div class="kv"><span class="k">Crescimento exigido (10a)</span><span class="v">${ok(c.dcfReversoPct)?fP(c.dcfReversoPct,1)+' a.a.':'Lastro patrimonial'}</span></div>
+      <div class="kv"><span class="k">Assimetria (Ganho÷Risco)${infoMobBtn('assimetria')}</span><span class="v">${assimMobHtml}</span></div>
+      <div class="kv"><span class="k">Crescimento exigido (10a)${infoMobBtn('dcf_reverso')}</span><span class="v">${ok(c.dcfReversoPct)?fP(c.dcfReversoPct,1)+' a.a.':'Lastro patrimonial'}</span></div>
     </div>`;
 
     // 3. QUALIDADE (5 pilares puros + Indicadores de Qualidade)
@@ -2967,12 +3630,12 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
       ['Alocação & Diluição', pil.acionario]
     ];
     h += `<div class="m-sec-box">
-      <div class="m-sec-ttl"><span><span class="m-step-num">3</span>Qualidade · ${ok(qSc)?Math.round(qSc)+'/100':'—'}</span><span class="vrd ${qTr[1]}">${qTr[0]}</span></div>
+      <div class="m-sec-ttl"><span><span class="m-step-num">3</span>Qualidade · ${ok(qSc)?Math.round(qSc)+'/100':'—'}${infoMobBtn('qualidade')}</span><span class="vrd ${qTr[1]}">${qTr[0]}</span></div>
       <div class="mc-pilars-m">${pCards.map(([l, v]) => {
         const vn = ok(v) ? Math.max(0, Math.min(100, v)) : 0;
         return `<div class="mc-pilar-m"><span>${esc(l)}</span><div class="mc-pbar-m"><div class="mc-pfill-m" style="width:${vn}%;background:${vn>=68?'#1D7A68':(vn>=45?'#2366A8':'#C9831C')}"></div></div><b style="text-align:right;font-variant-numeric:tabular-nums">${ok(v)?Math.round(v):'—'}</b></div>`;
       }).join('')}</div>
-      ${f33 && (f33.indicadoresReis||[]).length ? `<div style="font:700 9.6px/1.2 -apple-system,sans-serif;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin:6px 0 3px">Indicadores de Qualidade</div><div class="mc-kings-m">${f33.indicadoresReis.map(kg => `<div class="mc-king-m"><span class="mk-k">${esc(limparRotuloIndMob(kg.k))}</span><span class="mk-v">${esc(fmtMcIndMob(kg))}</span></div>`).join('')}</div>` : (MC33_PEND ? `<div class="mut-c" style="font-size:10px;margin-top:3px">Carregando indicadores de qualidade…</div>` : '')}
+      ${f33 && (f33.indicadoresReis||[]).length ? `<div style="font:700 9.8px/1.25 -apple-system,sans-serif;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 4px;display:inline-flex;align-items:center;gap:3px">Indicadores de Qualidade${infoMobBtn('indicadores_sec')}</div><div class="mc-kings-m">${f33.indicadoresReis.map(kg => `<div class="mc-king-m"><span class="mk-k">${esc(limparRotuloIndMob(kg.k))}</span><span class="mk-v">${esc(fmtMcIndMob(kg))}</span></div>`).join('')}</div>` : (MC33_PEND ? `<div class="mut-c" style="font-size:10.5px;margin-top:4px">Carregando indicadores de qualidade…</div>` : '')}
     </div>`;
 
     // 4. FASE
@@ -3000,37 +3663,37 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
       const origLblM = isStopM
         ? (origM.includes('Chandelier') ? 'proteção móvel · ATR' : (origM.includes('Suporte') ? 'proteção móvel · suporte' : 'proteção móvel · −8%'))
         : (origM.includes('Piso') ? 'rev. tese · piso' : 'rev. tese · suporte');
-      mobStopRowsHtml = `<div class="kv"><span class="k">Stop / Revisão</span><span class="v"><b>${fU(prM.nivelUsd, 2)}</b> (${ok(prDistM) ? fP(prDistM, 1) + ' · ' : ''}${esc(origLblM)})</span></div>`;
+      mobStopRowsHtml = `<div class="kv"><span class="k">Stop / Revisão${infoMobBtn('stop_revisao')}</span><span class="v"><b>${fU(prM.nivelUsd, 2)}</b> (${ok(prDistM) ? fP(prDistM, 1) + ' · ' : ''}${esc(origLblM)})</span></div>`;
       if (ok(lv.protVal) && !sameAtrM) {
-        mobStopRowsHtml += `<div class="kv"><span class="k">Trilha ATR (gráfico)</span><span class="v ${anc.perdeuChandelierSemanal ? 'neg-c' : ''}">${fU(lv.protVal, 2)}${anc.perdeuChandelierSemanal ? ' (perdida)' : ' (ativa)'}</span></div>`;
+        mobStopRowsHtml += `<div class="kv"><span class="k">Trilha ATR (gráfico)${infoMobBtn('trilha_atr')}</span><span class="v ${anc.perdeuChandelierSemanal ? 'neg-c' : ''}">${fU(lv.protVal, 2)}${anc.perdeuChandelierSemanal ? ' (perdida)' : ' (ativa)'}</span></div>`;
       }
     } else {
-      mobStopRowsHtml = `<div class="kv"><span class="k">Stop / Revisão</span><span class="v ${anc.perdeuChandelierSemanal ? 'neg-c' : ''}">${ok(lv.protVal) ? fU(lv.protVal, 2) + (anc.perdeuChandelierSemanal ? ' (ATR perdida)' : ' (ATR ativa)') : '—'}</span></div>`;
+      mobStopRowsHtml = `<div class="kv"><span class="k">Stop / Revisão${infoMobBtn('stop_revisao')}</span><span class="v ${anc.perdeuChandelierSemanal ? 'neg-c' : ''}">${ok(lv.protVal) ? fU(lv.protVal, 2) + (anc.perdeuChandelierSemanal ? ' (ATR perdida)' : ' (ATR ativa)') : '—'}</span></div>`;
     }
     const bEtf = t1w.benchEtf || 'SPY';
     h += `<div class="m-sec-box">
-      <div class="m-sec-ttl"><span><span class="m-step-num">4</span>Fase</span><span style="color:${faseCor};text-transform:none;letter-spacing:0">● ${esc(faseNome)}${semTxt?' · '+esc(semTxt):''}</span></div>
-      <div class="expl" style="margin-bottom:6px">${esc(faseExpl)}</div>
+      <div class="m-sec-ttl"><span><span class="m-step-num">4</span>Fase${infoMobBtn('fases')}</span><span style="color:${faseCor};text-transform:none;letter-spacing:0">● ${esc(faseNome)}${semTxt?' · '+esc(semTxt):''}</span></div>
+      <div class="expl" style="margin-bottom:7px">${esc(faseExpl)}</div>
       <div class="kv"><span class="k">Sinal recente</span><span class="v ${c1w.temComprador?'pos-c':(c1w.temVendedor?'neg-c':'')}">${esc(cSemTxt)}${c1m&&c1m.descricao&&c1m.codigo!=='NEUTRO_1M'&&c1m.codigo!=='SEM_DADO_1M'?' · '+esc(limparLinguagemMob(c1m.descricao)):''}</span></div>
-      <div class="kv"><span class="k">Suporte forte · Resistência</span><span class="v">${esc(mobSupTxt)} · ${esc(mobResTxt)}</span></div>
+      <div class="kv"><span class="k">Suporte forte · Resistência${infoMobBtn('suporte_res')}</span><span class="v">${esc(mobSupTxt)} · ${esc(mobResTxt)}</span></div>
       ${mobStopRowsHtml}
-      <div class="kv"><span class="k">Força vs. Setor (${esc(bEtf)}) · Teto</span><span class="v">${ok(t1w.rsMansfield)?fP(t1w.rsMansfield,1):'—'} · ${ok(c.pesoMaxSugeridoPct)?'máx. '+f1(c.pesoMaxSugeridoPct)+'%':'—'}</span></div>
+      <div class="kv"><span class="k">Força vs. Setor (${esc(bEtf)}) · Teto${infoMobBtn('teto_peso')}</span><span class="v">${ok(t1w.rsMansfield)?fP(t1w.rsMansfield,1):'—'} · ${ok(c.pesoMaxSugeridoPct)?'máx. '+f1(c.pesoMaxSugeridoPct)+'%':'—'}</span></div>
       ${st.acionouProtecao2c ? `<div class="kv"><span class="k">Ponto de atenção</span><span class="v ${isVetoSolv||isQuar?'neg-c':''}" style="${isVetoSolv||isQuar?'':'color:#9A3412'}">${esc(limparLinguagemMob(st.detalhe2c || ''))}</span></div>` : ''}
     </div>`;
   } else if (subTab === 'val') {
     h += `<div class="m-sec-box">
-      <div class="m-sec-ttl"><span>Valuation &amp; Expectativa no Preço</span></div>
+      <div class="m-sec-ttl"><span>Valuation &amp; Expectativa no Preço${infoMobBtn('regua_pjt')}</span></div>
       ${c.implied && c.implied.fraseCompleta ? `<div class="imp-box ${esc(c.implied.tom||'neutro')}">${esc(limparLinguagemMob(c.implied.fraseCompleta))}</div>` : ''}
       ${c.resumoModelo ? `<div class="expl">${esc(limparLinguagemMob(c.resumoModelo))}</div>` : ''}
       ${histMobBox(c.baseHistorica)}
       <div class="kv"><span class="k">Régua [Piso · Justo · Teto]</span><span class="v">${isVetoSolv ? `<span class="neg-c">Bloqueada</span>` : `<b>${fU(c.valorPiso,1)} · ${fU(c.valorJusto,1)} · ${fU(c.valorTeto,1)}</b>`}</span></div>
-      <div class="kv"><span class="k">Vigência Trimestral</span><span class="v">Ref. ${esc(tr.anchorQuarter||'atual')}${ok(tr.anchorUs10y)?' · Juro 10a '+f1(tr.anchorUs10y)+'%':''}</span></div>
-      ${vh && vh.metrica ? `<div class="kv"><span class="k">${esc(vh.metrica)} (5 anos)</span><span class="v"><b>${ok(vh.atual)?f1(vh.atual)+'×':'—'}</b> vs. med. ${ok(vh.mediana5a)?f1(vh.mediana5a)+'×':'—'}</span></div>` : ''}
+      <div class="kv"><span class="k">Vigência Trimestral${infoMobBtn('trava_trimestral')}</span><span class="v">Ref. ${esc(tr.anchorQuarter||'atual')}${ok(tr.anchorUs10y)?' · Juro 10a '+f1(tr.anchorUs10y)+'%':''}</span></div>
+      ${vh && vh.metrica ? `<div class="kv"><span class="k">${esc(vh.metrica)} (5 anos)${infoMobBtn('multiplo_5a')}</span><span class="v"><b>${ok(vh.atual)?f1(vh.atual)+'×':'—'}</b> vs. med. ${ok(vh.mediana5a)?f1(vh.mediana5a)+'×':'—'}</span></div>` : ''}
     </div>`;
     if (f33) {
       const blks = f33.blocos8 || [];
       const nInds = blks.reduce((a, b) => a + ((b.itens||[]).length), 0);
-      h += `<div class="m-sec-box"><div class="m-sec-ttl"><span>Todos os ${nInds} Indicadores Auditados</span></div>` +
+      h += `<div class="m-sec-box"><div class="m-sec-ttl"><span>Todos os ${nInds} Indicadores Auditados${infoMobBtn('indicadores_sec')}</span></div>` +
         blks.map(b => `<div class="mc-bttl-m">${esc(b.titulo)}</div>` + (b.itens||[]).map(it => `<div class="kv"><span class="k">${esc(limparRotuloIndMob(it.k))}</span><span class="v">${esc(fmtMcIndMob(it))}</span></div>`).join('')).join('') +
         `</div>`;
     } else {
@@ -3039,7 +3702,7 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
   } else {
     const sFatos = sent.fatos || [], sCont = sent.contagio || [];
     h += `<div class="m-sec-box">
-      <div class="m-sec-ttl"><span>Documentos &amp; Comunicados na SEC</span></div>
+      <div class="m-sec-ttl"><span>Documentos &amp; Comunicados na SEC${infoMobBtn('form_sec')}</span></div>
       ${sent.revisaoTese ? `<div style="background:#EEF8F4;border:1px solid #9BD4C6;border-left:3px solid #115C4D;border-radius:4px;padding:6px 8px;margin-bottom:6px;font-size:10.5px;color:#0F3F35"><b>Tese Revisada (${fmtData(sent.revisaoTese.revisada_em)})</b><div style="margin-top:2px">${esc(sent.revisaoTese.resumo||'')}</div></div>` : ''}
       ${sFatos.length ? sFatos.slice(0, 5).map(sf => renderMobSecDocHTML(sf, '')).join('') : `<div class="mut-c" style="font-size:10.5px">Nenhum formulário relevante arquivado nos últimos 45 dias.</div>`}
       ${sCont.length ? `<div style="margin-top:6px;font-weight:700;font-size:10px;color:var(--navy)">Reflexo na Cadeia:</div>` + sCont.slice(0, 2).map(cg => renderMobSecDocHTML(cg, `<b>${esc(cg.origem)}</b> · `)).join('') : ''}
@@ -3048,15 +3711,16 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
     const svLbl = isVetoSolv ? 'Reprovada' : (c.portaoSolvencia === 'ATENCAO' ? 'Atenção' : 'Aprovada');
     const svCls = isVetoSolv ? 'trp' : (c.portaoSolvencia === 'ATENCAO' ? 'str' : 'buy');
     h += `<div class="m-sec-box">
-      <div class="m-sec-ttl"><span>Solvência (${ok(c.notaSolvencia)?Math.round(c.notaSolvencia):'—'}/100)</span><span class="vrd ${svCls}">${svLbl}</span></div>
-      ${c.motivoSolvencia ? `<div class="expl" style="margin-bottom:5px">${esc(limparLinguagemMob(c.motivoSolvencia))}</div>` : ''}
+      <div class="m-sec-ttl"><span>Solvência (${ok(c.notaSolvencia)?Math.round(c.notaSolvencia):'—'}/100)${infoMobBtn('solvencia')}</span><span class="vrd ${svCls}">${svLbl}</span></div>
+      ${c.motivoSolvencia ? `<div class="expl" style="margin-bottom:6px">${esc(limparLinguagemMob(c.motivoSolvencia))}</div>` : ''}
       ${f33 && f33.solvenciaDecomposicao ? (() => {
         const svM = f33.solvenciaDecomposicao;
         return `<div class="kv"><span class="k">Caixa · Dívida total</span><span class="v">${fBi(svM.caixaEstrito)} · ${fBi(svM.dividaTotalComArrendamentos)}</span></div>
-        <div class="kv"><span class="k">Dívida Líq. · DL / EBITDA</span><span class="v">${fBi(svM.dividaLiquidaCompleta)} · ${ok(svM.dividaLiquidaEbitda)?fX(svM.dividaLiquidaEbitda,1):'Caixa líq.'}</span></div>
+        <div class="kv"><span class="k">Dívida Líq. · DL / EBITDA</span><span class="v">${fBi(svM.dividaLiquidaCompleta)} · ${fmtDlEbitdaMob(svM)}</span></div>
         <div class="kv"><span class="k">Cobertura de juros (EBIT)</span><span class="v">${ok(svM.coberturaJurosEbit)?fX(svM.coberturaJurosEbit,1):'—'}</span></div>
-        <div class="kv"><span class="k">Caixa livre real (12m)</span><span class="v ${(svM.fcfPosSbcTtm||0)>=0?'pos-c':'neg-c'}">${fBi(svM.fcfPosSbcTtm)}</span></div>
-        <div class="kv"><span class="k">Variação de ações (12m)</span><span class="v ${(svM.variacaoAcoesDiluidasYoy||0)<=0?'pos-c':'neg-c'}">${ok(svM.variacaoAcoesDiluidasYoy)?fP(svM.variacaoAcoesDiluidasYoy*100,1):'—'}</span></div>`;
+        <div class="kv"><span class="k">Caixa livre real (12m)${infoMobBtn('caixa_livre_real')}</span><span class="v ${(svM.fcfPosSbcTtm||0)>=0?'pos-c':'neg-c'}">${fBi(svM.fcfPosSbcTtm)}</span></div>
+        <div class="kv"><span class="k">Variação de ações (12m)</span><span class="v ${(svM.variacaoAcoesDiluidasYoy||0)<=0?'pos-c':'neg-c'}">${ok(svM.variacaoAcoesDiluidasYoy)?fP(svM.variacaoAcoesDiluidasYoy*100,1):'—'}</span></div>
+        ${ok(svM.rpoBacklog) && svM.rpoBacklog > 0 ? `<div class="kv"><span class="k">Contratos futuros (RPO)${infoMobBtn('rpo')}</span><span class="v pos-c">${fBi(svM.rpoBacklog)}</span></div>` : ''}`;
       })() : ''}
     </div>`;
 
@@ -3076,7 +3740,7 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
       if (!dtS || desc.includes(dtS) || (item.data && desc.includes(item.data))) return esc(desc);
       return `${dtS} — ${esc(desc)}`;
     };
-    h += `<div class="m-sec-box"><div class="m-sec-ttl"><span>Verificações Contábeis &amp; Governança</span></div>`;
+    h += `<div class="m-sec-box"><div class="m-sec-ttl"><span>Verificações Contábeis &amp; Governança${infoMobBtn('verificacoes_sec')}</span></div>`;
     for (const [fam, lbl] of checksM) {
       const hits = rfs.filter(r => String(r.codigo || '').startsWith(fam));
       if (hits.length) {
@@ -3093,6 +3757,173 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
     h += `</div>`;
   }
   return `<div class="det">${h}</div>`;
+}
+
+function resolveMobSheetTarget(keyOrTk) {
+  if (!LIVE || !keyOrTk) return null;
+  const raw = String(keyOrTk).trim();
+  if (!raw) return null;
+  let prefix = null, tk = raw;
+  if (/^[PWE]:/.test(raw)) {
+    prefix = raw[0];
+    tk = raw.slice(2);
+  }
+  const posObj = (LIVE.pos || []).find(p => p.tk === tk) || null;
+  const wlObj = (LIVE.wl || []).find(w => w.tk === tk) || null;
+  const etfObj = (LIVE.etfsEntorno || []).find(e => e.tk === tk) || null;
+  if (!prefix) {
+    if (etfObj && !posObj && !wlObj) prefix = 'E';
+    else if (posObj && (tab === 'carteira' || !wlObj)) prefix = 'P';
+    else if (posObj) prefix = 'P';
+    else if (wlObj) prefix = 'W';
+    else if (etfObj) prefix = 'E';
+  }
+  if (prefix === 'E' && !etfObj) return null;
+  if (prefix === 'P' && !posObj) {
+    if (wlObj) prefix = 'W';
+    else return null;
+  }
+  if (prefix === 'W' && !wlObj) {
+    if (posObj) prefix = 'P';
+    else return null;
+  }
+  if (!prefix) return null;
+  return { cardKey: `${prefix}:${tk}`, prefix, tk, posObj, wlObj, etfObj };
+}
+
+function getMobSheetNavKeys(prefix) {
+  if (!LIVE) return [];
+  if (prefix === 'E') return (LIVE.etfsEntorno || []).map(e => 'E:' + e.tk);
+  if (prefix === 'P') return (LIVE.pos || []).map(p => 'P:' + p.tk);
+  const domRows = Array.from(document.querySelectorAll('.lista [data-open^="W:"]')).map(el => el.dataset && el.dataset.open).filter(Boolean);
+  if (domRows.length) return domRows;
+  return (LIVE.wl || []).map(w => 'W:' + w.tk);
+}
+
+function openMobSheet(keyOrTk, subTabOpt) {
+  const target = resolveMobSheetTarget(keyOrTk);
+  if (!target) return false;
+  hideMobInfoPop();
+  const changed = mobSheetKey !== target.cardKey;
+  mobSheetKey = target.cardKey;
+  abertos.clear();
+  abertos.add(target.cardKey);
+  if (subTabOpt) {
+    mobDetTabActive = subTabOpt;
+    mobDetTabByTk[target.tk] = subTabOpt;
+  } else {
+    mobDetTabByTk[target.tk] = mobDetTabActive || mobDetTabByTk[target.tk] || 'rx';
+  }
+  ensureMobile5yTicker(target.tk);
+  syncMobSheet({ resetScroll: changed || Boolean(subTabOpt) });
+  return true;
+}
+
+function closeMobSheet() {
+  hideMobInfoPop();
+  mobSheetKey = null;
+  abertos.clear();
+  const bg = document.getElementById('mob-sheet-bg');
+  if (bg) { bg.hidden = true; bg.innerHTML = ''; }
+  syncMobBodyScrollLock();
+}
+
+function stepMobSheet(delta) {
+  const cur = resolveMobSheetTarget(mobSheetKey);
+  if (!cur) return;
+  const list = getMobSheetNavKeys(cur.prefix);
+  if (!list.length) return;
+  mobDetTabActive = mobDetTabByTk[cur.tk] || mobDetTabActive || 'rx';
+  const idx = list.indexOf(cur.cardKey);
+  const nextIdx = idx >= 0 ? (idx + delta + list.length) % list.length : 0;
+  openMobSheet(list[nextIdx], mobDetTabActive);
+  renderApp();
+}
+
+function syncMobSheet(opts) {
+  const bg = document.getElementById('mob-sheet-bg');
+  if (!bg) return;
+  const target = resolveMobSheetTarget(mobSheetKey);
+  if (!target) {
+    mobSheetKey = null;
+    abertos.clear();
+    bg.hidden = true;
+    bg.innerHTML = '';
+    syncMobBodyScrollLock();
+    return;
+  }
+  const prevBody = bg.querySelector('.msheet-body');
+  const prevScroll = (opts && opts.resetScroll) ? 0 : (prevBody ? prevBody.scrollTop : 0);
+  const { cardKey, prefix, tk, posObj, wlObj, etfObj } = target;
+  const c = (posObj && posObj.carbon) || wlObj || {};
+  const isEtf = prefix === 'E' && Boolean(etfObj);
+  const nome = isEtf ? (etfObj.nome || etfObj.ref || tk) : (c.nome || (wlObj && wlObj.nome) || (posObj && posObj.nome) || tk);
+  const px = isEtf ? (ok(etfObj.preco) ? etfObj.preco : (etfObj.tecnico && etfObj.tecnico.close)) : (ok(c.preco) ? c.preco : (posObj && posObj.price));
+  const dday = isEtf ? etfObj.dday : (posObj && ok(posObj.dday) ? posObj.dday : (wlObj && wlObj.dday));
+  const vrdRaw = isEtf ? etfObj.vereditoMare : (prefix === 'P' && posObj ? posObj.vereditoPosicao : (c.vereditoOperacional || c.veredito || (posObj && posObj.vereditoPosicao)));
+  const layerKey = c.layer || (wlObj && wlObj.layer) || (posObj && posObj.layer) || '';
+  const layerLbl = isEtf ? ('Maré · ' + (etfObj.ref || 'ETF')) : (MOB_LAYER_PT[layerKey] || layerKey || '');
+  const arqLbl = !isEtf ? (c.arquetipoCurto || '') : '';
+  const navList = getMobSheetNavKeys(prefix);
+  const navIdx = navList.indexOf(cardKey);
+  const posCntTxt = navIdx >= 0 && navList.length > 1 ? `${navIdx + 1}/${navList.length}` : '';
+
+  bg.hidden = false;
+  syncMobBodyScrollLock();
+  bg.innerHTML = `<div class="msheet" role="dialog" aria-label="Detalhes de ${esc(tk)}">
+    <div class="msheet-hdr" id="msheet-hdr-drag">
+      <div class="msheet-grab"></div>
+      <div class="msheet-top">
+        <div style="min-width:0;flex:1">
+          <div style="display:flex;align-items:baseline;gap:7px;flex-wrap:wrap">
+            <span style="font:700 20px/1.1 Georgia,serif;color:#fff;letter-spacing:.01em">${esc(tk)}</span>
+            <span style="font-size:12.2px;color:#CBD5E1;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px">${esc(nome)}</span>
+            ${posCntTxt ? `<span style="font:600 10px/1 -apple-system,sans-serif;color:#94A3B8;font-variant-numeric:tabular-nums">${posCntTxt}</span>` : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:6px">
+            ${ok(px) ? `<span style="font:700 15px/1.1 -apple-system,sans-serif;color:#FFE7AD;font-variant-numeric:tabular-nums">${fU(px, 2)}</span>` : ''}
+            ${ok(dday) ? `<span style="font:700 11.5px/1.1 -apple-system,sans-serif;color:${dday>=0?'#6EE7B7':'#FCA5A5'};font-variant-numeric:tabular-nums">${fP(dday)}</span>` : ''}
+            ${vrdBadge(vrdRaw)}
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:7px">
+            ${layerLbl ? `<span class="msheet-pill">${esc(layerLbl)}</span>` : ''}
+            ${arqLbl ? `<span class="msheet-pill">${esc(arqLbl)}</span>` : ''}
+            ${posObj && ok(posObj.peso) ? `<span class="msheet-pill own">Na carteira · ${f1(posObj.peso)}%</span>` : ''}
+          </div>
+        </div>
+        <div class="msheet-nav">
+          <button type="button" class="msheet-nbtn" data-open-mgloss="1" title="Glossário Rápido">📖</button>
+          ${navList.length > 1 ? `<button type="button" class="msheet-nbtn" data-msheet-step="-1" aria-label="Anterior">‹</button><button type="button" class="msheet-nbtn" data-msheet-step="1" aria-label="Próxima">›</button>` : ''}
+          <button type="button" class="msheet-nbtn" data-msheet-close="1" aria-label="Fechar" style="background:rgba(200,162,75,.22);border-color:rgba(200,162,75,.6);color:#FFE7AD">✕</button>
+        </div>
+      </div>
+    </div>
+    <div class="msheet-body">${detCardHTML(cardKey, tk, prefix === 'P' ? posObj : null, prefix === 'W' ? wlObj : null)}</div>
+  </div>`;
+
+  const newBody = bg.querySelector('.msheet-body');
+  if (newBody && prevScroll > 0) newBody.scrollTop = prevScroll;
+  bg.querySelectorAll('[data-mrx-key]').forEach(cv => mountMobRaioX(cv, false));
+
+  const dragHdr = bg.querySelector('#msheet-hdr-drag');
+  if (dragHdr) {
+    let sy = null, sx = null;
+    dragHdr.ontouchstart = ev => {
+      if (ev.touches.length !== 1 || (ev.target && ev.target.closest && ev.target.closest('button,.info-i'))) { sy = null; return; }
+      sy = ev.touches[0].clientY;
+      sx = ev.touches[0].clientX;
+    };
+    dragHdr.ontouchend = ev => {
+      if (sy == null || !ev.changedTouches || !ev.changedTouches.length) return;
+      const dy = ev.changedTouches[0].clientY - sy;
+      const dx = ev.changedTouches[0].clientX - sx;
+      sy = null; sx = null;
+      if (dy > 56 && Math.abs(dy) > Math.abs(dx) * 1.3) {
+        closeMobSheet();
+        renderApp();
+      }
+    };
+  }
 }
 
 const PERF_CMAP = {'Carteira US (Dietz)':'#0B1F3A','Carteira US em R$':'#1D7A68','S&P 500':'#C8A24B','CDI':'#5B6677','IPCA+6':'#D08F2C','IBOV':'#6E5291','Dólar':'#3E6E8E','Ouro (GLD)':'#A8567E'};
@@ -3866,6 +4697,11 @@ function renderApp() {
   const btn = document.getElementById('btn-upd');
   btn.hidden = false;
   btn.onclick = atualizarAoVivo;
+  const btnG = document.getElementById('btn-gloss-m');
+  if (btnG) {
+    btnG.hidden = false;
+    btnG.onclick = () => openMobGloss();
+  }
   const btnP = document.getElementById('btn-priv-m');
   btnP.hidden = false;
   btnP.classList.toggle('on', hideVals);
@@ -3994,17 +4830,20 @@ function renderApp() {
   </div>`;
 
   const selR = d.reguas.find(r => r.id === regSel);
-  h += `<div class="card"><div class="reguas">${d.reguas.map(r => {
+  h += `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span style="font:700 10.5px/1.2 -apple-system,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--navy)">Réguas de Risco &amp; Sinais${infoMobBtn('reguas_macro')}</span><span style="font-size:9.8px;color:var(--gray)">Toque numa régua</span></div><div class="reguas">${d.reguas.map(r => {
     return `<div class="reg s-${r.cor}${r.id===regSel?' on':''}" data-reg="${esc(r.id)}"><span class="k">${esc(r.curto)}</span><span class="v">${esc(r.valor)}</span></div>`;
   }).join('')}</div>
     <div class="reg-det">${selR ? `<b>${esc(selR.nome)}:</b> ${esc(selR.detalhe)}` : ''}</div>
-    <div class="at-box"><span class="lab">Pede Decisão Hoje</span>${d.atencao.length ? d.atencao.map(a => `<span><span class="sdot s-${a.c}"></span><b>${esc(a.tk)}</b> ${esc(a.t)}</span>`).join('') : '<span>Carteira limpa — nada fora dos limites hoje.</span>'}</div>
+    <div class="at-box"><span class="lab">Pede Decisão Hoje</span>${d.atencao.length ? d.atencao.map(a => {
+      const canJ = a.tk && !a.tk.startsWith('Sleeve') && !a.tk.startsWith('Cesta ') && a.tk !== 'Caixa';
+      return `<span${canJ?` data-mob-jump="${esc(a.tk)}" style="cursor:pointer"`:''}><span class="sdot s-${a.c}"></span><b style="${canJ?'text-decoration:underline;text-underline-offset:2px':''}">${esc(a.tk)}</b> ${esc(a.t)}</span>`;
+    }).join('') : '<span>Carteira limpa — nada fora dos limites hoje.</span>'}</div>
     ${(() => {
       const m = d.mudancas || {};
       const u = (m.ultimaSessao && m.ultimaSessao.trocas && m.ultimaSessao.trocas.length) ? m.ultimaSessao : (m.janela14d || {});
       const tr = u.trocas || [];
-      return `<div class="radar-m"><b>Radar ΔSinal (vs ${fmtData(u.dataBase)}):</b> ` +
-        (tr.length ? tr.slice(0, 6).map(x => `<span class="chip"><b>${esc(x.tk)}</b>: ${esc(labelSinalMob(x.antes))} → ${esc(labelSinalMob(x.depois))}</span>`).join('') : '<span>sem trocas recentes.</span>') +
+      return `<div class="radar-m"><b>Radar ΔSinal (vs ${fmtData(u.dataBase)})${infoMobBtn('radar_sinal')}:</b> ` +
+        (tr.length ? tr.slice(0, 6).map(x => `<span class="chip" data-mob-jump="${esc(x.tk)}" style="cursor:pointer"><b>${esc(x.tk)}</b>: ${esc(labelSinalMob(x.antes))} → ${esc(labelSinalMob(x.depois))}</span>`).join('') : '<span>sem trocas recentes.</span>') +
         `</div>`;
     })()}
   </div>`;
@@ -4102,7 +4941,7 @@ function renderApp() {
   }
   h += `<div class="card">
     <div class="quad-m-hd">
-      <b style="font:700 13px Georgia,serif;color:var(--navy)">${mqTitle}</b>
+      <b style="font:700 13px Georgia,serif;color:var(--navy);display:inline-flex;align-items:center;gap:3px">${mqTitle}${infoMobBtn('matrix_catalan')}</b>
       <div style="display:flex;gap:5px;align-items:center">
         <select id="mob-quad-sel"><option value="all"${mobQuadFilter==='all'?' selected':''}>Todos (${(d.quadrante||[]).length})</option><option value="tenho"${mobQuadFilter==='tenho'?' selected':''}>Carteira</option>${qOpts}</select>
         <button class="fbtn" id="btn-quad-tog">${mobQuadOpen ? '▴' : '▾'}</button>
@@ -4112,7 +4951,7 @@ function renderApp() {
       <div class="quad-m-box"><canvas id="mobQuadCv"></canvas></div>
       <div class="quad-m-leg">${mqLegHtml}</div>
       ${((isMobMc && mobMcShowSlice) || (!isMobMc && mobQuadZone !== 'all')) && mqSorted.length ? `<div class="quad-m-zlist">${mqSorted.map(p => `<button class="qmz-tk${p.tenho?' tenho':''}" data-mqsel="${esc(p.tk)}">${esc(p.tk)} <span style="font-weight:400;color:${p.vetoArmadilha||p.painelLateral?'#992825':'#64748B'}">${isMobMc ? (p.painelLateral?`${fmtAssimReguaMobMc(p,true)}·Veto`:`${fmtAssimMobMc(p,true)}·Q${Math.round(p.scoreQualidade||0)}`) : (p.vetoArmadilha?'Veto':fX(p.pvJusto))}</span></button>`).join('')}</div>` : ''}
-      ${qSelPt ? `<div class="quad-m-sel"><span><b>${esc(qSelPt.tk)}</b> · ${esc(labelSinalMob(isMobV2 ? qSelPt.veredito : (qSelPt.vereditoOperacional || qSelPt.veredito)))}${isMobMc ? ` · Assim. <b>${fmtAssimReguaMobMc(qSelPt,false)}</b> · Qual. <b>${qSelPt.painelLateral?'Bloqueada':(ok(qSelPt.scoreQualidade)?Math.round(qSelPt.scoreQualidade)+'/100':'—')}</b> · Régua [${fU(qSelPt.valorPiso,0)}·${fU(qSelPt.valorJusto,0)}·${fU(qSelPt.valorTeto,0)}]` : `${qSelPt.estagio?` · ${esc(qSelPt.estagio.replace('ESTAGIO_','Est.'))}${ok(qSelPt.semanasEstagio)?' '+qSelPt.semanasEstagio+'s':''}`:''} · ${qSelPt.vetoArmadilha ? '<b class="neg-c">VJ vetado</b>' : ('P/VJ ' + fX(qSelPt.pvJusto))}${!isMobV2 && ok(qSelPt.margemPiorMediaPct) ? ' · Médias ' + fP(qSelPt.margemPiorMediaPct) : ''} · Δ90d ${qSelPt.rev90Pct!=null?fP(qSelPt.rev90Pct):'sem 90d'}`}${qSelPt.trapMotivo?` · <span class="neg-c">${esc(qSelPt.trapMotivo)}</span>`:''}</span><button class="fbtn on" data-mob-jump="${esc(qSelPt.tk)}">Abrir Raio-X ▾</button></div>` : ''}` : ''}
+      ${qSelPt ? `<div class="quad-m-sel"><span><b>${esc(qSelPt.tk)}</b> · ${esc(labelSinalMob(isMobV2 ? qSelPt.veredito : (qSelPt.vereditoOperacional || qSelPt.veredito)))}${isMobMc ? ` · Assim. <b>${fmtAssimReguaMobMc(qSelPt,false)}</b> · Qual. <b>${qSelPt.painelLateral ? (qSelPt.arquetipo === 'PRE_RECEITA_OPCAO' ? ((ok(qSelPt.scoreQualidade)?Math.round(qSelPt.scoreQualidade)+'/100':'—') + ' (Alto Risco)') : 'Bloqueada') : (ok(qSelPt.scoreQualidade)?Math.round(qSelPt.scoreQualidade)+'/100':'—')}</b> · Régua [${fU(qSelPt.valorPiso,0)}·${fU(qSelPt.valorJusto,0)}·${fU(qSelPt.valorTeto,0)}]` : `${qSelPt.estagio?` · ${esc(qSelPt.estagio.replace('ESTAGIO_','Est.'))}${ok(qSelPt.semanasEstagio)?' '+qSelPt.semanasEstagio+'s':''}`:''} · ${qSelPt.vetoArmadilha ? '<b class="neg-c">VJ vetado</b>' : ('P/VJ ' + fX(qSelPt.pvJusto))}${!isMobV2 && ok(qSelPt.margemPiorMediaPct) ? ' · Médias ' + fP(qSelPt.margemPiorMediaPct) : ''} · Δ90d ${qSelPt.rev90Pct!=null?fP(qSelPt.rev90Pct):'sem 90d'}`}${qSelPt.trapMotivo?` · <span class="neg-c">${esc(qSelPt.trapMotivo)}</span>`:''}</span><button class="fbtn on" data-mob-jump="${esc(qSelPt.tk)}">Abrir Raio-X ▾</button></div>` : ''}` : ''}
   </div>`;
 
   h += `<div class="tabs">${[
@@ -4175,7 +5014,7 @@ function renderApp() {
 
   if (tab === 'carteira') {
     h += `<div class="lista">${d.pos.map(p => {
-      const ab = abertos.has('P:'+p.tk);
+      const ab = mobSheetKey === 'P:'+p.tk;
       const c = p.carbon;
       const isPosVetoM = !p.quantum && c && (!isMobMc && !isMobV2 && Boolean(c.trapMotivo));
       const ddPos = ok(p.dday) ? `<span class="dd ${p.dday>=0?'pos-c':'neg-c'}">${fP(p.dday)}</span>` : '';
@@ -4187,7 +5026,7 @@ function renderApp() {
             : `<div class="r2">${coneBarHTML(c)}${mobTwinsHTML(c)}</div>
                <div class="r3" style="align-items:center"><span>${mobEstruturaHTML(c)}</span><span>${mobStopHTML(p)}</span></div>
                <div class="r3"><span>G/P <b class="${p.gpp>=0?'pos-c':'neg-c'}" style="font-size:12px">${fP(p.gpp)}</b> <span style="font-size:10px;color:var(--gray)">(${gpUsdSub})</span></span><span style="font-size:10px">teto ${p.pesoLim[1]}%</span></div>`}
-        </div>${ab ? detCardHTML('P:'+p.tk, p.tk, p, null) : ''}`;
+        </div>`;
       }
       const rMetricMob = `Assim. <b>${isPosVetoM ? '<span class="neg-c">Veto</span>' : (c&&ok(c.assimetria)?fX(c.assimetria):'—')}</b>`;
       const floorMobTxt = ok(p.pisoRevisao) ? 'Piso ' + fU(p.pisoRevisao, 0) : '';
@@ -4197,17 +5036,19 @@ function renderApp() {
           : `<div class="r2">${coneBarHTML(c)}<span style="white-space:nowrap">${rMetricMob}</span></div>
              ${momMobHTML(p.tecnico)}
              <div class="r3"><span>G/P <b class="${p.gpp>=0?'pos-c':'neg-c'}">${fP(p.gpp)}</b> · ${hideVals?'US$ ••••':fU(p.val)}</span><span>${floorMobTxt}</span></div>`}
-      </div>${ab ? detCardHTML('P:'+p.tk, p.tk, p, null) : ''}`;
+      </div>`;
     }).join('')}</div>`;
   } else if (tab === 'wl') {
     const etfsM = d.etfsEntorno || [];
     if (etfsM.length) {
+      h += `<div style="display:flex;align-items:center;justify-content:space-between;margin:0 2px 5px"><span style="font:700 10.5px/1.2 -apple-system,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--navy)">Entorno &amp; Maré Setorial${infoMobBtn('mare_etfs')}</span><span style="font-size:9.8px;color:var(--gray)">Toque para abrir gráfico</span></div>`;
       h += `<div class="mare-m-strip">${etfsM.map(e => {
         const bk = e.breakdown || {};
         const v = labelSinalMob(e.vereditoMare || '');
         const mCls = v === 'Setor em Alta' ? 'm-ok' : (v === 'Perdeu Força' ? 'm-al' : (v === 'Setor em Queda' ? 'm-bd' : 'm-tr'));
         const isFil = wlEtfMobFilter === e.tk;
-        return `<div class="mare-m-card ${mCls}" data-open="E:${esc(e.tk)}">
+        const isAb = mobSheetKey === 'E:' + e.tk;
+        return `<div class="mare-m-card ${mCls}${isAb?' aberta':''}" data-open="E:${esc(e.tk)}">
           <div style="display:flex;justify-content:space-between;gap:4px;font-size:11px"><b>${esc(e.ref)} · ${esc(e.tk)}</b><span class="${ok(e.dday)?(e.dday>=0?'pos-c':'neg-c'):''}">${fP(e.dday)}</span></div>
           <div>${vrdBadge(v)}</div>
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:var(--gray)">
@@ -4216,9 +5057,6 @@ function renderApp() {
           </div>
         </div>`;
       }).join('')}</div>`;
-      for (const e of etfsM) {
-        if (abertos.has('E:' + e.tk)) h += `<div class="lista">${detCardHTML('E:' + e.tk, e.tk, null, null)}</div>`;
-      }
     }
     const nCompraM = d.wl.filter(w => w.veredito === 'COMPRA ASSIMÉTRICA').length;
     const nFase2M = d.wl.filter(w => w.vereditoOperacional === 'COMPRA · FASE 2').length;
@@ -4288,7 +5126,7 @@ function renderApp() {
       const escCnt = listAll.length - vis.length;
       h += `<div class="grp-hd"><span><b>${esc(g.nome)}</b> · ${f1(g.peso)}% / ${g.lim[1]}%</span>${!wlEtfMobFilter && escCnt>0?`<button class="fbtn" data-og="${esc(g.id)}">+${escCnt}</button>`:(!wlEtfMobFilter && wlFilter!=='todos'&&openGroups.has(g.id)?`<button class="fbtn" data-og="${esc(g.id)}">recolher</button>`:'')}</div>`;
       for (const w of vis) {
-        const ab = abertos.has('W:'+w.tk);
+        const ab = mobSheetKey === 'W:'+w.tk;
         const ddWl = ok(w.dday) ? `<span class="dd ${w.dday>=0?'pos-c':'neg-c'}">${fP(w.dday)}</span>` : '';
         const vOp = w.vereditoOperacional || w.veredito;
         const badgeWl = isMobV2 ? w.veredito : vOp;
@@ -4298,7 +5136,7 @@ function renderApp() {
             <div class="r1"><div class="r1-l"><span class="tk">${esc(w.tk)}</span>${sentMobMicro(w.sentinela)}${histMobBadge(w.baseHistorica)}<span class="nm">${esc(subMob)}</span></div><span class="px-w"><span class="px">${fU(w.preco,2)}</span>${ddWl}</span>${vrdBadge(badgeWl)}</div>
             <div class="r2">${coneBarHTML(w)}${mobTwinsHTML(w)}</div>
             <div class="r3" style="align-items:center"><span>${mobEstruturaHTML(w)}</span><span>${mobEntradaHTML(w)}</span></div>
-          </div>${ab ? detCardHTML('W:'+w.tk, w.tk, null, w) : ''}`;
+          </div>`;
           continue;
         }
         const isWlVetoM = !isMobV2 && (vOp === 'EVITAR' || Boolean(w.trapMotivo));
@@ -4308,7 +5146,7 @@ function renderApp() {
           <div class="r2">${coneBarHTML(w)}<span style="white-space:nowrap">${rWlMetric}</span></div>
           ${w.implied?`<div class="imp-1l ${esc(w.implied.tom||'neutro')}">${esc(w.implied.resumoCurto)}</div>`:''}
           ${momMobHTML(w.tecnico)}
-        </div>${ab ? detCardHTML('W:'+w.tk, w.tk, null, w) : ''}`;
+        </div>`;
       }
     }
     h += `</div>`;
@@ -4321,13 +5159,13 @@ function renderApp() {
       if (sentMobFilter === 'carteira') return posSet.has(f.tk);
       return true;
     });
-    h += `<div class="card"><div style="font:700 13.5px Georgia,serif;color:var(--navy);margin-bottom:4px">Sentinela SEC EDGAR (${sg.nCiksCobertos||0} empresas)</div>
+    h += `<div class="card"><div style="font:700 13.5px Georgia,serif;color:var(--navy);margin-bottom:4px;display:inline-flex;align-items:center;gap:4px">Sentinela SEC EDGAR (${sg.nCiksCobertos||0} empresas)${infoMobBtn('form_sec')}</div>
       <div style="font-size:10.5px;color:var(--gray);margin-bottom:8px">Varredura: ${fmtHora(sg.atualizadoEm)} · ${sg.nFatos||0} fatos</div>
       <div class="filtros">${[['all','Todos'],['ameaca','Ameaças'],['analista','Analistas'],['carteira','Carteira'],['contagio','Contágio']].map(([k,l])=>`<button class="fbtn${sentMobFilter===k?' on':''}" data-msf="${k}">${l}</button>`).join('')}</div>`;
     if (sentMobFilter === 'contagio') {
-      h += (sg.contagio || []).map(c => renderMobSecDocHTML(c, `<b>${esc(c.ativo)}</b> ← <b>${esc(c.origem)}</b> · `)).join('') || '<div class="mut-c">Sem reflexos propagados na cadeia.</div>';
+      h += (sg.contagio || []).map(c => renderMobSecDocHTML(c, `<b data-mob-jump="${esc(c.ativo)}" style="cursor:pointer;text-decoration:underline">${esc(c.ativo)}</b> ← <b>${esc(c.origem)}</b> · `)).join('') || '<div class="mut-c">Sem reflexos propagados na cadeia.</div>';
     } else {
-      h += fatos.slice(0, 35).map(f => renderMobSecDocHTML(f, `<b>${esc(f.tk)}</b> ${posSet.has(f.tk)?'<span class="tese-b" style="background:#F3E6C4;color:#6E5010;border-color:#DFC47B">CART</span> ':''}· `)).join('') || '<div class="mut-c">Sem documentos neste filtro.</div>';
+      h += fatos.slice(0, 35).map(f => renderMobSecDocHTML(f, `<b data-mob-jump="${esc(f.tk)}" style="cursor:pointer;text-decoration:underline">${esc(f.tk)}</b> ${posSet.has(f.tk)?'<span class="tese-b" style="background:#F3E6C4;color:#6E5010;border-color:#DFC47B">CART</span> ':''}· `)).join('') || '<div class="mut-c">Sem documentos neste filtro.</div>';
     }
     h += `</div>`;
   } else {
@@ -4371,7 +5209,8 @@ function renderApp() {
   h += `<button class="sair" id="btn-sair">Esquecer senha neste aparelho</button>`;
   document.getElementById('root').innerHTML = h;
   drawMobQuadrante();
-  document.querySelectorAll('[data-mrx-key]').forEach(cv => mountMobRaioX(cv));
+  if (mobSheetKey) syncMobSheet();
+  else document.querySelectorAll('#root [data-mrx-key]').forEach(cv => mountMobRaioX(cv));
 
   const mqs = document.getElementById('mob-quad-sel');
   if (mqs) mqs.onchange = e => { mobQuadFilter = e.target.value; renderApp(); };
@@ -4445,6 +5284,7 @@ async function atualizarAoVivo() {
     quotesOverride = qMap;
     aoVivo = true;
     mrxOvCache.clear();
+    mobQuantumTecCache.clear();
     recomputeAll();
     renderApp();
     if (mrxModalTk) syncMobRxModal();
@@ -4457,7 +5297,7 @@ async function atualizarAoVivo() {
 
 document.getElementById('root').addEventListener('click', async e => {
   const mdt = e.target.closest('[data-mdet-tab]');
-  if (mdt) { mobDetTabByTk[mdt.dataset.mdetTk] = mdt.dataset.mdetTab; return renderApp(); }
+  if (mdt) { mobDetTabActive = mdt.dataset.mdetTab; mobDetTabByTk[mdt.dataset.mdetTk] = mobDetTabActive; return renderApp(); }
   const mrng = e.target.closest('[data-mrx-rng]');
   if (mrng) { applyMrxRange(mrng.dataset.mrxRng, mrng.dataset.mrxFor || null); return renderApp(); }
   const mzm = e.target.closest('[data-mrx-zoom]');
@@ -4509,17 +5349,12 @@ document.getElementById('root').addEventListener('click', async e => {
   const mj = e.target.closest('[data-mob-jump]');
   if (mj) {
     const tk = mj.dataset.mobJump;
-    if (!tk || tk.startsWith('Sleeve') || tk.startsWith('Cesta ')) return;
-    const isPos = (LIVE.pos || []).some(p => p.tk === tk);
-    if (isPos) { tab = 'carteira'; abertos.add('P:' + tk); }
-    else { tab = 'wl'; wlFilter = 'todos'; abertos.add('W:' + tk); }
-    renderApp();
-    const row = document.querySelector(`[data-open="${CSS.escape((isPos?'P:':'W:')+tk)}"]`);
-    if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!tk || tk.startsWith('Sleeve') || tk.startsWith('Cesta ') || tk === 'Caixa') return;
+    if (openMobSheet(tk)) renderApp();
     return;
   }
   const msf = e.target.closest('[data-msf]'); if (msf) { sentMobFilter = msf.dataset.msf; return renderApp(); }
-  const msp = e.target.closest('[data-mspace]'); if (msp) { mobEspaco = msp.dataset.mspace; return renderApp(); }
+  const msp = e.target.closest('[data-mspace]'); if (msp) { mobEspaco = msp.dataset.mspace; if (mobEspaco === 'fire' && mobSheetKey) closeMobSheet(); return renderApp(); }
   const mfl = e.target.closest('[data-mflens]'); if (mfl) { mobFireLens = mfl.dataset.mflens; return renderApp(); }
   const malm = e.target.closest('[data-malm]'); if (malm) { mobAllocMode = malm.dataset.malm; mobVisOpen = true; return renderApp(); }
   if (e.target.id === 'btn-vis-tog') { mobVisOpen = !mobVisOpen; return renderApp(); }
@@ -4538,12 +5373,119 @@ document.getElementById('root').addEventListener('click', async e => {
   const tb = t.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; return renderApp(); }
   const wf = t.closest('[data-wf]'); if (wf) { wlFilter = wf.dataset.wf; wlEtfMobFilter = null; openGroups.clear(); return renderApp(); }
   const og = t.closest('[data-og]'); if (og) { const id = og.dataset.og; if (openGroups.has(id)) openGroups.delete(id); else openGroups.add(id); return renderApp(); }
-  const op = t.closest('[data-open]'); if (op && !t.closest('.det')) { const k = op.dataset.open; if (abertos.has(k)) abertos.delete(k); else abertos.add(k); return renderApp(); }
+  const op = t.closest('[data-open]');
+  if (op && !t.closest('.det') && !t.closest('[data-metf]') && !t.closest('[data-info]')) {
+    const k = op.dataset.open;
+    if (mobSheetKey === k) closeMobSheet();
+    else openMobSheet(k);
+    return renderApp();
+  }
   if (t.id === 'btn-sair') { await clearStoredKey(); location.reload(); }
 });
 
+const mobSheetBgEl = document.getElementById('mob-sheet-bg');
+if (mobSheetBgEl) {
+  mobSheetBgEl.addEventListener('click', e => {
+    if (e.target === mobSheetBgEl || e.target.closest('[data-msheet-close]')) {
+      closeMobSheet();
+      return renderApp();
+    }
+    const stp = e.target.closest('[data-msheet-step]');
+    if (stp) { return stepMobSheet(Number(stp.dataset.msheetStep) || 1); }
+    if (e.target.closest('[data-open-mgloss]')) { return openMobGloss(); }
+    const mdt = e.target.closest('[data-mdet-tab]');
+    if (mdt) { mobDetTabActive = mdt.dataset.mdetTab; mobDetTabByTk[mdt.dataset.mdetTk] = mobDetTabActive; return syncMobSheet({ resetScroll: true }); }
+    const mrng = e.target.closest('[data-mrx-rng]');
+    if (mrng) { applyMrxRange(mrng.dataset.mrxRng, mrng.dataset.mrxFor || null); return syncMobSheet(); }
+    const mzm = e.target.closest('[data-mrx-zoom]');
+    if (mzm) { zoomMrx(mzm.dataset.mrxFor, mzm.dataset.mrxZoom, 0.8); return syncMobSheet(); }
+    const mopt = e.target.closest('[data-mrx-opt]');
+    if (mopt) { const k = mopt.dataset.mrxOpt; mrxOpt[k] = !mrxOpt[k]; return syncMobSheet(); }
+    const mtf = e.target.closest('[data-mrx-tf]');
+    if (mtf) { mrxTf = mtf.dataset.mrxTf; return syncMobSheet(); }
+    const mexp = e.target.closest('[data-mrx-expand]');
+    if (mexp) { mrxModalTk = mexp.dataset.mrxExpand; ensureMobile5yTicker(mrxModalTk); return syncMobRxModal(); }
+    const mj = e.target.closest('[data-mob-jump]');
+    if (mj) {
+      const tk = mj.dataset.mobJump;
+      if (tk && openMobSheet(tk)) renderApp();
+    }
+  });
+}
+
+const mobGlossBgEl = document.getElementById('mob-gloss-bg');
+if (mobGlossBgEl) {
+  mobGlossBgEl.addEventListener('click', e => {
+    if (e.target === mobGlossBgEl || e.target.closest('[data-mgloss-close]')) { return closeMobGloss(); }
+    const catB = e.target.closest('[data-mgloss-cat]');
+    if (catB) { mobGlossCat = catB.dataset.mglossCat || 'Todos'; mobGlossFocusId = null; return updateMobGlossResultsDOM(); }
+    const clrB = e.target.closest('[data-mgloss-clear]');
+    if (clrB) {
+      mobGlossQuery = ''; mobGlossCat = 'Todos'; mobGlossFocusId = null;
+      const inp = document.getElementById('mgloss-search-inp');
+      if (inp) { inp.value = ''; try { inp.focus(); } catch (_) {} }
+      updateMobGlossResultsDOM();
+    }
+  });
+}
+
+document.addEventListener('mouseover', e => {
+  if (!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches)) return;
+  const ib = e.target && e.target.closest ? e.target.closest('[data-info]') : null;
+  if (ib) { if (!mobInfoPinned) showMobInfoPop(ib, false); return; }
+  const inPop = e.target && e.target.closest ? e.target.closest('#mob-info-pop') : null;
+  if (inPop) { if (mobInfoTmr) { clearTimeout(mobInfoTmr); mobInfoTmr = null; } return; }
+  const pop = document.getElementById('mob-info-pop');
+  if (pop && !pop.hidden && !mobInfoPinned) scheduleHideMobInfoPop();
+});
+
+document.addEventListener('click', e => {
+  const ib = e.target && e.target.closest ? e.target.closest('[data-info]') : null;
+  if (ib) {
+    e.preventDefault();
+    e.stopPropagation();
+    const pop = document.getElementById('mob-info-pop');
+    if (mobInfoPinned && mobInfoAnchor === ib && pop && !pop.hidden) hideMobInfoPop();
+    else showMobInfoPop(ib, true);
+    return;
+  }
+  const pop = document.getElementById('mob-info-pop');
+  if (pop && !pop.hidden) {
+    const cls = e.target && e.target.closest ? e.target.closest('[data-minfo-close]') : null;
+    if (cls) { e.preventDefault(); e.stopPropagation(); hideMobInfoPop(); return; }
+    const gl = e.target && e.target.closest ? e.target.closest('[data-minfo-gloss]') : null;
+    if (gl) { e.preventDefault(); e.stopPropagation(); openMobGloss(gl.dataset.minfoGloss); return; }
+    if (!(e.target && e.target.closest && e.target.closest('#mob-info-pop'))) hideMobInfoPop();
+  }
+}, true);
+
+document.addEventListener('keydown', e => {
+  const ib = e.target && e.target.closest ? e.target.closest('[data-info]') : null;
+  if (ib && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    e.stopPropagation();
+    const pop = document.getElementById('mob-info-pop');
+    if (mobInfoPinned && mobInfoAnchor === ib && pop && !pop.hidden) hideMobInfoPop();
+    else showMobInfoPop(ib, true);
+    return;
+  }
+  if (e.key === 'Escape') {
+    const pop = document.getElementById('mob-info-pop');
+    if (pop && !pop.hidden) { hideMobInfoPop(); return; }
+    if (mobGlossOpen) { closeMobGloss(); return; }
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
+    if (mrxModalTk) { mrxModalTk = null; syncMobRxModal(); if (mobSheetKey) syncMobSheet(); return; }
+    if (mobSheetKey) { closeMobSheet(); renderApp(); return; }
+  }
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
+  if (mobSheetKey && !mrxModalTk && !mobGlossOpen && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    e.preventDefault();
+    stepMobSheet(e.key === 'ArrowRight' ? 1 : -1);
+  }
+});
+
 document.getElementById('mrx-modal').addEventListener('click', e => {
-  if (e.target.closest('[data-mrx-close]')) { mrxModalTk = null; syncMobRxModal(); return renderApp(); }
+  if (e.target.closest('[data-mrx-close]')) { mrxModalTk = null; syncMobRxModal(); if (mobSheetKey) syncMobSheet(); return renderApp(); }
   const mrng = e.target.closest('[data-mrx-rng]');
   if (mrng) { applyMrxRange(mrng.dataset.mrxRng, mrxModalTk); renderApp(); return syncMobRxModal(); }
   const mzm = e.target.closest('[data-mrx-zoom]');
@@ -4554,8 +5496,27 @@ document.getElementById('mrx-modal').addEventListener('click', e => {
   if (mtf) { mrxTf = mtf.dataset.mrxTf; renderApp(); return syncMobRxModal(); }
 });
 
-window.addEventListener('resize', () => { if (mrxModalTk) syncMobRxModal(); });
-window.addEventListener('orientationchange', () => { setTimeout(() => { if (mrxModalTk) syncMobRxModal(); }, 180); });
+function syncMobVisualViewport() {
+  if (window.visualViewport && document.documentElement && document.documentElement.style) {
+    const vhNow = Math.round(window.visualViewport.height);
+    if (vhNow > 120) document.documentElement.style.setProperty('--vvh', vhNow + 'px');
+  }
+}
+if (window.visualViewport && window.visualViewport.addEventListener) {
+  window.visualViewport.addEventListener('resize', syncMobVisualViewport);
+  syncMobVisualViewport();
+}
+window.addEventListener('resize', () => {
+  syncMobVisualViewport();
+  if (mrxModalTk) syncMobRxModal();
+  if (mobSheetKey) document.querySelectorAll('#mob-sheet-bg [data-mrx-key]').forEach(cv => mountMobRaioX(cv, false));
+});
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => {
+    if (mrxModalTk) syncMobRxModal();
+    if (mobSheetKey) document.querySelectorAll('#mob-sheet-bg [data-mrx-key]').forEach(cv => mountMobRaioX(cv, false));
+  }, 180);
+});
 
 function renderLock(errMsg) {
   document.getElementById('root').innerHTML = `<div class="lock">
@@ -4596,7 +5557,7 @@ function renderLock(errMsg) {
   try {
     // Remover eventuais chaves antigas exportáveis de localStorage
     try { localStorage.removeItem(KEY_NS); } catch (_) {}
-    const r = await fetch('./carbon_feed.enc.json?v=da4e33eab1', { cache: 'no-store' });
+    const r = await fetch('./carbon_feed.enc.json?v=338f71fc97', { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     ENC = await r.json();
     const savedKey = await loadCryptoKey(ENC.sal);
