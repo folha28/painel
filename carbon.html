@@ -1325,7 +1325,7 @@ function ensureMobileMc33() {
   if (MC33_DOC || MC33_PEND || !AES_KEY) return;
   MC33_PEND = (async () => {
     try {
-      const r = await fetch('./carbon_mc33.enc.json?v=c42de88e6b', { cache: 'no-store' });
+      const r = await fetch('./carbon_mc33.enc.json?v=86bd135371', { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       MC33_DOC = await tryDecryptEnvelope(env, AES_KEY);
@@ -1346,7 +1346,7 @@ function loadMobile5yShard(sIdx) {
   if (OHLCV_SHARDS_PEND[sIdx]) return OHLCV_SHARDS_PEND[sIdx];
   OHLCV_SHARDS_PEND[sIdx] = (async () => {
     try {
-      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=7dcbbe4e56`, { cache: 'no-store' });
+      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=db630e6813`, { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       const dec = await tryDecryptEnvelope(env, AES_KEY);
@@ -4130,11 +4130,16 @@ function escMobMdCell(txt) {
   return String(txt == null ? '' : txt).replace(/\|/g, '·').replace(/\r?\n/g, ' ').trim();
 }
 
+function roundMobAiPx2(v) {
+  return (ok(v) && v > 0) ? Number(Number(v).toFixed(2)) : null;
+}
+
 function calcMobAiRoundedAsym(px, pisoR, justoR, tetoR) {
-  if (!ok(px) || px <= 0 || !ok(pisoR) || !ok(justoR) || !ok(tetoR)) return null;
-  const ganhoU = Math.max(0, tetoR - px);
-  const riscoMinU = Math.max(0.15 * px, 0.25 * Math.max(0.01, justoR - pisoR));
-  const riscoU = Math.max(px - pisoR, riscoMinU);
+  const px2 = roundMobAiPx2(px);
+  if (!ok(px2) || !ok(pisoR) || !ok(justoR) || !ok(tetoR)) return null;
+  const ganhoU = Math.max(0, tetoR - px2);
+  const riscoMinU = Math.max(0.15 * px2, 0.25 * Math.max(0.01, justoR - pisoR));
+  const riscoU = Math.max(px2 - pisoR, riscoMinU);
   return riscoU > 0 ? Number((ganhoU / riscoU).toFixed(2)) : 0;
 }
 
@@ -4242,9 +4247,10 @@ function buildMobAiCardDossier(tk) {
     const antList = cestaWl
       .map(w => {
         const estLbl = labelSinalMob(w.vereditoOperacional || w.veredito);
+        const pxW = roundMobAiPx2(w.preco);
         const pR = roundMobAiRulerUsd(w.valorPiso), jR = roundMobAiRulerUsd(w.valorJusto), tR = roundMobAiRulerUsd(w.valorTeto);
-        const asR = calcMobAiRoundedAsym(w.preco, pR, jR, tR);
-        const pjR = (ok(w.preco) && ok(jR) && jR > 0) ? Number((w.preco / jR).toFixed(2)) : null;
+        const asR = calcMobAiRoundedAsym(pxW, pR, jR, tR);
+        const pjR = (ok(pxW) && ok(jR) && jR > 0) ? Number((pxW / jR).toFixed(2)) : null;
         return { tk: w.tk, estLbl, assimetria: asR, pvJR: pjR, scoreQualidade: w.scoreQualidade };
       })
       .filter(x => ['Descontada · Em Alta', 'Reagindo no Suporte', 'Descontada · Lateral'].includes(x.estLbl))
@@ -4294,7 +4300,8 @@ function buildMobAiCardDossier(tk) {
   const sent = w.sentinela || {};
   const tr = w.travaTrimestral || {};
   const pil = w.pilaresQualidade || {};
-  const px = w.preco;
+  const px = roundMobAiPx2(w.preco);
+  const vrdOpM = w.vereditoOperacional || w.veredito;
   const isVetoSolv = w.portaoSolvencia === 'VETO_SOLVENCIA';
   const isQuar = Boolean(w.quarentenaSec);
   const isOpc = w.arquetipo === 'PRE_RECEITA_OPCAO';
@@ -4306,7 +4313,7 @@ function buildMobAiCardDossier(tk) {
   const ganhoR = (ok(px) && px > 0 && ok(tetoR)) ? Math.max(0, ((tetoR - px) / px) * 100) : null;
   const riscoMinUsd = (ok(px) && ok(pisoR) && ok(justoR)) ? Math.max(0.15 * px, 0.25 * Math.max(0.01, justoR - pisoR)) : 0;
   const riscoR = (ok(px) && px > 0 && ok(pisoR)) ? (Math.max(px - pisoR, riscoMinUsd) / px) * 100 : null;
-  const overTetoM = (ok(px) && ok(tetoR) && px > tetoR) || (ok(w.pSobreTeto) && w.pSobreTeto > 1.0);
+  const overTetoM = (ok(px) && ok(tetoR) && px > tetoR) || (ok(w.pSobreTeto) && w.pSobreTeto > 1.0) || vrdOpM === 'EUFORIA';
   const pTetoM = (ok(px) && ok(tetoR) && tetoR > 0) ? Number((px / tetoR).toFixed(2)) : w.pSobreTeto;
   const assimRoundM = (!isVetoSolv && !isQuar && !isOpc && !overTetoM) ? calcMobAiRoundedAsym(px, pisoR, justoR, tetoR) : null;
   const leituraImp = ok(w.dcfReversoPct) && ok(px)
@@ -4480,9 +4487,10 @@ function buildMobAiMatrixDossier() {
   const asymOfMobWl = w => {
     const isBl = w.portaoSolvencia === 'VETO_SOLVENCIA' || Boolean(w.quarentenaSec);
     if (isBl || w.arquetipo === 'PRE_RECEITA_OPCAO') return -1;
+    const pxW = roundMobAiPx2(w.preco);
     const pR = roundMobAiRulerUsd(w.valorPiso), jR = roundMobAiRulerUsd(w.valorJusto), tR = roundMobAiRulerUsd(w.valorTeto);
-    if ((ok(w.preco) && ok(tR) && w.preco > tR) || (ok(w.pSobreTeto) && w.pSobreTeto > 1)) return -1;
-    const ar = calcMobAiRoundedAsym(w.preco, pR, jR, tR);
+    if ((ok(pxW) && ok(tR) && pxW > tR) || (ok(w.pSobreTeto) && w.pSobreTeto > 1) || (w.vereditoOperacional || w.veredito) === 'EUFORIA') return -1;
+    const ar = calcMobAiRoundedAsym(pxW, pR, jR, tR);
     return ok(ar) ? ar : -1;
   };
   const qSorted = qVis.slice().sort((a, b) => {
@@ -4559,12 +4567,13 @@ function buildMobAiMatrixDossier() {
     const pisoR = !isBloq ? roundMobAiRulerUsd(w.valorPiso) : null;
     const justoR = !isBloq ? roundMobAiRulerUsd(w.valorJusto) : null;
     const tetoR = !isBloq ? roundMobAiRulerUsd(w.valorTeto) : null;
+    const pxW = roundMobAiPx2(w.preco);
     const regTxt = isBloq
       ? `Bloqueada (${w.portaoSolvencia === 'VETO_SOLVENCIA' ? 'Solvência' : 'Contábil'})`
       : `${fmtMobAiReguaVal(pisoR)} · ${fmtMobAiReguaVal(justoR)} · ${fmtMobAiReguaVal(tetoR)}`;
-    const pjTxt = (!isBloq && ok(w.preco) && ok(justoR) && justoR > 0) ? fX(w.preco / justoR) : '—';
-    const overTM = (ok(w.preco) && ok(tetoR) && w.preco > tetoR) || (ok(w.pSobreTeto) && w.pSobreTeto > 1.0);
-    const asM = (!isBloq && w.arquetipo !== 'PRE_RECEITA_OPCAO' && !overTM) ? calcMobAiRoundedAsym(w.preco, pisoR, justoR, tetoR) : null;
+    const pjTxt = (!isBloq && ok(pxW) && ok(justoR) && justoR > 0) ? fX(pxW / justoR) : '—';
+    const overTM = (ok(pxW) && ok(tetoR) && pxW > tetoR) || (ok(w.pSobreTeto) && w.pSobreTeto > 1.0) || (w.vereditoOperacional || w.veredito) === 'EUFORIA';
+    const asM = (!isBloq && w.arquetipo !== 'PRE_RECEITA_OPCAO' && !overTM) ? calcMobAiRoundedAsym(pxW, pisoR, justoR, tetoR) : null;
     const assimTxt = isBloq ? 'Bloq.' : (w.arquetipo === 'PRE_RECEITA_OPCAO' ? 'Alto Risco' : (overTM ? '> Teto' : (ok(asM) ? fX(asM) : '—')));
     const t1 = w.tecnicoSemanal || {};
     let fLbl = ({ 1: 'Lateral Pós-Queda', 2: 'Em Alta', 3: 'Lateral Pós-Alta', 4: 'Em Queda' })[t1.faseNum] || 'Hist. Curto';
@@ -4572,7 +4581,7 @@ function buildMobAiMatrixDossier() {
     else if (w.fronteira1W === 'RESISTENCIA') fLbl += ' (Res.)';
     const supU = ok(w.suporte1WUsd) ? w.suporte1WUsd : w.proximoSuporteUsd;
     const resU = ok(w.resistencia1WUsd) ? w.resistencia1WUsd : w.tetoTecnicoUsd;
-    lines.push(`| **${escMobMdCell(w.tk)}** | ${escMobMdCell(sanitizeMobAiText(w.nome || w.tk, 22))} | ${escMobMdCell(MOB_LAYER_PT[w.layer] || w.layer || '—')} | ${fU(w.preco, 2)} | ${regTxt} | ${pjTxt} | ${assimTxt} | ${ok(w.scoreQualidade)?Math.round(w.scoreQualidade):'—'} | ${ok(w.notaSolvencia)?Math.round(w.notaSolvencia):'—'} | ${escMobMdCell(fLbl)} | ${ok(supU)?fmtMobAiReguaVal(supU):'—'} / ${ok(resU)?fmtMobAiReguaVal(resU):'—'} | **${escMobMdCell(labelSinalMob(w.vereditoOperacional || w.veredito))}** |`);
+    lines.push(`| **${escMobMdCell(w.tk)}** | ${escMobMdCell(sanitizeMobAiText(w.nome || w.tk, 22))} | ${escMobMdCell(MOB_LAYER_PT[w.layer] || w.layer || '—')} | ${fU(pxW, 2)} | ${regTxt} | ${pjTxt} | ${assimTxt} | ${ok(w.scoreQualidade)?Math.round(w.scoreQualidade):'—'} | ${ok(w.notaSolvencia)?Math.round(w.notaSolvencia):'—'} | ${escMobMdCell(fLbl)} | ${ok(supU)?fmtMobAiReguaVal(supU):'—'} / ${ok(resU)?fmtMobAiReguaVal(resU):'—'} | **${escMobMdCell(labelSinalMob(w.vereditoOperacional || w.veredito))}** |`);
   }
 
   lines.push(
@@ -6426,7 +6435,7 @@ function renderLock(errMsg) {
   try {
     // Remover eventuais chaves antigas exportáveis de localStorage
     try { localStorage.removeItem(KEY_NS); } catch (_) {}
-    const r = await fetch('./carbon_feed.enc.json?v=aaf9dc787c', { cache: 'no-store' });
+    const r = await fetch('./carbon_feed.enc.json?v=0a29253853', { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     ENC = await r.json();
     const savedKey = await loadCryptoKey(ENC.sal);
