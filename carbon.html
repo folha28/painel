@@ -412,7 +412,12 @@ const fP = (n, d=1) => ok(n) ? (n > 0 ? '+' : '') + n.toLocaleString('pt-BR', {m
 const fX = (n, d=2) => ok(n) ? n.toLocaleString('pt-BR', {minimumFractionDigits:d, maximumFractionDigits:d}) + '×' : '—';
 const f1 = n => ok(n) ? n.toLocaleString('pt-BR', {minimumFractionDigits:1, maximumFractionDigits:1}) : '—';
 const fBi = n => ok(n) ? (Math.abs(n) >= 1e9 ? 'US$ ' + (n/1e9).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}) + ' bi' : 'US$ ' + (n/1e6).toLocaleString('pt-BR',{maximumFractionDigits:0}) + ' mi') : '—';
-const pvDescMob = pv => (!ok(pv) || pv <= 0) ? '' : ((1 - pv) * 100 >= 0 ? `${Math.round((1 - pv) * 100)}% desc.` : `+${Math.round((pv - 1) * 100)}% prêmio`);
+const pvDescMob = pv => {
+  if (!ok(pv) || pv <= 0) return '';
+  const d = Math.round((1 - pv) * 100);
+  if (d === 0) return 'em linha c/ Justo';
+  return d > 0 ? `${d}% abaixo do Justo` : `+${Math.abs(d)}% acima do Justo`;
+};
 function fmtMcIndMob(it) {
   if (!it) return '—';
   if (it.flag && !ok(it.v)) return it.flag;
@@ -1325,7 +1330,7 @@ function ensureMobileMc33() {
   if (MC33_DOC || MC33_PEND || !AES_KEY) return;
   MC33_PEND = (async () => {
     try {
-      const r = await fetch('./carbon_mc33.enc.json?v=bf4e65e0bc', { cache: 'no-store' });
+      const r = await fetch('./carbon_mc33.enc.json?v=41d2450bd4', { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       MC33_DOC = await tryDecryptEnvelope(env, AES_KEY);
@@ -1346,7 +1351,7 @@ function loadMobile5yShard(sIdx) {
   if (OHLCV_SHARDS_PEND[sIdx]) return OHLCV_SHARDS_PEND[sIdx];
   OHLCV_SHARDS_PEND[sIdx] = (async () => {
     try {
-      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=e30206137b`, { cache: 'no-store' });
+      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=915df543bc`, { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       const dec = await tryDecryptEnvelope(env, AES_KEY);
@@ -2412,14 +2417,22 @@ function recomputeAll() {
     rsArr.sort((a, b) => b.rs20d - a.rs20d);
     const lideres20d = rsArr.slice(0, 4);
     const cestaSet = new Set(cesta.map(w => w.tk));
-    const antCesta = quadrante.filter(qp => qp.quad === 'ANTECAMARA' && cestaSet.has(qp.tk)).sort((a, b) => (b.yRaw || 0) - (a.yRaw || 0));
+    const antCesta = quadrante
+      .filter(qp => cestaSet.has(qp.tk) && (isMcMode
+        ? ['Assimetria · Em Alta', 'Reagindo no Suporte', 'Assimetria · Lateral'].includes(qp.estadoTabuleiro)
+        : qp.quad === 'ANTECAMARA'))
+      .sort((a, b) => ((b.assimetria != null ? b.assimetria : (b.yRaw || 0)) - (a.assimetria != null ? a.assimetria : (a.yRaw || 0))) || String(a.tk).localeCompare(String(b.tk)));
     const posCesta = d.pos.filter(p => !p.quantum && (lays.includes('all') || lays.includes(p.layerId) || tksEsp.has(p.tk)))
       .map(p => ({ tk: p.tk, peso: Number((p.peso || 0).toFixed(1)), acao: p.vereditoPosicao }));
     const pesoCarteiraPct = Number(posCesta.reduce((s, x) => s + x.peso, 0).toFixed(1));
     const spread20 = (tk === 'RSP' && ok(m.ret20d) && ok(spyM.ret20d)) ? Number((m.ret20d - spyM.ret20d).toFixed(1)) : null;
     const ampPorEtfMob = ((d.etfAmplitudeMercado || {}).por_etf) || {};
     const ampMob = ampPorEtfMob[tk] || null;
-    const diagAmplitude = spread20 == null ? null : (spread20 >= 0.8 ? `Amplitude forte (+${f1(spread20)} p.p. vs SPY 20d)` : (spread20 <= -1.2 ? `Amplitude estreita (${f1(spread20)} p.p. vs SPY 20d)` : `Amplitude neutra (${spread20>0?'+':''}${f1(spread20)} p.p. vs SPY 20d)`));
+    const spyAmpMob = ampPorEtfMob['SPY'] || null;
+    const ampNoteMob = (tk === 'RSP' && ampMob && spyAmpMob && ok(ampMob.acimaMm50Pct) && ok(spyAmpMob.acimaMm50Pct))
+      ? ` (S&P 500: ${ampMob.acimaMm50Pct}% das ações > MM50 em peso igual vs. ${spyAmpMob.acimaMm50Pct}% do valor de mercado em SPY)`
+      : '';
+    const diagAmplitude = spread20 == null ? null : (spread20 >= 0.8 ? `Amplitude forte (+${f1(spread20)} p.p. vs SPY 20d)${ampNoteMob}` : (spread20 <= -1.2 ? `Amplitude estreita (${f1(spread20)} p.p. vs SPY 20d)${ampNoteMob}` : `Amplitude neutra (${spread20>0?'+':''}${f1(spread20)} p.p. vs SPY 20d)${ampNoteMob}`));
     return {
       tk, ref: cfg.ref, rotulo: `${cfg.ref} · ${tk}`, nome: cfg.nome, escopo: cfg.escopo, papelCio: cfg.papel_cio,
       layersAlvo: lays, tksAlvo: Array.from(tksEsp),
@@ -3877,13 +3890,26 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
     } else if (ok(c.pSobreTeto) && c.pSobreTeto > 1.0) {
       assimMobHtml = `<span style="color:#B45309;font-weight:700">Acima do Teto (${fX(c.pSobreTeto)})</span>`;
     } else if (ok(c.assimetria90d)) {
-      const tagA = c.assimetria90d >= 2.0 ? 'Assimetria Forte' : (c.assimetria90d >= 1.0 ? 'Assimetria Favorável' : 'Baixa Assimetria');
-      assimMobHtml = `<b class="${c.assimetria90d>=2?'pos-c':''}">${fX(c.assimetria90d)} · ${tagA}</b>`;
+      const inFairNeutralM = ok(c.pvJusto) && c.pvJusto > 0.975;
+      const tagA = c.assimetria90d < 1.0 ? 'Baixa Assimetria' : (inFairNeutralM ? 'Baixa Assimetria (Zona do Justo)' : (c.assimetria90d >= 2.0 ? 'Assimetria Forte' : 'Assimetria Favorável'));
+      const colAM = (!inFairNeutralM && c.assimetria90d >= 2.0) ? 'pos-c' : ((!inFairNeutralM && c.assimetria90d >= 1.0) ? '' : 'mut-c');
+      assimMobHtml = `<b class="${colAM}">${fX(c.assimetria90d)} · ${tagA}</b>`;
+    }
+    const svCardM = (f33 && f33.solvenciaDecomposicao) || {};
+    const ancMobParts = [];
+    if (ok(svCardM.fcfPosSbcTtm)) ancMobParts.push(`FCF pós-SBC ${fBi(svCardM.fcfPosSbcTtm)}`);
+    if (f33 && (f33.indicadoresReis || []).length) {
+      const kg0 = f33.indicadoresReis[0];
+      ancMobParts.push(`${limparRotuloIndMob(kg0.k)} ${fmtMcIndMob(kg0)}`);
+    }
+    if (vh && vh.metrica && ok(vh.atual)) {
+      ancMobParts.push(`${vh.metrica} ${f1(vh.atual)}×${ok(vh.mediana5a) ? ' (med. ' + f1(vh.mediana5a) + '×)' : ''}`);
     }
     h += `<div class="m-sec-box">
       <div class="m-sec-ttl"><span><span class="m-step-num">2</span>Régua &amp; Assimetria${infoMobBtn('regua_pjt')}</span></div>
       <div style="margin-bottom:8px">${coneBarHTML(c)}</div>
       <div class="kv"><span class="k">Piso · Justo · Teto</span><span class="v">${isVetoSolv ? `<span class="neg-c">Bloqueada</span>` : `<b>${fU(c.valorPiso,1)} · ${fU(c.valorJusto,1)} · ${fU(c.valorTeto,1)}</b>`}</span></div>
+      ${ancMobParts.length ? `<div class="kv"><span class="k">Âncora Contábil (SEC)${infoMobBtn('caixa_livre_real')}</span><span class="v">${esc(ancMobParts.join(' · '))}</span></div>` : ''}
       <div class="kv"><span class="k">Preço vs. Valor Justo</span><span class="v">${fU(px,2)} ${ok(c.pvJusto)?'('+pvDescMob(c.pvJusto)+' · '+fX(c.pvJusto)+')':''}</span></div>
       <div class="kv"><span class="k">Até o Teto · Risco até Piso</span><span class="v">${!isVetoSolv && !isQuar && ok(c.ganhoPotencialPct) && ok(c.riscoEstruturalPct) ? `<span class="pos-c">+${f1(c.ganhoPotencialPct)}%</span> · <span class="neg-c">−${f1(c.riscoEstruturalPct)}%</span>` : '—'}</span></div>
       <div class="kv"><span class="k">Assimetria (Ganho÷Risco)${infoMobBtn('assimetria')}</span><span class="v">${assimMobHtml}</span></div>
@@ -4325,9 +4351,13 @@ function buildMobAiCardDossier(tk) {
     if (amp.tipo === 'CREDITO_RENDA_FIXA') {
       const spB = ok(amp.spreadTreasury5aBps) ? ` (+${amp.spreadTreasury5aBps} pb sobre Treasury 5a)` : '';
       const relB = ok(amp.hygIefVsMm50Pct) ? ` · Razão HYG ÷ IEF: ${fP(amp.hygIefVsMm50Pct, 1)} vs. MM50 / ${fP(amp.hygIefVsMm200Pct, 1)} vs. MM200` : '';
-      lines.push(`- **Leitura de Renda Fixa & Crédito Corporativo (HYG):** Yield 12m **${ok(amp.yield12mPct)?f1(amp.yield12mPct)+'%':'—'}**${spB}${relB}${amp.ratingsResumo ? ' · Mix de rating: ' + sanitizeMobAiText(amp.ratingsResumo, 80) : ''}`);
+      const crvB = ok(amp.curvaCreditoNFundos) ? ` · Curva de crédito (${amp.curvaCreditoNFundos} ETFs USD): ${amp.curvaAcimaMm50Pct ?? 0}% > MM50 / ${amp.curvaAcimaMm200Pct ?? 0}% > MM200` : '';
+      lines.push(`- **Leitura de Renda Fixa & Crédito Corporativo (HYG):** Yield 12m **${ok(amp.yield12mPct)?f1(amp.yield12mPct)+'%':'—'}**${spB}${relB}${amp.ratingsResumo ? ' · Mix de rating: ' + sanitizeMobAiText(amp.ratingsResumo, 80) : ''}${crvB}`);
     } else if (amp && amp.resumoTabela) {
       lines.push(`- **Amplitude Ampla dos Constituintes (${sanitizeMobAiText(amp.escopoDetalhe || amp.escopoCurto || '', 90)}):** **${sanitizeMobAiText(amp.resumoTabela, 90)}**`);
+    }
+    if (etfHit.diagAmplitude) {
+      lines.push(`- **Diagnóstico de Amplitude (RSP vs. SPY):** ${sanitizeMobAiText(etfHit.diagAmplitude, 180)}`);
     }
     lines.push(
       `- **Ambiente Macro:** ${buildMobAiMacroLine()}`,
@@ -4420,9 +4450,15 @@ function buildMobAiCardDossier(tk) {
     lines.push(`- **Régua [Piso · Valor Justo · Teto]:** **Bloqueada (${isVetoSolv ? 'Solvência reprovada' : 'Em quarentena contábil SEC'})**`);
   } else {
     let assimTxt = '—';
+    const inFairNeutralAiM = ok(px) && ok(justoR) && justoR > 0 && (px / justoR) > 0.975;
     if (isOpc) assimTxt = 'Pré-receita · Alto Risco';
     else if (overTetoM) assimTxt = `Acima do Teto${ok(pTetoM) ? ` (${fX(pTetoM)})` : ''}`;
-    else if (ok(assimRoundM)) assimTxt = `${fX(assimRoundM)} (${assimRoundM >= 2.0 ? 'Assimetria Forte (≥2,0×)' : (assimRoundM >= 1.0 ? 'Assimetria Favorável (1,0–2,0×)' : 'Baixa Assimetria (<1,0×)')})`;
+    else if (ok(assimRoundM)) {
+      const bandM = assimRoundM < 1.0
+        ? 'Baixa Assimetria (<1,0×)'
+        : (inFairNeutralAiM ? 'Baixa Assimetria (Zona do Valor Justo)' : (assimRoundM >= 2.0 ? 'Assimetria Forte (≥2,0×)' : 'Assimetria Favorável (1,0–2,0×)'));
+      assimTxt = `${fX(assimRoundM)} (${bandM})`;
+    }
     lines.push(
       `- **Régua [Piso · Valor Justo · Teto] (arredondada, invariante ao preço):** **${fmtMobAiReguaVal(pisoR)} · ${fmtMobAiReguaVal(justoR)} · ${fmtMobAiReguaVal(tetoR)}**`,
       `- **Âncora Contábil da Régua (SEC):** ${ancPartsM.join(' · ')}`,
@@ -5104,12 +5140,12 @@ function drawMobQuadrante() {
     const buildMobAxis = dim => {
       if (dim === 'assim') {
         return {
-          minV: 0, maxV: 100, nobleMin: 66.0, nobleShort: 'BARGANHA',
+          minV: 0, maxV: 100, nobleMin: 66.0, nobleShort: 'FORTE',
           bands: [
             { id: 'A_TETO', lo: 0, hi: 18.0, short: 'ACIMA TETO', sub: '>Teto', col: '#B45309', score: -1, isTeto: true },
-            { id: 'A_CARA', lo: 18.0, hi: 42.0, short: 'SEM DESC.', sub: '0–1×', col: '#64748B', score: 0 },
-            { id: 'A_JUSTA', lo: 42.0, hi: 66.0, short: 'ATRATIVA', sub: '1–2×', col: '#1D528A', score: 1 },
-            { id: 'A_FORTE', lo: 66.0, hi: 100.0, short: 'BARGANHA', sub: '≥2×', col: '#0E7C61', score: 2 }
+            { id: 'A_CARA', lo: 18.0, hi: 42.0, short: 'BAIXA', sub: '0–1×', col: '#64748B', score: 0 },
+            { id: 'A_JUSTA', lo: 42.0, hi: 66.0, short: 'FAVORÁVEL', sub: '1–2×', col: '#1D528A', score: 1 },
+            { id: 'A_FORTE', lo: 66.0, hi: 100.0, short: 'FORTE', sub: '≥2×', col: '#0E7C61', score: 2 }
           ],
           ticks: [
             { v: 9.0, l: '>T' },
@@ -6559,7 +6595,7 @@ function renderLock(errMsg) {
   try {
     // Remover eventuais chaves antigas exportáveis de localStorage
     try { localStorage.removeItem(KEY_NS); } catch (_) {}
-    const r = await fetch('./carbon_feed.enc.json?v=c04de187a6', { cache: 'no-store' });
+    const r = await fetch('./carbon_feed.enc.json?v=23ed9c7fef', { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     ENC = await r.json();
     const savedKey = await loadCryptoKey(ENC.sal);
