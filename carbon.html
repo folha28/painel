@@ -1325,7 +1325,7 @@ function ensureMobileMc33() {
   if (MC33_DOC || MC33_PEND || !AES_KEY) return;
   MC33_PEND = (async () => {
     try {
-      const r = await fetch('./carbon_mc33.enc.json?v=6c6ca836a5', { cache: 'no-store' });
+      const r = await fetch('./carbon_mc33.enc.json?v=40f422eae4', { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       MC33_DOC = await tryDecryptEnvelope(env, AES_KEY);
@@ -1346,7 +1346,7 @@ function loadMobile5yShard(sIdx) {
   if (OHLCV_SHARDS_PEND[sIdx]) return OHLCV_SHARDS_PEND[sIdx];
   OHLCV_SHARDS_PEND[sIdx] = (async () => {
     try {
-      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=b9969be99d`, { cache: 'no-store' });
+      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=7c6b0d29de`, { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       const dec = await tryDecryptEnvelope(env, AES_KEY);
@@ -4552,14 +4552,28 @@ function buildMobAiMatrixDossier() {
   );
 
   const mudM = (LIVE && LIVE.mudancas) || (RAW_FEED && RAW_FEED.mudancas) || {};
+  const dt1M = fmtData((mudM.ultimaSessao || {}).dataBase);
+  const dt14M = fmtData((mudM.janela14d || {}).dataBase);
   const tr1M = ((mudM.ultimaSessao || {}).trocas || []).slice().sort((a, b) => (a.tipo === 'upgrade' ? 0 : 1) - (b.tipo === 'upgrade' ? 0 : 1) || String(a.tk).localeCompare(String(b.tk)));
   const tr14M = ((mudM.janela14d || {}).trocas || []).slice().sort((a, b) => (a.tipo === 'upgrade' ? 0 : 1) - (b.tipo === 'upgrade' ? 0 : 1) || String(a.tk).localeCompare(String(b.tk)));
-  let secNumEmpM = 3;
-  if (tr1M.length || tr14M.length) {
-    lines.push('', '## 3. Mudanças Recentes de Estado no Tabuleiro (ΔSinal)');
-    if (tr1M.length) lines.push(`- **Última sessão (vs. ${fmtData((mudM.ultimaSessao || {}).dataBase)}):** ` + tr1M.slice(0, 12).map(t => `**${t.tk}**: ${labelSinalMob(t.antes)} → **${labelSinalMob(t.depois)}**`).join('; '));
-    if (tr14M.length) lines.push(`- **Últimos 14 dias (vs. ${fmtData((mudM.janela14d || {}).dataBase)}):** ` + tr14M.slice(0, 15).map(t => `**${t.tk}**: ${labelSinalMob(t.antes)} → **${labelSinalMob(t.depois)}**`).join('; '));
-    secNumEmpM = 4;
+  const set14M = new Set(tr14M.map(t => t.tk));
+  const secNumEmpM = 4;
+  lines.push('', '## 3. Mudanças Recentes de Estado no Tabuleiro (ΔSinal)');
+  if (tr1M.length) {
+    lines.push(`- **Última sessão (${tr1M.length} mudança${tr1M.length !== 1 ? 's' : ''} vs. pregão anterior ${dt1M}):** ` + tr1M.map(t => {
+      const revM = Boolean(t.reverteu14d) || !set14M.has(t.tk);
+      return `**${t.tk}**: ${labelSinalMob(t.antes)} → **${labelSinalMob(t.depois)}**${revM ? ` *(retornou ao estado de ${dt14M})*` : ''}`;
+    }).join('; '));
+  } else {
+    lines.push(`- **Última sessão (vs. pregão anterior ${dt1M}):** nenhuma mudança de estado.`);
+  }
+  if (tr14M.length) {
+    lines.push(`- **Saldo líquido em 14 dias (${tr14M.length} mudança${tr14M.length !== 1 ? 's' : ''}: hoje vs. ${dt14M}):** ` + tr14M.map(t => `**${t.tk}**: ${labelSinalMob(t.antes)} → **${labelSinalMob(t.depois)}**`).join('; '));
+  } else {
+    lines.push(`- **Saldo líquido em 14 dias (hoje vs. ${dt14M}):** nenhuma mudança líquida de estado.`);
+  }
+  if (tr1M.some(t => Boolean(t.reverteu14d) || !set14M.has(t.tk))) {
+    lines.push(`- *Nota de reconciliação:* o bloco de 14 dias mede a diferença líquida direta entre hoje e ${dt14M}; ativos marcados com *(retornou ao estado de ${dt14M})* oscilaram dentro da quinzena e voltaram ao mesmo estado inicial de ${dt14M}.`);
   }
 
   lines.push(
@@ -6452,7 +6466,7 @@ function renderLock(errMsg) {
   try {
     // Remover eventuais chaves antigas exportáveis de localStorage
     try { localStorage.removeItem(KEY_NS); } catch (_) {}
-    const r = await fetch('./carbon_feed.enc.json?v=a4522a4950', { cache: 'no-store' });
+    const r = await fetch('./carbon_feed.enc.json?v=2dda6c1fa6', { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     ENC = await r.json();
     const savedKey = await loadCryptoKey(ENC.sal);
