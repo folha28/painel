@@ -1716,13 +1716,22 @@ function calcularReguaIntrinsica(item, ubRaw, arq, qualObj, peerCycleStats, us10
     flagsRegua.push('TRANSICAO_SUAVE_RAMPA_PLATAFORMA');
   }
 
-  const vPisoR = calcRampa(Math.max(0.02, 0.50 * gBaseRampa), -0.038, +0.011, 0.60);
+  const lowGmFrac = rampa(0.30 - gm, 0.0, 0.14);
+  const lowGmDamp = 1.0 - 0.40 * lowGmFrac;
+  const mDnR = Math.min(0.038, 0.16 * m10Alvo);
+  const mUpR = Math.min(0.025, 0.11 * m10Alvo);
+  const gPisoMultR = 0.50 + 0.19 * lowGmFrac;
+  const gTetoCapR = 0.40 - 0.06 * lowGmFrac;
+  const vPisoR = calcRampa(Math.max(0.02, gPisoMultR * gBaseRampa), -mDnR, +0.011 * lowGmDamp, 0.60);
   const vJustoR = Math.max(vPisoR * 1.12, calcRampa(gBaseRampa, 0.0, 0.0, 0.60));
-  const vTetoR = Math.max(vJustoR * 1.18, calcRampa(Math.min(0.40, gBaseRampa * 1.22 + 0.02), +0.025, -0.006, 0.60));
+  const vTetoR = Math.max(vJustoR * 1.18, calcRampa(Math.min(gTetoCapR, gBaseRampa * (1.0 + 0.22 * lowGmDamp) + 0.02 * lowGmDamp), +mUpR, -0.006 * lowGmDamp, 0.60));
 
-  const vPisoC = calcComp(Math.max(0.02, 0.52 * gBaseComp), -0.042, +0.012, 1.15, 0.55);
+  const mDnC = Math.min(0.042, 0.22 * m1Comp);
+  const mUpC = Math.min(0.018, 0.15 * m1Comp);
+  const gPisoMultC = 0.52 + 0.14 * lowGmFrac;
+  const vPisoC = calcComp(Math.max(0.02, gPisoMultC * gBaseComp), -mDnC, +0.012 * lowGmDamp, 1.15, 0.55);
   const vJustoC = Math.max(vPisoC * 1.10, calcComp(gBaseComp, 0.0, 0.0, 1.00, 0.55));
-  const vTetoC = Math.max(vJustoC * 1.16, calcComp(Math.min(0.30, gBaseComp * 1.20 + 0.02), +0.018, -0.005, 0.75, 0.55));
+  const vTetoC = Math.max(vJustoC * 1.16, calcComp(Math.min(0.30, gBaseComp * (1.0 + 0.20 * lowGmDamp) + 0.02 * lowGmDamp), +mUpC, -0.005 * lowGmDamp, 0.75, 0.55));
 
   const vPiso = wR * vPisoR + wP * vPisoC;
   const vJusto = Math.max(vPiso * 1.10, wR * vJustoR + wP * vJustoC);
@@ -2236,6 +2245,70 @@ function computeOperationalVerdictMC(fEv, tec1W, tatico) {
   };
 }
 
+const ORDEM_ESTADOS_TABULEIRO_MC = Object.freeze([
+  'Assimetria · Em Alta',
+  'Reagindo no Suporte',
+  'Assimetria · Lateral',
+  'Assimetria · Em Queda',
+  'Baixa Assimetria',
+  'Acima do Teto',
+  'Em Desenv. · Alto Risco',
+  'Em Quarentena Contábil',
+  'Reprovada · Solvência',
+]);
+
+function roundReguaPublicaMC(v) {
+  if (!isNum(v) || v <= 0) return null;
+  return v >= 5 ? Math.round(v) : Number(v.toFixed(1));
+}
+
+function calcAssimetriaArredondadaMC(px, pisoR, justoR, tetoR) {
+  const px2 = (isNum(px) && px > 0) ? Number(Number(px).toFixed(2)) : null;
+  if (!isNum(px2) || !isNum(pisoR) || !isNum(justoR) || !isNum(tetoR)) return null;
+  const ganhoU = Math.max(0, tetoR - px2);
+  const riscoMinU = Math.max(0.15 * px2, 0.25 * Math.max(0.01, justoR - pisoR));
+  const riscoU = Math.max(px2 - pisoR, riscoMinU);
+  return riscoU > 0 ? Number((ganhoU / riscoU).toFixed(2)) : 0;
+}
+
+function computeEstadoTabuleiroMC(fEv, tec1W, tatico, opObj) {
+  const f = fEv || {};
+  const t = tec1W || {};
+  const op = opObj || computeOperationalVerdictMC(f, t, tatico || {});
+  const vOp = op.vereditoOp || '';
+  if (f.portaoSolvencia === 'VETO_SOLVENCIA' || vOp === 'VETADO') return 'Reprovada · Solvência';
+  if (f.quarentenaSec || vOp === 'QUARENTENA SEC') return 'Em Quarentena Contábil';
+  if (f.arquetipo === 'PRE_RECEITA_OPCAO' || vOp === 'OPÇÃO') return 'Em Desenv. · Alto Risco';
+
+  const pxRaw = isNum(t.close) ? t.close : f.preco;
+  const px2 = (isNum(pxRaw) && pxRaw > 0) ? Number(Number(pxRaw).toFixed(2)) : null;
+  const pisoR = roundReguaPublicaMC(f.valorPiso);
+  const justoR = roundReguaPublicaMC(f.valorJusto);
+  const tetoR = roundReguaPublicaMC(f.valorTeto);
+  const comp = f.comparacaoPreco || {};
+
+  const overTeto = Boolean(
+    vOp === 'EUFORIA' ||
+    (isNum(px2) && isNum(tetoR) && px2 > tetoR) ||
+    (isNum(pxRaw) && isNum(f.valorTeto) && pxRaw > f.valorTeto) ||
+    (isNum(comp.pSobreTeto) && comp.pSobreTeto > 1.0)
+  );
+  if (overTeto) return 'Acima do Teto';
+
+  const assimR = calcAssimetriaArredondadaMC(px2, pisoR, justoR, tetoR);
+  const pjReal = (isNum(px2) && isNum(justoR) && justoR > 0) ? (px2 / justoR) : null;
+  // Zona neutra ao redor do Valor Justo (P/Justo > 0.975x até o Teto) ou Assimetria < 1.00x -> Baixa Assimetria
+  if (!isNum(assimR) || assimR < 1.0 || !isNum(pjReal) || pjReal > 0.975) {
+    return 'Baixa Assimetria';
+  }
+
+  if (vOp === 'COMPRA · FASE 2') return 'Assimetria · Em Alta';
+  if (vOp === 'DEFESA SUPORTE 1W') return 'Reagindo no Suporte';
+  const fase = t.fase2d || '';
+  if (fase === 'FASE_4_QUEDA' || vOp === 'BASE EM FORMAÇÃO' || t.faseNum === 4) return 'Assimetria · Em Queda';
+  return 'Assimetria · Lateral';
+}
+
 function fmtUsdShortMC(v) {
   if (!isNum(v)) return '—';
   if (v >= 100) return '$' + Math.round(v).toLocaleString('en-US');
@@ -2737,6 +2810,7 @@ function computeMatrixPointMC(fEv, tec1W, tatico, posInfo) {
     sinalCarteiraRaw: st.sinalConsolidadoEmCarteira,
     veredito: op.vereditoOp,
     vereditoOperacional: op.vereditoOp,
+    estadoTabuleiro: computeEstadoTabuleiroMC(f, t, st, op),
     familiaCor: op.familiaCor,
     markerTipo: op.markerTipo,
     quad: op.quad,
@@ -3899,13 +3973,17 @@ const api = {
   PARAMS,
   ARQUETIPO_CURTO,
   ARQUETIPO_LABEL,
+  ORDEM_ESTADOS_TABULEIRO_MC,
   classificarArquetipo,
   calcularPesoTransicaoPlataforma,
   subBucketCiclico,
   calcularEstatisticasParesCiclo,
   calcularAssimetriaEst90d,
+  roundReguaPublicaMC,
+  calcAssimetriaArredondadaMC,
   avaliarUniversoMultiCriterio,
   computeOperationalVerdictMC,
+  computeEstadoTabuleiroMC,
   computeFronteiraEGatilhosMC,
   computeMatrixPointMC,
   evaluatePositionActionMC,

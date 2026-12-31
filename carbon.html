@@ -397,7 +397,7 @@ table.perf-tb-m th{background:#F4F7FC;color:var(--navy);font-weight:700}
 <div id="mob-ai-modal" class="mai-modal-bg" hidden></div>
 <script src="./carbon_engine.js?v=160de63fc3"></script>
 <script src="./carbon_technical.js?v=a0d6bb7758"></script>
-<script src="./carbon_multicriterio.js?v=147ba56602"></script>
+<script src="./carbon_multicriterio.js?v=13e29ed193"></script>
 <script src="./carbon_candles_1w.js?v=c12b637072"></script>
 <script src="./chart.umd.js?v=b7929ad4d5"></script>
 <script>
@@ -527,8 +527,8 @@ const MOB_GLOSSARIO = [
     cat: 'Valuation & Régua',
     termo: 'Assimetria (Ganho ÷ Risco)',
     curto: 'Divide o potencial de valorização até o Teto pela distância de risco estrutural até o Piso. Exemplo: 2,2× significa US$ 2,20 de potencial até o Teto para cada US$ 1,00 de risco até o Piso.',
-    uso: '≥ 2,0× classifica Barganha; entre 1,0× e 2,0× é Atrativa; abaixo de 1,0× indica Sem desconto; acima do Teto alerta para preço esticado.',
-    busca: 'assimetria ganho risco barganha atrativa sem desconto razao'
+    uso: '≥ 2,0× indica Assimetria Forte; entre 1,0× e 2,0× indica Assimetria Favorável; abaixo de 1,0× (ou muito próxima ao Valor Justo) indica Baixa Assimetria; acima do Teto alerta para otimismo elevado.',
+    busca: 'assimetria ganho risco forte favoravel baixa assimetria razao'
   },
   {
     id: 'dcf_reverso',
@@ -1114,17 +1114,17 @@ const MOB_MC_Z_CATS = {
     ['Q_FRACA', 'Em Prova <60', '#64748B']
   ],
   assim: [
-    ['A_FORTE', 'Barganha ≥2×', '#0E7C61'],
-    ['A_JUSTA', 'Atrativa 1–2×', '#1D528A'],
-    ['A_CARA', 'Sem Desc. 0–1×', '#64748B'],
+    ['A_FORTE', 'Forte ≥2×', '#0E7C61'],
+    ['A_JUSTA', 'Favorável 1–2×', '#1D528A'],
+    ['A_CARA', 'Baixa 0–1×', '#64748B'],
     ['A_TETO', 'Acima Teto', '#B45309']
   ]
 };
 const MOB_BAND_META = {
   A_TETO: ['Acima do Teto', '#B45309'],
-  A_CARA: ['Sem Desconto', '#64748B'],
-  A_JUSTA: ['Atrativa', '#1D528A'],
-  A_FORTE: ['Barganha', '#0E7C61'],
+  A_CARA: ['Baixa Assimetria', '#64748B'],
+  A_JUSTA: ['Assimetria Favorável', '#1D528A'],
+  A_FORTE: ['Assimetria Forte', '#0E7C61'],
   VETO: ['Bloqueada', '#B91C1C'],
   Q_FRACA: ['Em Prova', '#64748B'],
   Q_SOLIDA: ['Sólida', '#1D528A'],
@@ -1325,7 +1325,7 @@ function ensureMobileMc33() {
   if (MC33_DOC || MC33_PEND || !AES_KEY) return;
   MC33_PEND = (async () => {
     try {
-      const r = await fetch('./carbon_mc33.enc.json?v=40f422eae4', { cache: 'no-store' });
+      const r = await fetch('./carbon_mc33.enc.json?v=bf4e65e0bc', { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       MC33_DOC = await tryDecryptEnvelope(env, AES_KEY);
@@ -1346,7 +1346,7 @@ function loadMobile5yShard(sIdx) {
   if (OHLCV_SHARDS_PEND[sIdx]) return OHLCV_SHARDS_PEND[sIdx];
   OHLCV_SHARDS_PEND[sIdx] = (async () => {
     try {
-      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=7c6b0d29de`, { cache: 'no-store' });
+      const r = await fetch(`./carbon_ohlcv_${sIdx}.enc.json?v=e30206137b`, { cache: 'no-store' });
       if (!r.ok) return;
       const env = await r.json();
       const dec = await tryDecryptEnvelope(env, AES_KEY);
@@ -1418,18 +1418,23 @@ function daysBetweenISO(iso) {
 }
 
 const SINAL_LBL_MAP_MOB = {
-  'COMPRA · FASE 2': 'Descontada · Em Alta',
+  'COMPRA · FASE 2': 'Assimetria · Em Alta',
   'DEFESA SUPORTE 1W': 'Reagindo no Suporte',
   'DEFESA PISO 1W': 'Reagindo no Suporte',
   'GATILHO PISO 1W': 'Reagindo no Suporte',
-  'EM BASE 1W': 'Descontada · Lateral',
-  'BASE EM FORMAÇÃO': 'Descontada · Em Queda',
-  'PREÇO CHEIO': 'Sem Desconto',
-  'PRECIFICADA': 'Sem Desconto',
+  'EM BASE 1W': 'Assimetria · Lateral',
+  'BASE EM FORMAÇÃO': 'Assimetria · Em Queda',
+  'PREÇO CHEIO': 'Baixa Assimetria',
+  'PRECIFICADA': 'Baixa Assimetria',
+  'BAIXA ASSIMETRIA': 'Baixa Assimetria',
   'EUFORIA': 'Acima do Teto',
   'OPÇÃO': 'Em Desenv. · Alto Risco',
   'QUARENTENA SEC': 'Em Quarentena Contábil',
   'VETADO': 'Reprovada · Solvência',
+  'Descontada · Em Alta': 'Assimetria · Em Alta',
+  'Descontada · Lateral': 'Assimetria · Lateral',
+  'Descontada · Em Queda': 'Assimetria · Em Queda',
+  'Sem Desconto': 'Baixa Assimetria',
   'MARÉ FAVORÁVEL': 'Setor em Alta',
   'EM TRANSIÇÃO': 'Setor Lateral',
   'PERDEU TRAVA': 'Perdeu Força',
@@ -1453,6 +1458,41 @@ function labelSinalMob(v) {
   if (!v) return '—';
   return SINAL_LBL_MAP_MOB[v] || v;
 }
+function isMobAiCopyEnabled() {
+  let mode = '';
+  try {
+    mode = String(
+      (typeof window !== 'undefined' && window.CATALAN_AI_BRIDGE_MODE) ||
+      (RAW_FEED && RAW_FEED.aiCopyButtonMode) ||
+      (typeof localStorage !== 'undefined' && localStorage.getItem('catalan_ai_bridge_mode')) ||
+      'enabled'
+    ).trim().toLowerCase();
+  } catch (_) {
+    mode = 'enabled';
+  }
+  return mode !== 'mcp_only' && mode !== 'off' && mode !== 'disabled' && mode !== '0';
+}
+function estadoPublicoMobItem(item) {
+  if (!item) return '—';
+  if (item.estadoTabuleiro) return labelSinalMob(item.estadoTabuleiro);
+  const vRaw = item.vereditoOperacional || item.veredito;
+  if (item.portaoSolvencia === 'VETO_SOLVENCIA' || vRaw === 'VETADO') return 'Reprovada · Solvência';
+  if (item.quarentenaSec || vRaw === 'QUARENTENA SEC') return 'Em Quarentena Contábil';
+  if (item.arquetipo === 'PRE_RECEITA_OPCAO' || vRaw === 'OPÇÃO') return 'Em Desenv. · Alto Risco';
+  const px2 = (ok(item.preco) && item.preco > 0) ? Number(Number(item.preco).toFixed(2)) : null;
+  const pR = (ok(item.valorPiso) && item.valorPiso > 0) ? (item.valorPiso >= 5 ? Math.round(item.valorPiso) : Number(item.valorPiso.toFixed(1))) : null;
+  const jR = (ok(item.valorJusto) && item.valorJusto > 0) ? (item.valorJusto >= 5 ? Math.round(item.valorJusto) : Number(item.valorJusto.toFixed(1))) : null;
+  const tR = (ok(item.valorTeto) && item.valorTeto > 0) ? (item.valorTeto >= 5 ? Math.round(item.valorTeto) : Number(item.valorTeto.toFixed(1))) : null;
+  if ((ok(px2) && ok(tR) && px2 > tR) || (ok(item.pSobreTeto) && item.pSobreTeto > 1.0) || vRaw === 'EUFORIA') return 'Acima do Teto';
+  if (ok(px2) && ok(pR) && ok(jR) && ok(tR)) {
+    const gU = Math.max(0, tR - px2);
+    const rMin = Math.max(0.15 * px2, 0.25 * Math.max(0.01, jR - pR));
+    const rU = Math.max(px2 - pR, rMin);
+    const asR = rU > 0 ? Number((gU / rU).toFixed(2)) : 0;
+    if (asR < 1.0 || (px2 / jR) > 0.975) return 'Baixa Assimetria';
+  }
+  return labelSinalMob(vRaw);
+}
 function formatPosActionMob(actMc, fEv, pesoPct, pesoMax) {
   const a = (actMc && actMc.acao) || '';
   const mot = (actMc && actMc.motivo) || '';
@@ -1475,11 +1515,11 @@ function vrdBadge(v) {
   const lbl = labelSinalMob(v);
   if (lbl === 'Reagindo no Suporte') return `<span class="vrd gat">${esc(lbl)}</span>`;
   if (lbl === 'Manter · Em Alta') return `<span class="vrd hold2">${esc(lbl)}</span>`;
-  if (lbl === 'Sem Desconto' || lbl === 'Manter · Lateral') return `<span class="vrd prec">${esc(lbl)}</span>`;
-  if (lbl === 'Descontada · Em Queda' || lbl === 'Aguardar Suporte') return `<span class="vrd form">${esc(lbl)}</span>`;
+  if (lbl === 'Baixa Assimetria' || lbl === 'Manter · Lateral') return `<span class="vrd prec">${esc(lbl)}</span>`;
+  if (lbl === 'Assimetria · Em Queda' || lbl === 'Aguardar Suporte') return `<span class="vrd form">${esc(lbl)}</span>`;
   if (lbl === 'Avaliar Redução · Queda' || lbl === 'Proteger Lucro' || v === 'REDUZIR · FASE 3→4') return `<span class="vrd tc">${esc(lbl)}</span>`;
-  if (lbl === 'Descontada · Em Alta' || lbl === 'Pode Aumentar' || lbl === 'Setor em Alta' || v === 'COMPRA · EST. 2' || v === 'COMPRA ASSIMÉTRICA' || v === 'ACUMULAR') return `<span class="vrd buy">${esc(lbl)}</span>`;
-  if (lbl === 'Descontada · Lateral' || lbl === 'Segurar · Em Queda' || lbl === 'Setor Lateral' || v === 'ANTECÂMARA' || v === 'AGUARDAR PISO' || v === 'PAUSA SEC' || v === 'TESE REVISADA') return `<span class="vrd wait">${esc(lbl)}</span>`;
+  if (lbl === 'Assimetria · Em Alta' || lbl === 'Pode Aumentar' || lbl === 'Setor em Alta' || v === 'COMPRA · EST. 2' || v === 'COMPRA ASSIMÉTRICA' || v === 'ACUMULAR') return `<span class="vrd buy">${esc(lbl)}</span>`;
+  if (lbl === 'Assimetria · Lateral' || lbl === 'Segurar · Em Queda' || lbl === 'Setor Lateral' || v === 'ANTECÂMARA' || v === 'AGUARDAR PISO' || v === 'PAUSA SEC' || v === 'TESE REVISADA') return `<span class="vrd wait">${esc(lbl)}</span>`;
   if (lbl === 'Acima do Teto' || lbl === 'Subir Proteção' || lbl === 'Avaliar Realização' || lbl === 'Em Quarentena Contábil' || lbl === 'Manter · Setor Cheio' || lbl === 'Perdeu Força' || v === 'ESTICADA' || v === 'TRIM TÁTICO' || v === 'REALIZAR PARCIAL' || v === 'PROTEGER LUCRO (PARCIAL)' || v === 'PROTEGER LUCRO' || v === 'TRAVA ATR') return `<span class="vrd str">${esc(lbl)}</span>`;
   if (lbl === 'Reprovada · Solvência' || lbl === 'Revisar · Dívida/Caixa' || lbl === 'Revisar · Alerta Contábil' || lbl === 'Revisar Tese' || lbl === 'Reduzir Excesso' || lbl === 'Setor em Queda' || v === 'REVISAR · RED FLAG' || v === 'EVITAR' || v === 'ARMADILHA / EVITAR' || v === 'REVISAR TESE') return `<span class="vrd trp">${esc(lbl)}</span>`;
   if (lbl === 'Em Desenv. · Alto Risco' || v === 'ESPECULATIVA / OPÇÃO') return `<span class="vrd esp">${esc(lbl)}</span>`;
@@ -2196,6 +2236,7 @@ function recomputeAll() {
       const tc = tcByTk[tk] || {};
       wl.push({
         ...ev,
+        estadoTabuleiro: pt.estadoTabuleiro,
         pisoRevisao: ev.suporte1WUsd || ev.proximoSuporteUsd || ev.valorPiso,
         notaMapa: raw.nota_mapa || '',
         dday: (ok(ev.preco) && ok(raw._fech_ant) && raw._fech_ant > 0) ? (ev.preco / raw._fech_ant - 1) * 100 : null,
@@ -2376,12 +2417,15 @@ function recomputeAll() {
       .map(p => ({ tk: p.tk, peso: Number((p.peso || 0).toFixed(1)), acao: p.vereditoPosicao }));
     const pesoCarteiraPct = Number(posCesta.reduce((s, x) => s + x.peso, 0).toFixed(1));
     const spread20 = (tk === 'RSP' && ok(m.ret20d) && ok(spyM.ret20d)) ? Number((m.ret20d - spyM.ret20d).toFixed(1)) : null;
+    const ampPorEtfMob = ((d.etfAmplitudeMercado || {}).por_etf) || {};
+    const ampMob = ampPorEtfMob[tk] || null;
     const diagAmplitude = spread20 == null ? null : (spread20 >= 0.8 ? `Amplitude forte (+${f1(spread20)} p.p. vs SPY 20d)` : (spread20 <= -1.2 ? `Amplitude estreita (${f1(spread20)} p.p. vs SPY 20d)` : `Amplitude neutra (${spread20>0?'+':''}${f1(spread20)} p.p. vs SPY 20d)`));
     return {
       tk, ref: cfg.ref, rotulo: `${cfg.ref} · ${tk}`, nome: cfg.nome, escopo: cfg.escopo, papelCio: cfg.papel_cio,
       layersAlvo: lays, tksAlvo: Array.from(tksEsp),
-      preco: m.preco, dday: m.dday, ret20d: m.ret20d, min52: m.min52, max52: m.max52, dd52: m.dd52,
+      preco: m.preco, dday: m.dday, ytd: m.ytd, ret20d: m.ret20d, min52: m.min52, max52: m.max52, dd52: m.dd52,
       vereditoMare, fraseMare, distTravaPct, spreadSpy20dPp: spread20, diagAmplitude,
+      amplitudeMercado: ampMob,
       tecnico: tec, valHist: m.vh,
       breakdown: {
         nPapeis: nC,
@@ -3686,17 +3730,19 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
         ${mrxFloors23LegendHTML(tk, vhE)}
       </div>`;
     }
+    const ampE = etfObj.amplitudeMercado || {};
     eh += `<div class="m-sec-box">
       <div class="m-sec-ttl"><span>Diagnóstico Setorial · ${esc(etfObj.tk)}${infoMobBtn('mare_etfs')}</span>${vrdBadge(etfObj.vereditoMare)}</div>
       <div class="expl"><b>${esc(labelSinalMob(etfObj.vereditoMare))}:</b> ${esc(limparLinguagemMob(etfObj.fraseMare))}</div>
       ${etfObj.diagAmplitude ? `<div class="imp-box neutro"><b>AMPLITUDE:</b> ${esc(etfObj.diagAmplitude)}</div>` : ''}
+      ${ampE.resumoTabela ? `<div class="kv"><span class="k">${ampE.tipo === 'CREDITO_RENDA_FIXA' ? 'Crédito Corporativo HY' : 'Amplitude Ampla (' + esc(ampE.escopoCurto || 'Índice') + ')'}</span><span class="v"><b>${esc(ampE.resumoTabela)}</b></span></div>` : ''}
       <div class="kv"><span class="k">Proteção móvel${infoMobBtn('trilha_atr')}</span><span class="v ${t.travaRompida?'neg-c':'pos-c'}">${ok(t.chandelierStop)?fU(t.chandelierStop,2):'—'} (${ok(etfObj.distTravaPct)?fP(etfObj.distTravaPct,1):'—'})</span></div>
       <div class="kv"><span class="k">Média 50d · Média 200d${infoMobBtn('medias_50_200')}</span><span class="v">${ok(t.sma50)?fU(t.sma50,1)+' ('+fP(t.vsSma50Pct)+')':'—'} · ${ok(t.sma200)?fU(t.sma200,1)+' ('+fP(t.vsSma200Pct)+')':'—'}</span></div>
       <div class="kv"><span class="k">20 dias · Máxima 52s</span><span class="v">${ok(etfObj.ret20d)?fP(etfObj.ret20d):'—'} · ${ok(etfObj.dd52)?fP(etfObj.dd52):'—'}</span></div>
       <div class="kv"><span class="k">No Mapa (${bk.nPapeis||0} ativos)</span><span class="v"><b>${bk.acimaMm50Pct||0}%</b> &gt;50d · <b>${bk.acimaMm200Pct||0}%</b> &gt;200d · <b>${bk.est2Pct||0}%</b> em Alta</span></div>
       ${(bk.perderamTrava || []).length ? `<div class="kv"><span class="k">Abaixo da Proteção</span><span class="v neg-c">${esc(bk.perderamTrava.join(', '))}</span></div>` : ''}
       ${(bk.lideres20d || []).length ? `<div style="margin-top:8px;font-size:10.8px;font-weight:700;color:var(--navy)">Líderes de Força em 20 dias:</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px">${bk.lideres20d.map(l => `<button class="qmz-tk" data-mob-jump="${esc(l.tk)}">${esc(l.tk)} <span class="${l.rs20d>=0?'pos-c':'neg-c'}">${fP(l.rs20d)}</span></button>`).join('')}</div>` : ''}
-      ${(bk.antecamara || []).length ? `<div style="margin-top:8px;font-size:10.8px;font-weight:700;color:var(--navy)">Descontadas neste setor (${bk.antecamara.length}):</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px">${bk.antecamara.map(a => `<button class="qmz-tk" data-mob-jump="${esc(a.tk)}">${esc(a.tk)} <span style="font-weight:400;color:#1D528A">${fX(a.pvJusto)}</span></button>`).join('')}</div>` : ''}
+      ${(bk.antecamara || []).length ? `<div style="margin-top:8px;font-size:10.8px;font-weight:700;color:var(--navy)">Assimetria neste setor (${bk.antecamara.length}):</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px">${bk.antecamara.map(a => `<button class="qmz-tk" data-mob-jump="${esc(a.tk)}">${esc(a.tk)} <span style="font-weight:400;color:#1D528A">${fX(a.pvJusto)}</span></button>`).join('')}</div>` : ''}
       ${(bk.carteira || []).length ? `<div style="margin-top:8px;font-size:10.8px;font-weight:700;color:var(--navy)">Sua Carteira neste setor (${f1(bk.pesoCarteiraPct||0)}%):</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px">${bk.carteira.map(cp => `<button class="qmz-tk tenho" data-mob-jump="${esc(cp.tk)}">${esc(cp.tk)} <span style="font-weight:400;color:#6E5010">${f1(cp.peso)}%</span></button>`).join('')}</div>` : ''}
     </div>`;
     return `<div class="det">${eh}</div>`;
@@ -3794,7 +3840,7 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
     // 1. CONTEXTO
     const postura = posObj && ok(posObj.peso)
       ? `Na carteira (${f1(posObj.peso)}%), leitura atual: <b>${esc(labelSinalMob(posObj.vereditoPosicao))}</b>.`
-      : `Na Watchlist, aparece como <b>${esc(labelSinalMob(c.vereditoOperacional || c.veredito))}</b>.`;
+      : `Na Watchlist, aparece como <b>${esc(estadoPublicoMobItem(c))}</b>.`;
     const mmTxt = ok(lv.sma200Val) && ok(lv.vs200)
       ? `${lv.vs200 >= 0 ? 'acima' : 'abaixo'} da Média 200d (${fU(lv.sma200Val, 1)}, ${fP(lv.vs200, 1)})`
       : 'sem 200 pregões de histórico';
@@ -3831,7 +3877,7 @@ function detCardHTML(cardKey, tk, posObj, wlObj) {
     } else if (ok(c.pSobreTeto) && c.pSobreTeto > 1.0) {
       assimMobHtml = `<span style="color:#B45309;font-weight:700">Acima do Teto (${fX(c.pSobreTeto)})</span>`;
     } else if (ok(c.assimetria90d)) {
-      const tagA = c.assimetria90d >= 2.0 ? 'Barganha' : (c.assimetria90d >= 1.0 ? 'Atrativa' : 'Sem desconto');
+      const tagA = c.assimetria90d >= 2.0 ? 'Assimetria Forte' : (c.assimetria90d >= 1.0 ? 'Assimetria Favorável' : 'Baixa Assimetria');
       assimMobHtml = `<b class="${c.assimetria90d>=2?'pos-c':''}">${fX(c.assimetria90d)} · ${tagA}</b>`;
     }
     h += `<div class="m-sec-box">
@@ -4085,11 +4131,11 @@ function stepMobSheet(delta) {
 let mobLastAiDossier = { title: '', text: '' };
 let mobAiToastTmr = null;
 const MOB_ORDEM_ESTADOS_IA = [
-  'Descontada · Em Alta',
+  'Assimetria · Em Alta',
   'Reagindo no Suporte',
-  'Descontada · Lateral',
-  'Descontada · Em Queda',
-  'Sem Desconto',
+  'Assimetria · Lateral',
+  'Assimetria · Em Queda',
+  'Baixa Assimetria',
   'Acima do Teto',
   'Em Desenv. · Alto Risco',
   'Em Quarentena Contábil',
@@ -4244,6 +4290,7 @@ function buildMobAiCardDossier(tk) {
   if (etfHit) {
     const t = etfHit.tecnico || {};
     const bk = etfHit.breakdown || {};
+    const amp = etfHit.amplitudeMercado || {};
     const estCnt = bk.estagios || {};
     const etfFaseMap = { ESTAGIO_1: 'Lateral Pós-Queda', ESTAGIO_2: 'Tendência de Alta', ESTAGIO_3: 'Lateral Pós-Alta', ESTAGIO_4: 'Tendência de Queda' };
     const stTxt = t.estagio ? (etfFaseMap[t.estagio] || t.estagio) + (ok(t.semanasEstagio) ? ` (${t.semanasEstagio} sem.)` : '') : 'Em observação';
@@ -4253,14 +4300,14 @@ function buildMobAiCardDossier(tk) {
     );
     const antList = cestaWl
       .map(w => {
-        const estLbl = labelSinalMob(w.vereditoOperacional || w.veredito);
+        const estLbl = estadoPublicoMobItem(w);
         const pxW = roundMobAiPx2(w.preco);
         const pR = roundMobAiRulerUsd(w.valorPiso), jR = roundMobAiRulerUsd(w.valorJusto), tR = roundMobAiRulerUsd(w.valorTeto);
         const asR = calcMobAiRoundedAsym(pxW, pR, jR, tR);
         const pjR = (ok(pxW) && ok(jR) && jR > 0) ? Number((pxW / jR).toFixed(2)) : null;
         return { tk: w.tk, estLbl, assimetria: asR, pvJR: pjR, scoreQualidade: w.scoreQualidade };
       })
-      .filter(x => ['Descontada · Em Alta', 'Reagindo no Suporte', 'Descontada · Lateral'].includes(x.estLbl))
+      .filter(x => ['Assimetria · Em Alta', 'Reagindo no Suporte', 'Assimetria · Lateral'].includes(x.estLbl))
       .sort((a, b) => ((b.assimetria || 0) - (a.assimetria || 0)) || String(a.tk).localeCompare(String(b.tk)))
       .slice(0, 12);
     const lidList = (bk.lideres20d || []).slice(0, 5);
@@ -4268,21 +4315,30 @@ function buildMobAiCardDossier(tk) {
       `# Dossiê Setorial Catalan — ${etfHit.tk} (${sanitizeMobAiText(etfHit.nome || etfHit.rotulo, 90)})`,
       `*Data-base: ${dtBase} · Leitura factual e descritiva (zero dados pessoais · Publisher's Exclusion)*`,
       '',
-      '## 1. Posição & Maré Setorial',
+      '## 1. Posição, Maré Setorial & Amplitude Ampla de Mercado',
       `- **Índice / Escopo:** ${sanitizeMobAiText(etfHit.rotulo, 60)} — ${sanitizeMobAiText(etfHit.escopo || '', 120)}`,
       `- **Estado da Maré Setorial:** **${labelSinalMob(etfHit.vereditoMare)}** — ${sanitizeMobAiText(limparLinguagemMob(etfHit.fraseMare || ''), 240)}`,
       `- **Cotação & Variações:** ${fU(etfHit.preco, 2)} (Dia: ${fP(etfHit.dday)} · 20d: ${fP(etfHit.ret20d)} · Ano: ${fP(etfHit.ytd)} · Máx. 52s: ${fP(etfHit.dd52)})`,
       `- **Fase de Tendência Semanal:** ${stTxt}`,
-      `- **Médias & Proteção Móvel:** Média 50d ${ok(t.sma50)?fU(t.sma50,2)+' ('+fP(t.vsSma50Pct)+')':'—'} · Média 200d ${ok(t.sma200)?fU(t.sma200,2)+' ('+fP(t.vsSma200Pct)+')':'—'} · Proteção móvel ${ok(t.chandelierStop)?fU(t.chandelierStop,2)+' ('+fP(etfHit.distTravaPct,1)+')':'—'}`,
+      `- **Médias & Proteção Móvel:** Média 50d ${ok(t.sma50)?fU(t.sma50,2)+' ('+fP(t.vsSma50Pct)+')':'—'} · Média 200d ${ok(t.sma200)?fU(t.sma200,2)+' ('+fP(t.vsSma200Pct)+')':'—'} · Proteção móvel ${ok(t.chandelierStop)?fU(t.chandelierStop,2)+' ('+fP(etfHit.distTravaPct,1)+')':'—'}`
+    ];
+    if (amp.tipo === 'CREDITO_RENDA_FIXA') {
+      const spB = ok(amp.spreadTreasury5aBps) ? ` (+${amp.spreadTreasury5aBps} pb sobre Treasury 5a)` : '';
+      const relB = ok(amp.hygIefVsMm50Pct) ? ` · Razão HYG ÷ IEF: ${fP(amp.hygIefVsMm50Pct, 1)} vs. MM50 / ${fP(amp.hygIefVsMm200Pct, 1)} vs. MM200` : '';
+      lines.push(`- **Leitura de Renda Fixa & Crédito Corporativo (HYG):** Yield 12m **${ok(amp.yield12mPct)?f1(amp.yield12mPct)+'%':'—'}**${spB}${relB}${amp.ratingsResumo ? ' · Mix de rating: ' + sanitizeMobAiText(amp.ratingsResumo, 80) : ''}`);
+    } else if (amp && amp.resumoTabela) {
+      lines.push(`- **Amplitude Ampla dos Constituintes (${sanitizeMobAiText(amp.escopoDetalhe || amp.escopoCurto || '', 90)}):** **${sanitizeMobAiText(amp.resumoTabela, 90)}**`);
+    }
+    lines.push(
       `- **Ambiente Macro:** ${buildMobAiMacroLine()}`,
       '',
-      `## 2. Raio-X Interno das ${bk.nPapeis || 0} Empresas Mapeadas neste Setor`,
-      `- **Amplitude Interna:** ${bk.acimaMm50Pct ?? 0}% acima da Média 50d · ${bk.acimaMm200Pct ?? 0}% acima da Média 200d`,
+      `## 2. Recorte no Tabuleiro Catalan (${bk.nPapeis || 0} Empresas Mapeadas neste Elo)`,
+      `- **Amplitude no Recorte Catalan (${bk.nPapeis || 0} empresas):** ${bk.acimaMm50Pct ?? 0}% acima da Média 50d · ${bk.acimaMm200Pct ?? 0}% acima da Média 200d`,
       `- **Distribuição de Tendência:** Alta: ${estCnt.e2||0} · Lateral Pós-Queda: ${estCnt.e1||0} · Lateral Pós-Alta: ${estCnt.e3||0} · Queda: ${estCnt.e4||0}`,
       `- **Líderes de Força em 20 dias:** ${lidList.length ? lidList.map(l => `${l.tk} (${fP(l.rs20d)})`).join(', ') : '—'}`,
       '',
-      '## 3. Empresas Descontadas neste Setor'
-    ];
+      '## 3. Empresas com Assimetria Favorável neste Elo (Assimetria ≥ 1,0×)'
+    );
     if (antList.length) {
       for (const a of antList) {
         const pjTxt = ok(a.pvJR) ? ` · P/Justo ${fX(a.pvJR)}` : '';
@@ -4290,7 +4346,7 @@ function buildMobAiCardDossier(tk) {
         lines.push(`- **${a.tk}** — ${a.estLbl}${pjTxt} · Assimetria ${ok(a.assimetria)?fX(a.assimetria):'—'}${qTxt}`);
       }
     } else {
-      lines.push('- Nenhuma ação deste setor negocia abaixo do Valor Justo com saúde contábil aprovada hoje.');
+      lines.push('- Nenhuma ação deste elo negocia hoje com assimetria favorável (≥ 1,0×) e saúde contábil aprovada.');
     }
     return lines.join('\n');
   }
@@ -4340,7 +4396,7 @@ function buildMobAiCardDossier(tk) {
     `*Data-base: ${dtBase} · Contabilidade reconciliada via SEC EDGAR (ASC 842, FCF Real pós-SBC, OCF limpo) · Zero dados pessoais · Caráter estritamente analítico (Publisher's Exclusion)*`,
     '',
     '## 1. Posição da Peça no Tabuleiro & Contexto',
-    `- **Estado Atual no Tabuleiro:** **${labelSinalMob(w.vereditoOperacional || w.veredito)}**`,
+    `- **Estado Atual no Tabuleiro:** **${estadoPublicoMobItem(w)}**`,
     `- **Cadeia de Valor & Arquétipo:** ${MOB_LAYER_PT[w.layer] || w.layer || ''}${w.sub ? ` (${sanitizeMobAiText(w.sub, 80)})` : ''}${w.arquetipoLabel ? ` · Arquétipo: ${sanitizeMobAiText(w.arquetipoLabel, 60)}` : ''}`,
     `- **Preço Atual & Variações:** **${fU(px, 2)}** (Dia: ${fP(w.dday)} · Ano: ${fP(w.ytd)})`
   ];
@@ -4349,16 +4405,27 @@ function buildMobAiCardDossier(tk) {
   }
   lines.push(`- **Pano de Fundo Macro:** ${buildMobAiMacroLine()}`);
 
-  lines.push('', '## 2. Valuation, Régua Trimestral & Múltiplo Histórico (5 Anos)');
+  const svAncM = (f33 && f33.solvenciaDecomposicao) || {};
+  const ancPartsM = [];
+  ancPartsM.push(ok(w.dcfReversoPct) ? `Cresc. exigido p/ preço (10a): **${fP(w.dcfReversoPct, 1)} a.a.**` : 'Base patrimonial / liquidez líquida');
+  if (ok(svAncM.fcfPosSbcTtm)) ancPartsM.push(`FCF Real pós-SBC (12m): **${fBi(svAncM.fcfPosSbcTtm)}**`);
+  if (f33 && (f33.indicadoresReis || []).length) {
+    for (const kgM of f33.indicadoresReis.slice(0, 2)) ancPartsM.push(`${limparRotuloIndMob(kgM.k)}: **${fmtMcIndMob(kgM)}**`);
+  }
+  if (vh && vh.metrica && ok(vh.atual)) {
+    ancPartsM.push(`${sanitizeMobAiText(vh.metrica, 32)}: **${f1(vh.atual)}×${ok(vh.mediana5a) ? ' vs. med. 5a ' + f1(vh.mediana5a) + '×' : ''}**`);
+  }
+  lines.push('', '## 2. Valuation, Régua Trimestral & Âncora Contábil (5 Anos)');
   if (isVetoSolv || isQuar) {
     lines.push(`- **Régua [Piso · Valor Justo · Teto]:** **Bloqueada (${isVetoSolv ? 'Solvência reprovada' : 'Em quarentena contábil SEC'})**`);
   } else {
     let assimTxt = '—';
     if (isOpc) assimTxt = 'Pré-receita · Alto Risco';
     else if (overTetoM) assimTxt = `Acima do Teto${ok(pTetoM) ? ` (${fX(pTetoM)})` : ''}`;
-    else if (ok(assimRoundM)) assimTxt = `${fX(assimRoundM)} (${assimRoundM >= 2.0 ? 'Barganha' : (assimRoundM >= 1.0 ? 'Atrativa' : 'Sem desconto')})`;
+    else if (ok(assimRoundM)) assimTxt = `${fX(assimRoundM)} (${assimRoundM >= 2.0 ? 'Assimetria Forte (≥2,0×)' : (assimRoundM >= 1.0 ? 'Assimetria Favorável (1,0–2,0×)' : 'Baixa Assimetria (<1,0×)')})`;
     lines.push(
       `- **Régua [Piso · Valor Justo · Teto] (arredondada, invariante ao preço):** **${fmtMobAiReguaVal(pisoR)} · ${fmtMobAiReguaVal(justoR)} · ${fmtMobAiReguaVal(tetoR)}**`,
+      `- **Âncora Contábil da Régua (SEC):** ${ancPartsM.join(' · ')}`,
       `- **Preço ÷ Valor Justo:** ${ok(pvJR) ? `${fX(pvJR)} (${pvDescMob(pvJR)})` : '—'}`,
       `- **Potencial até o Teto vs. Risco até o Piso:** ${ok(ganhoR) && ok(riscoR) ? `+${f1(ganhoR)}% · −${f1(riscoR)}%` : '—'}`,
       `- **Assimetria (Ganho ÷ Risco):** **${assimTxt}**`
@@ -4502,8 +4569,8 @@ function buildMobAiMatrixDossier() {
   };
   const qSorted = qVis.slice().sort((a, b) => {
     const wa = wlByTk[a.tk] || a, wb = wlByTk[b.tk] || b;
-    const ea = labelSinalMob(wa.vereditoOperacional || a.vereditoOperacional);
-    const eb = labelSinalMob(wb.vereditoOperacional || b.vereditoOperacional);
+    const ea = estadoPublicoMobItem(wa);
+    const eb = estadoPublicoMobItem(wb);
     const ba = a.painelLateral ? 1 : 0, bb = b.painelLateral ? 1 : 0;
     if (ba !== bb) return ba - bb;
     const ra = rankEst[ea] ?? 9, rb = rankEst[eb] ?? 9;
@@ -4526,29 +4593,31 @@ function buildMobAiMatrixDossier() {
   const contEst = {};
   for (const est of MOB_ORDEM_ESTADOS_IA) contEst[est] = 0;
   for (const w of wlAll) {
-    const el = labelSinalMob(w.vereditoOperacional || w.veredito);
+    const el = estadoPublicoMobItem(w);
     if (contEst[el] != null) contEst[el]++;
   }
 
   const lines = [
     `# Tabuleiro Catalan — Panorama Analítico (${recTxt})`,
-    `*Data-base: ${dtBase} · 97 empresas curadas sob contabilidade SEC reconciliada (ASC 842, FCF Real pós-SBC, OCF limpo) · Zero dados pessoais · Caráter estritamente analítico*`,
+    `*Data-base: ${dtBase} · 97 empresas curadas sob contabilidade SEC reconciliada (ASC 842, FCF Real pós-SBC, OCF limpo) · Cadência fundamental trimestral + regime gráfico semanal (não é ferramenta de day-trade) · Zero dados pessoais · Caráter estritamente analítico*`,
     '',
     '## 1. Ambiente Macroeconômico & Maré dos 8 ETFs Setoriais',
     `- **Macro EUA:** ${buildMobAiMacroLine()}`,
     '',
-    '| ETF | Segmento | Preço | Dia | 20d | Ano | Maré Setorial | % Acima MM50 / MM200 |',
+    '| ETF | Segmento | Preço | Dia | 20d | Ano | Maré Setorial | Amplitude Ampla (>MM50 / >MM200) |',
     '|---|---|---:|---:|---:|---:|---|---|'
   ];
   for (const e of (LIVE.etfsEntorno || [])) {
     const bk = e.breakdown || {};
-    lines.push(`| **${escMobMdCell(e.tk)}** | ${escMobMdCell(sanitizeMobAiText(e.ref, 28))} | ${fU(e.preco, 2)} | ${fP(e.dday, 1)} | ${fP(e.ret20d, 1)} | ${fP(e.ytd, 1)} | **${escMobMdCell(labelSinalMob(e.vereditoMare))}** | ${bk.acimaMm50Pct ?? 0}% / ${bk.acimaMm200Pct ?? 0}% |`);
+    const amp = e.amplitudeMercado || {};
+    const ampTxt = amp.resumoTabela || `${bk.acimaMm50Pct ?? 0}% / ${bk.acimaMm200Pct ?? 0}%`;
+    lines.push(`| **${escMobMdCell(e.tk)}** | ${escMobMdCell(sanitizeMobAiText(e.ref, 28))} | ${fU(e.preco, 2)} | ${fP(e.dday, 1)} | ${fP(e.ret20d, 1)} | ${fP(e.ytd, 1)} | **${escMobMdCell(labelSinalMob(e.vereditoMare))}** | ${escMobMdCell(ampTxt)} |`);
   }
 
   lines.push(
     '',
-    `## 2. Distribuição Geral das ${wlAll.length} Peças no Tabuleiro`,
-    '- ' + MOB_ORDEM_ESTADOS_IA.filter(est => contEst[est] > 0).map(est => `**${est}**: ${contEst[est]}`).join(' · ')
+    `## 2. Distribuição Geral das ${wlAll.length} Peças pelos 9 Estados Oficiais do Tabuleiro`,
+    '- ' + MOB_ORDEM_ESTADOS_IA.map(est => `**${est}**: ${contEst[est] ?? 0}`).join(' · ')
   );
 
   const mudM = (LIVE && LIVE.mudancas) || (RAW_FEED && RAW_FEED.mudancas) || {};
@@ -4602,13 +4671,32 @@ function buildMobAiMatrixDossier() {
     else if (w.fronteira1W === 'RESISTENCIA') fLbl += ' (Res.)';
     const supU = ok(w.suporte1WUsd) ? w.suporte1WUsd : w.proximoSuporteUsd;
     const resU = ok(w.resistencia1WUsd) ? w.resistencia1WUsd : w.tetoTecnicoUsd;
-    lines.push(`| **${escMobMdCell(w.tk)}** | ${escMobMdCell(sanitizeMobAiText(w.nome || w.tk, 22))} | ${escMobMdCell(MOB_LAYER_PT[w.layer] || w.layer || '—')} | ${fU(pxW, 2)} | ${regTxt} | ${pjTxt} | ${assimTxt} | ${ok(w.scoreQualidade)?Math.round(w.scoreQualidade):'—'} | ${ok(w.notaSolvencia)?Math.round(w.notaSolvencia):'—'} | ${escMobMdCell(fLbl)} | ${ok(supU)?fmtMobAiReguaVal(supU):'—'} / ${ok(resU)?fmtMobAiReguaVal(resU):'—'} | **${escMobMdCell(labelSinalMob(w.vereditoOperacional || w.veredito))}** |`);
+    lines.push(`| **${escMobMdCell(w.tk)}** | ${escMobMdCell(sanitizeMobAiText(w.nome || w.tk, 22))} | ${escMobMdCell(MOB_LAYER_PT[w.layer] || w.layer || '—')} | ${fU(pxW, 2)} | ${regTxt} | ${pjTxt} | ${assimTxt} | ${ok(w.scoreQualidade)?Math.round(w.scoreQualidade):'—'} | ${ok(w.notaSolvencia)?Math.round(w.notaSolvencia):'—'} | ${escMobMdCell(fLbl)} | ${ok(supU)?fmtMobAiReguaVal(supU):'—'} / ${ok(resU)?fmtMobAiReguaVal(resU):'—'} | **${escMobMdCell(estadoPublicoMobItem(w))}** |`);
   }
+
+  const nAltaM = contEst['Assimetria · Em Alta'] || 0;
+  const nSupM = contEst['Reagindo no Suporte'] || 0;
+  const nLatM = contEst['Assimetria · Lateral'] || 0;
+  const nQuedaM = contEst['Assimetria · Em Queda'] || 0;
+  const nBaixaM = contEst['Baixa Assimetria'] || 0;
+  const p1Mob = (nAltaM > 0 && nSupM > 0)
+    ? `- Cruze a maré e a amplitude ampla dos 8 ETFs com as empresas hoje em **Assimetria · Em Alta** (${nAltaM}) e **Reagindo no Suporte** (${nSupM}) para mapear onde qualidade contábil, assimetria e tendência semanal convergem.`
+    : (nAltaM > 0
+      ? `- Cruze a maré e a amplitude ampla dos 8 ETFs com as ${nAltaM} empresas hoje em **Assimetria · Em Alta** (observando que **Reagindo no Suporte** registra **0** empresas na sessão atual) para mapear onde qualidade contábil, assimetria e tendência semanal convergem.`
+      : (nSupM > 0
+        ? `- Cruze a maré e a amplitude ampla dos 8 ETFs com as ${nSupM} empresas hoje em **Reagindo no Suporte** (observando que **Assimetria · Em Alta** registra **0** empresas na sessão atual) para avaliar reação em suporte semanal.`
+        : `- Com **Assimetria · Em Alta** (0) e **Reagindo no Suporte** (0) zeradas hoje, avalie quais empresas em **Baixa Assimetria** (${nBaixaM}) ou **Assimetria · Lateral** (${nLatM}) estão mais próximas de suportes semanais relevantes.`));
+  const pacAtivosM = [['Assimetria · Lateral', nLatM], ['Assimetria · Em Queda', nQuedaM]].filter(([, c]) => c > 0).map(([l, c]) => `**${l}** (${c})`);
+  const pacZerosM = [['Assimetria · Lateral', nLatM], ['Assimetria · Em Queda', nQuedaM]].filter(([, c]) => c === 0).map(([l]) => `**${l}** (0)`);
+  const p2Mob = pacAtivosM.length
+    ? `- No radar de paciência semanal, examine ${pacAtivosM.join(' e ')}${pacZerosM.length ? ` (com ${pacZerosM.join(' e ')} hoje)` : ''}, separando-as de **Baixa Assimetria** e das bloqueadas por solvência ou quarentena contábil SEC.`
+    : `- Com **Assimetria · Lateral** (0) e **Assimetria · Em Queda** (0) zeradas hoje, compare **Baixa Assimetria** (${nBaixaM}) com **Acima do Teto**, separando empresas sólidas das bloqueadas por solvência ou quarentena SEC.`;
 
   lines.push(
     '',
     `## ${secNumEmpM + 1}. Roteiro Analítico Sugerido para sua IA`,
-    '- Cruze a maré dos 8 ETFs setoriais com as empresas em **Descontada · Em Alta** e **Reagindo no Suporte** para mapear onde qualidade contábil, assimetria e tendência semanal convergem.'
+    p1Mob,
+    p2Mob
   );
   return lines.join('\n');
 }
@@ -4714,7 +4802,7 @@ function syncMobSheet(opts) {
   const nome = isEtf ? (etfObj.nome || etfObj.ref || tk) : (c.nome || (wlObj && wlObj.nome) || (posObj && posObj.nome) || tk);
   const px = isEtf ? (ok(etfObj.preco) ? etfObj.preco : (etfObj.tecnico && etfObj.tecnico.close)) : (ok(c.preco) ? c.preco : (posObj && posObj.price));
   const dday = isEtf ? etfObj.dday : (posObj && ok(posObj.dday) ? posObj.dday : (wlObj && wlObj.dday));
-  const vrdRaw = isEtf ? etfObj.vereditoMare : (prefix === 'P' && posObj ? posObj.vereditoPosicao : (c.vereditoOperacional || c.veredito || (posObj && posObj.vereditoPosicao)));
+  const vrdRaw = isEtf ? etfObj.vereditoMare : (prefix === 'P' && posObj ? posObj.vereditoPosicao : (estadoPublicoMobItem(c) || (posObj && posObj.vereditoPosicao)));
   const layerKey = c.layer || (wlObj && wlObj.layer) || (posObj && posObj.layer) || '';
   const layerLbl = isEtf ? ('Maré · ' + (etfObj.ref || 'ETF')) : (MOB_LAYER_PT[layerKey] || layerKey || '');
   const arqLbl = !isEtf ? (c.arquetipoCurto || '') : '';
@@ -4743,7 +4831,7 @@ function syncMobSheet(opts) {
             ${layerLbl ? `<span class="msheet-pill">${esc(layerLbl)}</span>` : ''}
             ${arqLbl ? `<span class="msheet-pill">${esc(arqLbl)}</span>` : ''}
             ${posObj && ok(posObj.peso) ? `<span class="msheet-pill own">Na carteira · ${f1(posObj.peso)}%</span>` : ''}
-            ${(isEtf || (LIVE && (LIVE.wl || []).some(w => w.tk === tk))) ? `<button type="button" class="msheet-ai-btn" data-mob-ai-card="${esc(tk)}">✦ Levar para minha IA</button>` : ''}
+            ${isMobAiCopyEnabled() && (isEtf || (LIVE && (LIVE.wl || []).some(w => w.tk === tk))) ? `<button type="button" class="msheet-ai-btn" data-mob-ai-card="${esc(tk)}">✦ Levar para minha IA</button>` : ''}
           </div>
         </div>
         <div class="msheet-nav">
@@ -5798,7 +5886,7 @@ function renderApp() {
     <div class="quad-m-hd">
       <b style="font:700 13px Georgia,serif;color:var(--navy);display:inline-flex;align-items:center;gap:3px">${mqTitle}${infoMobBtn('matrix_catalan')}</b>
       <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
-        <button type="button" class="btn-ai-m" data-mob-ai-matrix="1">✦ Levar para minha IA</button>${infoMobBtn('ponte_ia')}
+        ${isMobAiCopyEnabled() ? `<button type="button" class="btn-ai-m" data-mob-ai-matrix="1">✦ Levar para minha IA</button>${infoMobBtn('ponte_ia')}` : ''}
         <select id="mob-quad-sel"><option value="all"${mobQuadFilter==='all'?' selected':''}>Todos (${(d.quadrante||[]).length})</option><option value="tenho"${mobQuadFilter==='tenho'?' selected':''}>Carteira</option>${qOpts}</select>
         <button class="fbtn" id="btn-quad-tog">${mobQuadOpen ? '▴' : '▾'}</button>
       </div>
@@ -5807,7 +5895,7 @@ function renderApp() {
       <div class="quad-m-box"><canvas id="mobQuadCv"></canvas></div>
       <div class="quad-m-leg">${mqLegHtml}</div>
       ${((isMobMc && mobMcShowSlice) || (!isMobMc && mobQuadZone !== 'all')) && mqSorted.length ? `<div class="quad-m-zlist">${mqSorted.map(p => `<button class="qmz-tk${p.tenho?' tenho':''}" data-mqsel="${esc(p.tk)}">${esc(p.tk)} <span style="font-weight:400;color:${p.vetoArmadilha||p.painelLateral?'#992825':'#64748B'}">${isMobMc ? (p.painelLateral?`${fmtAssimReguaMobMc(p,true)}·Veto`:`${fmtAssimMobMc(p,true)}·Q${Math.round(p.scoreQualidade||0)}`) : (p.vetoArmadilha?'Veto':fX(p.pvJusto))}</span></button>`).join('')}</div>` : ''}
-      ${qSelPt ? `<div class="quad-m-sel"><span><b>${esc(qSelPt.tk)}</b> · ${esc(labelSinalMob(isMobV2 ? qSelPt.veredito : (qSelPt.vereditoOperacional || qSelPt.veredito)))}${isMobMc ? ` · Assim. <b>${fmtAssimReguaMobMc(qSelPt,false)}</b> · Qual. <b>${qSelPt.painelLateral ? (qSelPt.arquetipo === 'PRE_RECEITA_OPCAO' ? ((ok(qSelPt.scoreQualidade)?Math.round(qSelPt.scoreQualidade)+'/100':'—') + ' (Alto Risco)') : 'Bloqueada') : (ok(qSelPt.scoreQualidade)?Math.round(qSelPt.scoreQualidade)+'/100':'—')}</b> · Régua [${fU(qSelPt.valorPiso,0)}·${fU(qSelPt.valorJusto,0)}·${fU(qSelPt.valorTeto,0)}]` : `${qSelPt.estagio?` · ${esc(qSelPt.estagio.replace('ESTAGIO_','Est.'))}${ok(qSelPt.semanasEstagio)?' '+qSelPt.semanasEstagio+'s':''}`:''} · ${qSelPt.vetoArmadilha ? '<b class="neg-c">VJ vetado</b>' : ('P/VJ ' + fX(qSelPt.pvJusto))}${!isMobV2 && ok(qSelPt.margemPiorMediaPct) ? ' · Médias ' + fP(qSelPt.margemPiorMediaPct) : ''} · Δ90d ${qSelPt.rev90Pct!=null?fP(qSelPt.rev90Pct):'sem 90d'}`}${qSelPt.trapMotivo?` · <span class="neg-c">${esc(qSelPt.trapMotivo)}</span>`:''}</span><button class="fbtn on" data-mob-jump="${esc(qSelPt.tk)}">Abrir Raio-X ▾</button></div>` : ''}` : ''}
+      ${qSelPt ? `<div class="quad-m-sel"><span><b>${esc(qSelPt.tk)}</b> · ${esc(isMobV2 ? labelSinalMob(qSelPt.veredito) : (isMobMc ? estadoPublicoMobItem(qSelPt) : labelSinalMob(qSelPt.vereditoOperacional || qSelPt.veredito)))}${isMobMc ? ` · Assim. <b>${fmtAssimReguaMobMc(qSelPt,false)}</b> · Qual. <b>${qSelPt.painelLateral ? (qSelPt.arquetipo === 'PRE_RECEITA_OPCAO' ? ((ok(qSelPt.scoreQualidade)?Math.round(qSelPt.scoreQualidade)+'/100':'—') + ' (Alto Risco)') : 'Bloqueada') : (ok(qSelPt.scoreQualidade)?Math.round(qSelPt.scoreQualidade)+'/100':'—')}</b> · Régua [${fU(qSelPt.valorPiso,0)}·${fU(qSelPt.valorJusto,0)}·${fU(qSelPt.valorTeto,0)}]` : `${qSelPt.estagio?` · ${esc(qSelPt.estagio.replace('ESTAGIO_','Est.'))}${ok(qSelPt.semanasEstagio)?' '+qSelPt.semanasEstagio+'s':''}`:''} · ${qSelPt.vetoArmadilha ? '<b class="neg-c">VJ vetado</b>' : ('P/VJ ' + fX(qSelPt.pvJusto))}${!isMobV2 && ok(qSelPt.margemPiorMediaPct) ? ' · Médias ' + fP(qSelPt.margemPiorMediaPct) : ''} · Δ90d ${qSelPt.rev90Pct!=null?fP(qSelPt.rev90Pct):'sem 90d'}`}${qSelPt.trapMotivo?` · <span class="neg-c">${esc(qSelPt.trapMotivo)}</span>`:''}</span><button class="fbtn on" data-mob-jump="${esc(qSelPt.tk)}">Abrir Raio-X ▾</button></div>` : ''}` : ''}
   </div>`;
 
   h += `<div class="tabs">${[
@@ -5922,24 +6010,28 @@ function renderApp() {
       h += `<div style="display:flex;align-items:center;justify-content:space-between;margin:0 2px 5px"><span style="font:700 10.5px/1.2 -apple-system,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--navy)">Entorno &amp; Maré Setorial${infoMobBtn('mare_etfs')}</span><span style="font-size:9.8px;color:var(--gray)">Toque para abrir gráfico</span></div>`;
       h += `<div class="mare-m-strip">${etfsM.map(e => {
         const bk = e.breakdown || {};
+        const amp = e.amplitudeMercado || {};
         const v = labelSinalMob(e.vereditoMare || '');
         const mCls = v === 'Setor em Alta' ? 'm-ok' : (v === 'Perdeu Força' ? 'm-al' : (v === 'Setor em Queda' ? 'm-bd' : 'm-tr'));
         const isFil = wlEtfMobFilter === e.tk;
         const isAb = mobSheetKey === 'E:' + e.tk;
+        const ampSubM = amp.tipo === 'CREDITO_RENDA_FIXA'
+          ? (ok(amp.yield12mPct) ? `Yield ${f1(amp.yield12mPct)}%` : 'Crédito HY')
+          : (ok(amp.acimaMm50Pct) ? `${amp.acimaMm50Pct}% &gt;MM50` : `${bk.est2Pct||0}% em Alta`);
         return `<div class="mare-m-card ${mCls}${isAb?' aberta':''}" data-open="E:${esc(e.tk)}">
           <div style="display:flex;justify-content:space-between;gap:4px;font-size:11px"><b>${esc(e.ref)} · ${esc(e.tk)}</b><span class="${ok(e.dday)?(e.dday>=0?'pos-c':'neg-c'):''}">${fP(e.dday)}</span></div>
           <div>${vrdBadge(v)}</div>
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:var(--gray)">
-            <span>${bk.est2Pct||0}% em Alta</span>
+            <span>${ampSubM}</span>
             <button class="fbtn${isFil?' on':''}" style="padding:1px 6px;font-size:9px" data-metf="${esc(e.tk)}">${isFil?'Ativo':'Filtrar'}</button>
           </div>
         </div>`;
       }).join('')}</div>`;
     }
     const nCompraM = d.wl.filter(w => w.veredito === 'COMPRA ASSIMÉTRICA').length;
-    const nFase2M = d.wl.filter(w => w.vereditoOperacional === 'COMPRA · FASE 2').length;
-    const nBase1WM = d.wl.filter(w => w.vereditoOperacional === 'EM BASE 1W' || w.vereditoOperacional === 'DEFESA SUPORTE 1W').length;
-    const nFormM = d.wl.filter(w => w.vereditoOperacional === 'BASE EM FORMAÇÃO').length;
+    const nFase2M = d.wl.filter(w => estadoPublicoMobItem(w) === 'Assimetria · Em Alta').length;
+    const nBase1WM = d.wl.filter(w => { const eW = estadoPublicoMobItem(w); return eW === 'Assimetria · Lateral' || eW === 'Reagindo no Suporte'; }).length;
+    const nFormM = d.wl.filter(w => estadoPublicoMobItem(w) === 'Assimetria · Em Queda').length;
     const nSupWlM = d.wl.filter(w => w.fronteira1W === 'SUPORTE').length;
     const nResWlM = d.wl.filter(w => w.fronteira1W === 'RESISTENCIA').length;
     const nEst2M = d.wl.filter(w => isMobV2 ? w.quad === 'NOBRE' : w.vereditoOperacional === 'COMPRA · EST. 2').length;
@@ -5947,10 +6039,10 @@ function renderApp() {
     const etfFilObj = wlEtfMobFilter ? etfsM.find(e => e.tk === wlEtfMobFilter) : null;
     const wlBtnsM = isMobMc
       ? [
-          ['oport','Oportunidades'],
-          ['est2',`Em Alta (${nFase2M})`],
-          ['base1w',`Lateral (${nBase1WM})`],
-          ['form1w',`Em Queda (${nFormM})`],
+          ['oport','Assimetria'],
+          ['est2',`Assim. Alta (${nFase2M})`],
+          ['base1w',`Assim. Lat. (${nBase1WM})`],
+          ['form1w',`Assim. Queda (${nFormM})`],
           ['sup1w',`${MOB_ICO_SUP}Suporte (${nSupWlM})`],
           ['res1w',`${MOB_ICO_RES}Resist. (${nResWlM})`],
           ['evitar','Bloqueadas'],
@@ -5985,13 +6077,14 @@ function renderApp() {
         if (wlFilter === 'todos' || openGroups.has(g.id)) return true;
         const vOp = w.vereditoOperacional || w.veredito;
         if (isMobMc) {
-          if (wlFilter === 'est2') return vOp === 'COMPRA · FASE 2';
-          if (wlFilter === 'base1w') return vOp === 'EM BASE 1W' || vOp === 'DEFESA SUPORTE 1W';
-          if (wlFilter === 'form1w') return vOp === 'BASE EM FORMAÇÃO';
+          const estWM = estadoPublicoMobItem(w);
+          if (wlFilter === 'est2') return estWM === 'Assimetria · Em Alta';
+          if (wlFilter === 'base1w') return estWM === 'Assimetria · Lateral' || estWM === 'Reagindo no Suporte';
+          if (wlFilter === 'form1w') return estWM === 'Assimetria · Em Queda';
           if (wlFilter === 'sup1w') return w.fronteira1W === 'SUPORTE';
           if (wlFilter === 'res1w') return w.fronteira1W === 'RESISTENCIA';
-          if (wlFilter === 'evitar') return vOp === 'VETADO' || vOp === 'QUARENTENA SEC';
-          return vOp === 'COMPRA · FASE 2' || vOp === 'DEFESA SUPORTE 1W' || vOp === 'EM BASE 1W' || vOp === 'BASE EM FORMAÇÃO' || w.tenho;
+          if (wlFilter === 'evitar') return estWM === 'Reprovada · Solvência' || estWM === 'Em Quarentena Contábil';
+          return estWM === 'Assimetria · Em Alta' || estWM === 'Reagindo no Suporte' || estWM === 'Assimetria · Lateral' || estWM === 'Assimetria · Em Queda' || w.tenho;
         }
         if (wlFilter === 'compra') return w.veredito === 'COMPRA ASSIMÉTRICA';
         if (wlFilter === 'est2') return isMobV2 ? w.quad === 'NOBRE' : vOp === 'COMPRA · EST. 2';
@@ -6007,7 +6100,7 @@ function renderApp() {
         const ab = mobSheetKey === 'W:'+w.tk;
         const ddWl = ok(w.dday) ? `<span class="dd ${w.dday>=0?'pos-c':'neg-c'}">${fP(w.dday)}</span>` : '';
         const vOp = w.vereditoOperacional || w.veredito;
-        const badgeWl = isMobV2 ? w.veredito : vOp;
+        const badgeWl = isMobV2 ? w.veredito : (isMobMc ? estadoPublicoMobItem(w) : vOp);
         if (isMobMc) {
           const subMob = [w.nome, w.sub].filter(Boolean).join(' · ');
           h += `<div class="row${w.tenho?' tenho':''}${ab?' aberta':''}" data-open="W:${esc(w.tk)}">
@@ -6466,7 +6559,7 @@ function renderLock(errMsg) {
   try {
     // Remover eventuais chaves antigas exportáveis de localStorage
     try { localStorage.removeItem(KEY_NS); } catch (_) {}
-    const r = await fetch('./carbon_feed.enc.json?v=2dda6c1fa6', { cache: 'no-store' });
+    const r = await fetch('./carbon_feed.enc.json?v=c04de187a6', { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     ENC = await r.json();
     const savedKey = await loadCryptoKey(ENC.sal);
